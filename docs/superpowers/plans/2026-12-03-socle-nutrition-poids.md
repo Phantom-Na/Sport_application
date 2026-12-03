@@ -71,7 +71,7 @@ Les tests sont placés à côté du fichier testé (`x.test.ts`, `X.test.tsx`).
 
 # Partie 1 — Socle
 
-### Tâche 1 : Projet de base et navigation par onglets
+### Task 1: Projet de base et navigation par onglets
 
 **Files:**
 - Create: `package.json`, `index.html`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/app/App.tsx`, `src/app/router.ts`, `src/app/TabBar.tsx`, `src/app/styles.css`, `src/test/setup.ts`
@@ -123,7 +123,7 @@ test('cliquer sur Poids affiche la page Poids', async () => {
 - [ ] **Step 5 : Lancer `npm test && npm run build`.** Attendu : tests OK et `dist/` créé.
 - [ ] **Step 6 : Commit** `feat: scaffold app with tab navigation`.
 
-### Tâche 2 : Installation et hors ligne
+### Task 2: Installation et hors ligne
 
 **Files:**
 - Create: `public/icon.svg`, icônes générées dans `public/`, `src/app/UpdatePrompt.tsx`, `src/app/InstallHint.tsx`, `src/app/installHint.ts`, `playwright.config.ts`, `e2e/offline.spec.ts`
@@ -172,7 +172,7 @@ test('le texte prévient du stockage séparé', () => expect(INSTALL_HINT_TEXT).
 - [ ] **Step 8 : Lancer `npm test && npm run test:e2e`.** Attendu : tout passe, y compris `offline.spec.ts`.
 - [ ] **Step 9 : Commit** `feat: installable offline PWA with update prompt`.
 
-### Tâche 3 : Base de données locale
+### Task 3: Base de données locale
 
 **Files:**
 - Create: `src/db/types.ts`, `src/db/db.ts`, `src/test/resetDb.ts`
@@ -227,7 +227,7 @@ test('requestPersistentStorage renvoie false si l’API manque', async () => exp
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: Dexie schema v1 and persistent storage`.
 
-### Tâche 4 : Sauvegarde, restauration et rappel
+### Task 4: Sauvegarde, restauration et rappel
 
 **Files:**
 - Create: `src/lib/dates.ts`, `src/backup/backup.ts`, `src/backup/share.ts`, `src/backup/BackupPage.tsx`
@@ -300,7 +300,7 @@ test('rappel : dernière sauvegarde il y a plus de 7 j → oui', () =>
 - [ ] **Step 7 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 8 : Commit** `feat: backup export/import with reminder`.
 
-### Tâche 5 : Réglages, À propos et publication sur GitHub Pages
+### Task 5: Réglages, À propos et publication sur GitHub Pages
 
 **Files:**
 - Create: `src/settings/SettingsPage.tsx`, `src/settings/AboutPage.tsx`, `.github/workflows/deploy.yml`
@@ -322,7 +322,7 @@ test('rappel : dernière sauvegarde il y a plus de 7 j → oui', () =>
 - [ ] **Step 5 : Lancer `npm test && npm run build`.** Attendu : OK.
 - [ ] **Step 6 : Commit** `feat: settings, about page, Pages deploy workflow`, puis push sur la branche de travail.
 
-### Tâche 6 : Point de contrôle sur l'iPhone — ARRÊT
+### Task 6: Point de contrôle sur l'iPhone — ARRÊT
 
 - [ ] **Step 1 : Activer GitHub Pages.**
   - Lancer `gh api -X POST repos/Phantom-Na/Sport_application/pages -f build_type=workflow`.
@@ -342,7 +342,7 @@ test('rappel : dernière sauvegarde il y a plus de 7 j → oui', () =>
 
 # Partie 2 — Nutrition et poids
 
-### Tâche 7 : Calculs nutritionnels et saisie des nombres
+### Task 7: Calculs nutritionnels et saisie des nombres
 
 **Files:**
 - Create: `src/lib/parseDecimal.ts`, `src/nutrition/nutrients.ts`, `src/nutrition/targets.ts`
@@ -393,7 +393,7 @@ test.each([['2001-06-15', 25], ['2001-12-03', 25], ['2001-12-04', 24]])('âge au
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: nutrition calculations and decimal parsing`.
 
-### Tâche 8 : Conversion CIQUAL et recherche d'aliments
+### Task 8: Conversion CIQUAL et recherche d'aliments
 
 **Files:**
 - Create: `src/foods/types.ts`, `src/foods/search.ts`, `scripts/ciqual/parse.ts`, `scripts/ciqual/convert.ts`, `scripts/ciqual/__fixtures__/{alim,const,compo}.xml`
@@ -457,7 +457,7 @@ test('limit par défaut 50', () => expect(searchFoods('a', many, none)).toHaveLe
 - [ ] **Step 5 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 6 : Commit** `feat: CIQUAL converter and food search`.
 
-### Tâche 9 : Récupérer la vraie table CIQUAL (peut demander d'attendre l'utilisateur)
+### Task 9: Récupérer la vraie table CIQUAL (peut demander d'attendre l'utilisateur)
 
 **Files:** Create: `public/ciqual-foods.json`
 
@@ -470,7 +470,7 @@ test('limit par défaut 50', () => expect(searchFoods('a', many, none)).toHaveLe
 - [ ] **Step 3 : Convertir.** Lancer `npm run ciqual:convert -- <dossier> <année>`. Attendu : `N aliments écrits`, avec N entre 2 500 et 3 500. Vérifier à la main que « Poulet, filet, sans peau, cuit » est présent avec des valeurs plausibles.
 - [ ] **Step 4 : Commit** `data: add CIQUAL <année> food table`.
 
-### Tâche 10 : Dépôt d'aliments (CIQUAL, aliments perso, portions, favoris, récents)
+### Task 10: Dépôt d'aliments (CIQUAL, aliments perso, portions, favoris, récents)
 
 **Files:**
 - Create: `src/foods/foodsRepo.ts`
@@ -500,7 +500,7 @@ test('limit par défaut 50', () => expect(searchFoods('a', many, none)).toHaveLe
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: foods repository`.
 
-### Tâche 11 : Poids
+### Task 11: Poids
 
 **Files:**
 - Create: `src/weight/weight.ts`, `src/weight/weightRepo.ts`, `src/weight/WeightPage.tsx`, `src/weight/WeightChart.tsx`
@@ -548,7 +548,7 @@ test('perte de poids → trop lent', () => expect(rhythmAdvice(weeks([75, 74.8, 
 - [ ] **Step 5 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 6 : Commit** `feat: weight tracking with rhythm advice`.
 
-### Tâche 12 : Profil et cibles
+### Task 12: Profil et cibles
 
 **Files:**
 - Create: `src/profile/profileRepo.ts`, `src/profile/ProfilePage.tsx`
@@ -579,7 +579,7 @@ test('perte de poids → trop lent', () => expect(rhythmAdvice(weeks([75, 74.8, 
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: profile and targets`.
 
-### Tâche 13 : Journal des repas et écran Aujourd'hui
+### Task 13: Journal des repas et écran Aujourd'hui
 
 **Files:**
 - Create: `src/journal/journalRepo.ts`, `src/journal/TodayPage.tsx`, `src/journal/MealCard.tsx`, `src/journal/NewMealForm.tsx`
@@ -636,7 +636,7 @@ test('sans cible', async () => { /* « Définis ta cible dans Réglages → Prof
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: meal journal and Today screen`.
 
-### Tâche 14 : Ajouter un aliment (recherche, quantité, aliment perso, portions)
+### Task 14: Ajouter un aliment (recherche, quantité, aliment perso, portions)
 
 **Files:**
 - Create: `src/foods/AddFoodFlow.tsx`, `src/foods/CustomFoodForm.tsx`
@@ -668,7 +668,7 @@ test('sans cible', async () => { /* « Définis ta cible dans Réglages → Prof
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: add-food flow with custom foods and portions`.
 
-### Tâche 15 : Mes aliments
+### Task 15: Mes aliments
 
 **Files:**
 - Create: `src/foods/MyFoodsPage.tsx`
@@ -684,7 +684,7 @@ test('sans cible', async () => { /* « Définis ta cible dans Réglages → Prof
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: manage custom foods`.
 
-### Tâche 16 : Repas enregistrés
+### Task 16: Repas enregistrés
 
 **Files:**
 - Create: `src/savedMeals/savedMealsRepo.ts`, `src/savedMeals/SavedMealsPage.tsx`, `src/savedMeals/SavedMealPicker.tsx`
@@ -715,7 +715,7 @@ test('sans cible', async () => { /* « Définis ta cible dans Réglages → Prof
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: saved meals`.
 
-### Tâche 17 : Vue de la semaine
+### Task 17: Vue de la semaine
 
 **Files:**
 - Create: `src/week/weekSummary.ts`, `src/week/WeekPage.tsx`
@@ -739,7 +739,7 @@ test('sans cible', async () => { /* « Définis ta cible dans Réglages → Prof
 - [ ] **Step 4 : Lancer `npm test`.** Attendu : OK.
 - [ ] **Step 5 : Commit** `feat: 7-day view`.
 
-### Tâche 18 : Vérification finale et publication de l'étape 2
+### Task 18: Vérification finale et publication de l'étape 2
 
 - [ ] **Step 1 : Vérifier que la vraie table CIQUAL est en place.** La tâche 9 doit être terminée : `public/ciqual-foods.json` existe et contient au moins 2 500 aliments.
 - [ ] **Step 2 : Compléter le test hors ligne.** Ajouter dans `e2e/offline.spec.ts` : hors ligne, ouvrir un repas, « + Aliment », taper « poulet » → au moins un résultat.
