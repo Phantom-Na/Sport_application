@@ -1,0 +1,74 @@
+import Dexie, { type EntityTable, type Table } from 'dexie'
+import type {
+  CustomFood,
+  Entry,
+  Expenditure,
+  Favorite,
+  Meal,
+  MetaRow,
+  Portion,
+  Profile,
+  SavedMeal,
+  WeighIn,
+} from './types'
+
+export class SportDb extends Dexie {
+  profile!: EntityTable<Profile, 'id'>
+  customFoods!: EntityTable<CustomFood, 'id'>
+  portions!: EntityTable<Portion, 'id'>
+  favorites!: EntityTable<Favorite, 'foodRef'>
+  meals!: EntityTable<Meal, 'id'>
+  entries!: EntityTable<Entry, 'id'>
+  savedMeals!: EntityTable<SavedMeal, 'id'>
+  expenditures!: EntityTable<Expenditure, 'date'>
+  weighIns!: EntityTable<WeighIn, 'id'>
+  meta!: EntityTable<MetaRow, 'key'>
+
+  constructor() {
+    super('sport')
+    this.version(1).stores({
+      profile: 'id',
+      customFoods: 'id',
+      portions: 'id, foodRef',
+      favorites: 'foodRef',
+      meals: 'id, date',
+      entries: 'id, mealId, createdAt',
+      savedMeals: 'id',
+      expenditures: 'date',
+      weighIns: 'id, date',
+      meta: 'key',
+    })
+  }
+}
+
+export const db = new SportDb()
+
+/** Tables contenant les données de l'utilisateur (tout sauf `meta`). */
+export const DATA_TABLES: Table[] = [
+  db.profile,
+  db.customFoods,
+  db.portions,
+  db.favorites,
+  db.meals,
+  db.entries,
+  db.savedMeals,
+  db.expenditures,
+  db.weighIns,
+]
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    const persist = navigator.storage?.persist
+    if (typeof persist !== 'function') return false
+    return await navigator.storage.persist()
+  } catch {
+    return false
+  }
+}
+
+export async function ensureFirstUse(now: Date): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const existing = await db.meta.get('firstUseAt')
+    if (!existing) await db.meta.put({ key: 'firstUseAt', value: now.toISOString() })
+  })
+}
