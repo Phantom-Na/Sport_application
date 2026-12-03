@@ -74,6 +74,17 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           7 j
         </a>
       </div>
+      <div className="day-tools">
+        <input
+          type="date"
+          className="day-picker"
+          aria-label="Choisir une date"
+          value={date}
+          onChange={(e) => {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) goTo(e.target.value)
+          }}
+        />
+      </div>
       {date !== today && (
         <button className="link-button" onClick={() => goTo(today)}>
           Revenir à aujourd'hui

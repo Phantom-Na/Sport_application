@@ -66,3 +66,19 @@ test('supprimer un repas avec lignes demande confirmation', async () => {
   expect(window.confirm).toHaveBeenCalled()
   await vi.waitFor(async () => expect(await db.meals.count()).toBe(0))
 })
+
+test('choisir une date ouvre ce jour', async () => {
+  const { fireEvent } = await import('@testing-library/react')
+  render(<TodayPage />)
+  const picker = screen.getByLabelText('Choisir une date')
+  expect(picker).toHaveValue('2026-11-20')
+  fireEvent.change(picker, { target: { value: '2026-11-10' } })
+  expect(location.hash).toBe('#/aujourdhui?d=2026-11-10')
+})
+
+test('effacer le champ date ne change pas de jour', async () => {
+  const { fireEvent } = await import('@testing-library/react')
+  render(<TodayPage />)
+  fireEvent.change(screen.getByLabelText('Choisir une date'), { target: { value: '' } })
+  expect(location.hash).toBe('#/aujourdhui?d=2026-11-20')
+})
