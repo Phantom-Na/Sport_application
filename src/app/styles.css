@@ -99,3 +99,11 @@ button.entry { display: flex; width: 100%; gap: 8px; align-items: center; border
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 button.chip { border-radius: 999px; }
 .add-meal { width: 100%; margin-top: 12px; }
+.sheet { position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow-y: auto; }
+.sheet-inner { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px); }
+.sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+button.food-pick { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; border: none; background: none; padding: 8px 0; text-align: left; }
+.tag { font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; background: var(--border); }
+button.star { font-size: 1.3rem; color: var(--accent); }
+button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+h3 { font-size: 0.95rem; margin: 16px 0 4px; color: var(--muted); }
