@@ -1,9 +1,29 @@
+import { useEffect, useState } from 'react'
+import { loadCiqual } from '../foods/foodsRepo'
+
 export function AboutPage() {
+  const [ciqualVersion, setCiqualVersion] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    loadCiqual()
+      .then((f) => alive && setCiqualVersion(f.version))
+      .catch(() => alive && setCiqualVersion(null))
+    return () => {
+      alive = false
+    }
+  }, [])
   return (
     <main className="page">
       <h1>À propos</h1>
       <p>Sport — version {__APP_VERSION__}</p>
       <p className="muted">Tes données restent sur ce téléphone. L'app n'envoie rien sur internet.</p>
+      {ciqualVersion !== undefined && (
+        <p className="muted">
+          {ciqualVersion
+            ? `Source des données nutritionnelles : Anses. Table de composition nutritionnelle des aliments Ciqual ${ciqualVersion}.`
+            : "Source des données nutritionnelles : Anses. Table de composition nutritionnelle des aliments Ciqual (table d'aliments non chargée)."}
+        </p>
+      )}
     </main>
   )
 }
