@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { toLocalDateKey } from '../lib/dates'
 
 export const ROUTES = {
   today: '/aujourdhui',
@@ -21,6 +22,12 @@ function parse(hash: string): Route {
   const raw = hash.replace(/^#/, '')
   const [path, query = ''] = raw.split('?')
   return { path: path || ROUTES.today, params: new URLSearchParams(query) }
+}
+
+/** La date « d » de la route si elle est au format AAAA-MM-JJ, sinon aujourd'hui (date locale). */
+export function dateParam(params: URLSearchParams): string {
+  const d = params.get('d')
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : toLocalDateKey(new Date())
 }
 
 export function currentRoute(): Route {

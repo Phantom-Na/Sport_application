@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Meal } from '../db/types'
-import { ROUTES, navigate, useHashRoute } from '../app/router'
+import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useTargets } from '../profile/profileRepo'
@@ -52,8 +52,7 @@ function ExpenditureField({ date, eaten }: { date: string; eaten: number }) {
 export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const { params } = useHashRoute()
   const today = toLocalDateKey(new Date())
-  const d = params.get('d')
-  const date = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today
+  const date = dateParam(params)
   const meals = useLiveQuery(() => listMealsWithEntries(date), [date]) ?? []
   const targets = useTargets()
   const totals = entriesTotals(meals.flatMap((m) => m.entries))

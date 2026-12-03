@@ -38,3 +38,10 @@ test('la page par défaut est le journal du jour', async () => {
   render(<App />)
   expect(await screen.findByRole('button', { name: '+ Nouveau repas' })).toBeInTheDocument()
 })
+
+test('la route semaine affiche les 7 jours finissant au jour donné', async () => {
+  location.hash = '#/aujourdhui/semaine?d=2026-12-03'
+  render(<App />)
+  expect(await screen.findByRole('heading', { name: '7 derniers jours' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /^ven\. 27/ })).toHaveAttribute('href', '#/aujourdhui?d=2026-11-27')
+})

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ROUTES, useHashRoute } from './router'
+import { ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
 import { UpdatePrompt } from './UpdatePrompt'
@@ -12,6 +12,7 @@ import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
 import { MyFoodsPage } from '../foods/MyFoodsPage'
 import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
+import { WeekPage } from '../week/WeekPage'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -23,7 +24,7 @@ function Page({ title, children }: { title: string; children?: ReactNode }) {
 }
 
 export function App() {
-  const { path } = useHashRoute()
+  const { path, params } = useHashRoute()
   const backupOverdue = useBackupOverdue()
   let page: ReactNode
   if (path === ROUTES.backup) page = <BackupPage />
@@ -34,6 +35,7 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
   else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
+  else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
   else page = <TodayScreen />
   return (
     <div className="app">
