@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "verify": "npm test && npm run test:e2e"
+    "verify": "npm test && npm run test:e2e",
+    "ciqual:convert": "tsx scripts/ciqual/convert.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",
@@ -28,7 +29,9 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "fake-indexeddb": "^6.2.8",
+    "fast-xml-parser": "^5.12.1",
     "jsdom": "^31.0.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",

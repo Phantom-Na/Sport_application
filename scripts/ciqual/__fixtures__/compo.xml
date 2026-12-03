@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TABLE>
+<COMPO><alim_code> 36018 </alim_code><const_code> 328 </const_code><teneur> 157 </teneur></COMPO>
+<COMPO><alim_code> 36018 </alim_code><const_code> 25000 </const_code><teneur> 29,7 </teneur></COMPO>
+<COMPO><alim_code> 36018 </alim_code><const_code> 31000 </const_code><teneur> 0 </teneur></COMPO>
+<COMPO><alim_code> 36018 </alim_code><const_code> 40000 </const_code><teneur> 3,9 </teneur></COMPO>
+<COMPO><alim_code> 22000 </alim_code><const_code> 328 </const_code><teneur> 140 </teneur></COMPO>
+<COMPO><alim_code> 22000 </alim_code><const_code> 25000 </const_code><teneur> 12,7 </teneur></COMPO>
+<COMPO><alim_code> 22000 </alim_code><const_code> 31000 </const_code><teneur> traces </teneur></COMPO>
+<COMPO><alim_code> 22000 </alim_code><const_code> 40000 </const_code><teneur> 9,83 </teneur></COMPO>
+<COMPO><alim_code> 9811 </alim_code><const_code> 328 </const_code><teneur> 157 </teneur></COMPO>
+<COMPO><alim_code> 9811 </alim_code><const_code> 25000 </const_code><teneur> 5,51 </teneur></COMPO>
+<COMPO><alim_code> 9811 </alim_code><const_code> 31000 </const_code><teneur> - </teneur></COMPO>
+<COMPO><alim_code> 9811 </alim_code><const_code> 40000 </const_code><teneur> &lt; 0,5 </teneur></COMPO>
+<COMPO><alim_code> 11000 </alim_code><const_code> 328 </const_code><teneur> - </teneur></COMPO>
+<COMPO><alim_code> 11000 </alim_code><const_code> 25000 </const_code><teneur> 0 </teneur></COMPO>
+</TABLE>
