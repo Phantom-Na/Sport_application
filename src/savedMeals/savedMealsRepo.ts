@@ -29,13 +29,27 @@ export async function updateSavedMealItems(id: string, items: SavedMealItem[]): 
   await db.savedMeals.update(id, { items })
 }
 
-export async function addItemToSavedMeal(id: string, food: Food, grams: number): Promise<void> {
+export function addItemToSavedMeal(id: string, food: Food, grams: number): Promise<void> {
+  const item: SavedMealItem = { foodRef: food.ref, foodName: food.name, grams, per100: { ...food.per100 } }
+  return editItems(id, (items) => [...items, item])
+}
+
+async function editItems(id: string, change: (items: SavedMealItem[]) => SavedMealItem[]): Promise<void> {
   await db.transaction('rw', db.savedMeals, async () => {
     const saved = await db.savedMeals.get(id)
     if (!saved) throw new Error('Repas enregistré introuvable')
-    const item: SavedMealItem = { foodRef: food.ref, foodName: food.name, grams, per100: { ...food.per100 } }
-    await db.savedMeals.update(id, { items: [...saved.items, item] })
+    await db.savedMeals.update(id, { items: change(saved.items) })
   })
+}
+
+/** Change les grammes de la ligne n° index, en relisant le modèle dans la transaction. */
+export function updateSavedMealItemGrams(id: string, index: number, grams: number): Promise<void> {
+  return editItems(id, (items) => items.map((it, j) => (j === index ? { ...it, grams } : it)))
+}
+
+/** Retire la ligne n° index, en relisant le modèle dans la transaction. */
+export function removeSavedMealItem(id: string, index: number): Promise<void> {
+  return editItems(id, (items) => items.filter((_, j) => j !== index))
 }
 
 export async function deleteSavedMeal(id: string): Promise<void> {

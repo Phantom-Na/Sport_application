@@ -52,3 +52,14 @@ test('retirer une ligne, renommer, supprimer', async () => {
   await userEvent.click(within(card).getByRole('button', { name: 'Supprimer' }))
   await vi.waitFor(async () => expect(await db.savedMeals.count()).toBe(0))
 })
+
+test('modifier A puis retirer B : la modification de A est gardée', async () => {
+  const whey = { foodRef: 'custom:w' as const, foodName: 'Whey', grams: 30, per100: { kcal: 380, protein: 78, carbs: 6, fat: 5 } }
+  await createSavedMeal('Mon petit-déj', [item, whey])
+  render(<SavedMealsPage />)
+  const input = await screen.findByLabelText("Grammes de Flocons d'avoine")
+  await userEvent.clear(input)
+  await userEvent.type(input, '120')
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer Whey' }))
+  await vi.waitFor(async () => expect((await db.savedMeals.toArray())[0].items.map((i) => [i.foodName, i.grams])).toEqual([["Flocons d'avoine", 120]]))
+})

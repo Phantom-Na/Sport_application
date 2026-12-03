@@ -4,7 +4,7 @@ import { AddFoodFlow } from '../foods/AddFoodFlow'
 import { parseDecimal } from '../lib/parseDecimal'
 import { scaleNutrients, sumNutrients } from '../nutrition/nutrients'
 import { useSavedMeals } from './SavedMealPicker'
-import { addItemToSavedMeal, createSavedMeal, deleteSavedMeal, renameSavedMeal, updateSavedMealItems } from './savedMealsRepo'
+import { addItemToSavedMeal, createSavedMeal, deleteSavedMeal, removeSavedMealItem, renameSavedMeal, updateSavedMealItemGrams } from './savedMealsRepo'
 
 function ItemRow({ item, onChange, onRemove }: { item: SavedMealItem; onChange: (grams: number) => void; onRemove: () => void }) {
   const [text, setText] = useState(String(item.grams).replace('.', ','))
@@ -33,7 +33,6 @@ function ItemRow({ item, onChange, onRemove }: { item: SavedMealItem; onChange: 
 
 function SavedMealCard({ meal, onAddFoods }: { meal: SavedMeal; onAddFoods: () => void }) {
   const totals = sumNutrients(meal.items.map((i) => scaleNutrients(i.per100, i.grams)))
-  const setItems = (items: SavedMealItem[]) => updateSavedMealItems(meal.id, items)
   return (
     <section className="card">
       <h2 style={{ margin: '4px 0' }}>{meal.name}</h2>
@@ -45,8 +44,8 @@ function SavedMealCard({ meal, onAddFoods }: { meal: SavedMeal; onAddFoods: () =
           <ItemRow
             key={`${item.foodRef}-${idx}`}
             item={item}
-            onChange={(grams) => setItems(meal.items.map((it, j) => (j === idx ? { ...it, grams } : it)))}
-            onRemove={() => setItems(meal.items.filter((_, j) => j !== idx))}
+            onChange={(grams) => updateSavedMealItemGrams(meal.id, idx, grams)}
+            onRemove={() => removeSavedMealItem(meal.id, idx)}
           />
         ))}
       </ul>
