@@ -37,6 +37,7 @@ test('meta n’est pas exportée', async () => {
 })
 
 test('nom du fichier', () => expect(backupFileName(new Date(2026, 11, 3, 23, 30))).toBe('sport-sauvegarde-2026-12-03.json'))
+test('nom du fichier juste après minuit (jour local)', () => expect(backupFileName(new Date(2026, 11, 4, 0, 10))).toBe('sport-sauvegarde-2026-12-04.json'))
 
 test.each([
   ['pas du JSON', '\x89PNG\r\n', "Ce fichier n'est pas une sauvegarde de l'app."],

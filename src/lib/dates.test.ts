@@ -1,7 +1,19 @@
 import { toLocalDateKey } from './dates'
 
-test('jour local même à 23 h 30', () => expect(toLocalDateKey(new Date(2026, 11, 3, 23, 30))).toBe('2026-12-03'))
-test('jour local juste après minuit', () => expect(toLocalDateKey(new Date(2026, 11, 4, 0, 10))).toBe('2026-12-04'))
+// Le fuseau compte : en UTC, toISOString() donnerait le bon jour et ces tests ne prouveraient rien.
+// Paris (UTC+1) piège le cas « juste après minuit », Los Angeles (UTC−8) le cas « 23 h 30 ».
+describe.each(['Europe/Paris', 'America/Los_Angeles'])('fuseau %s', (zone) => {
+  const previous = process.env.TZ
+  beforeAll(() => {
+    process.env.TZ = zone
+  })
+  afterAll(() => {
+    process.env.TZ = previous
+  })
+  test('le fuseau est bien appliqué', () => expect(new Date(2026, 11, 3, 12).getTimezoneOffset()).not.toBe(0))
+  test('jour local même à 23 h 30', () => expect(toLocalDateKey(new Date(2026, 11, 3, 23, 30))).toBe('2026-12-03'))
+  test('jour local juste après minuit', () => expect(toLocalDateKey(new Date(2026, 11, 4, 0, 10))).toBe('2026-12-04'))
+})
 
 test.each([
   ['2001-06-15', 25],

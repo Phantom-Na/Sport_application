@@ -38,6 +38,8 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   test: {
     environment: 'jsdom',
+    // Fuseau fixé (France) : sans cela, en UTC (CI), les tests de « jour local » ne peuvent pas échouer.
+    env: { TZ: 'Europe/Paris' },
     globals: true,
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
