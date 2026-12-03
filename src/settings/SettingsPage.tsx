@@ -1,0 +1,22 @@
+import { ROUTES } from '../app/router'
+
+const LINKS: { label: string; path: string }[] = [
+  { label: 'Sauvegarde', path: ROUTES.backup },
+  { label: 'À propos', path: ROUTES.about },
+]
+
+export function SettingsPage({ backupOverdue = false }: { backupOverdue?: boolean }) {
+  return (
+    <main className="page">
+      <h1>Réglages</h1>
+      <ul className="list settings-list">
+        {LINKS.map((l) => (
+          <li key={l.path}>
+            <a href={`#${l.path}`}>{l.label}</a>
+            {l.path === ROUTES.backup && backupOverdue && <span className="muted">À faire</span>}
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}

@@ -1,0 +1,19 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { App } from '../app/App'
+
+beforeEach(() => {
+  location.hash = '#/reglages'
+})
+
+test('Réglages affiche Sauvegarde et À propos', async () => {
+  render(<App />)
+  expect(await screen.findByRole('link', { name: 'Sauvegarde' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'À propos' })).toBeInTheDocument()
+})
+
+test('À propos affiche la version', async () => {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('link', { name: 'À propos' }))
+  expect(await screen.findByText('Sport — version 0.1.0')).toBeInTheDocument()
+})
