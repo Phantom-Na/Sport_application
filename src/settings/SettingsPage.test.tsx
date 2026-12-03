@@ -17,3 +17,9 @@ test('À propos affiche la version', async () => {
   await userEvent.click(await screen.findByRole('link', { name: 'À propos' }))
   expect(await screen.findByText('Sport — version 0.1.0')).toBeInTheDocument()
 })
+
+test('lien Profil et cibles vers sa page', async () => {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('link', { name: 'Profil et cibles' }))
+  expect(await screen.findByRole('heading', { name: 'Profil et cibles' })).toBeInTheDocument()
+})

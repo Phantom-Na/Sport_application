@@ -1,0 +1,60 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import { ProfilePage } from './ProfilePage'
+
+beforeEach(resetDb)
+
+async function fillProfile() {
+  await userEvent.selectOptions(screen.getByLabelText('Sexe'), 'male')
+  await userEvent.type(screen.getByLabelText('Date de naissance'), '2001-06-15')
+  await userEvent.type(screen.getByLabelText('Taille (cm)'), '180')
+}
+
+test('sans pesée : champ Poids actuel, enregistré comme pesée du jour', async () => {
+  render(<ProfilePage />)
+  await fillProfile()
+  await userEvent.type(await screen.findByLabelText('Poids actuel (kg)'), '75')
+  await userEvent.click(screen.getByRole('button', { name: 'Recalculer mes cibles' }))
+  await vi.waitFor(async () => expect(await db.weighIns.count()).toBe(1))
+  expect((await db.weighIns.toArray())[0].kg).toBe(75)
+  expect(await screen.findByDisplayValue('150')).toBeInTheDocument()
+})
+
+test('cibles manuelles : confirmation avant recalcul', async () => {
+  await db.weighIns.add({ id: 'w', date: '2026-12-01', kg: 75 })
+  await db.profile.put({
+    id: 'me',
+    sex: 'male',
+    birthDate: '2001-06-15',
+    heightCm: 180,
+    activity: 'moderate',
+    surplusKcal: 300,
+    proteinGPerKg: 2,
+    fatPct: 25,
+    targets: { kcal: 3200, protein: 160, carbs: 420, fat: 90 },
+    manualTargets: true,
+  })
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  render(<ProfilePage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Recalculer mes cibles' }))
+  expect(confirm).toHaveBeenCalledWith('Tes cibles manuelles seront remplacées. Continuer ?')
+  expect((await db.profile.get('me'))?.targets?.kcal).toBe(3200)
+})
+
+test('modifier une cible la rend manuelle', async () => {
+  await db.weighIns.add({ id: 'w', date: '2026-12-01', kg: 75 })
+  await db.profile.put({
+    id: 'me', sex: 'male', birthDate: '2001-06-15', heightCm: 180, activity: 'moderate',
+    surplusKcal: 300, proteinGPerKg: 2, fatPct: 25,
+    targets: { kcal: 3020, protein: 150, carbs: 416, fat: 84 }, manualTargets: false,
+  })
+  render(<ProfilePage />)
+  const kcal = await screen.findByLabelText('Calories (kcal)')
+  await userEvent.clear(kcal)
+  await userEvent.type(kcal, '3100')
+  await userEvent.tab()
+  await vi.waitFor(async () => expect((await db.profile.get('me'))?.targets?.kcal).toBe(3100))
+  expect((await db.profile.get('me'))?.manualTargets).toBe(true)
+})

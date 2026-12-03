@@ -1,6 +1,7 @@
 import { ROUTES } from '../app/router'
 
 const LINKS: { label: string; path: string }[] = [
+  { label: 'Profil et cibles', path: ROUTES.profile },
   { label: 'Sauvegarde', path: ROUTES.backup },
   { label: 'À propos', path: ROUTES.about },
 ]
