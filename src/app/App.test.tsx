@@ -45,3 +45,27 @@ test('la route semaine affiche les 7 jours finissant au jour donné', async () =
   expect(await screen.findByRole('heading', { name: '7 derniers jours' })).toBeInTheDocument()
   expect(await screen.findByRole('link', { name: /^ven\. 27/ })).toHaveAttribute('href', '#/aujourdhui?d=2026-11-27')
 })
+
+describe('bandeau de sauvegarde', () => {
+  afterEach(async () => {
+    const { db } = await import('../db/db')
+    await db.meta.delete('lastBackupAt')
+  })
+
+  test('sauvegarde de plus de 7 jours → bandeau discret sur Aujourd’hui avec lien vers Sauvegarde', async () => {
+    const { db } = await import('../db/db')
+    await db.meta.put({ key: 'lastBackupAt', value: '2020-01-01T00:00:00.000Z' })
+    render(<App />)
+    const link = await screen.findByRole('link', { name: 'Sauvegarder' })
+    expect(link).toHaveAttribute('href', '#/reglages/sauvegarde')
+    expect(screen.getByText(/Pense à sauvegarder tes données/)).toBeInTheDocument()
+  })
+
+  test('sauvegarde récente → pas de bandeau', async () => {
+    const { db } = await import('../db/db')
+    await db.meta.put({ key: 'lastBackupAt', value: new Date().toISOString() })
+    render(<App />)
+    await screen.findByRole('button', { name: '+ Nouveau repas' })
+    expect(screen.queryByRole('link', { name: 'Sauvegarder' })).toBeNull()
+  })
+})

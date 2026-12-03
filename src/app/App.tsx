@@ -27,6 +27,7 @@ export function App() {
   const { path, params } = useHashRoute()
   const backupOverdue = useBackupOverdue()
   let page: ReactNode
+  let onToday = false
   if (path === ROUTES.backup) page = <BackupPage />
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.profile) page = <ProfilePage />
@@ -36,12 +37,20 @@ export function App() {
   else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
-  else page = <TodayScreen />
+  else {
+    page = <TodayScreen />
+    onToday = true
+  }
   return (
     <div className="app">
       <div className="top-banners">
         <UpdatePrompt />
         <InstallHint />
+        {onToday && backupOverdue && (
+          <p className="banner" role="note">
+            Pense à sauvegarder tes données. <a href={`#${ROUTES.backup}`}>Sauvegarder</a>
+          </p>
+        )}
       </div>
       {page}
       <TabBar path={path} badges={{ [ROUTES.settings]: backupOverdue }} />
