@@ -12,4 +12,11 @@ test('l’app fonctionne hors ligne après une première visite', async ({ page,
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('link', { name: "Aujourd'hui" })).toBeVisible()
+
+  // La table d'aliments n'a jamais été demandée en ligne : elle doit venir du cache hors ligne.
+  await page.getByRole('button', { name: '+ Nouveau repas' }).click()
+  await page.getByRole('button', { name: 'Déjeuner', exact: true }).click()
+  await page.getByRole('button', { name: '+ Aliment' }).click()
+  await page.getByLabel('Rechercher un aliment').fill('poulet')
+  await expect(page.locator('.food-pick').first()).toContainText(/poulet/i)
 })
