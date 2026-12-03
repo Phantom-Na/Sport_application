@@ -1,7 +1,7 @@
 # Application de suivi sport et nutrition — Document de conception
 
 - **Date** : 2026-12-03
-- **Statut** : brouillon, en attente de validation par l'utilisateur
+- **Statut** : validé par l'utilisateur le 2026-12-03, avec une correction : repas séparés, plusieurs fois par jour (§7.3)
 - **Dépôt** : `Phantom-Na/Sport_application` (public). Le dépôt privé `Phantom-Na/Sport` n'est **pas** utilisé.
 
 Légende : **[Utilisateur]** = décidé par l'utilisateur. **[Claude]** = choix de Claude, que l'utilisateur peut corriger.
@@ -155,7 +155,11 @@ Ce document détaille les étapes **1, 2 et 5**. Les étapes 3 et 4 ne sont qu'e
   - les aliments personnels sont mêlés aux résultats CIQUAL et repérables.
 
 ### 7.3 Journal des repas
-- **Organisation** : une journée (date locale) contient **4 sections fixes** : petit-déjeuner, déjeuner, dîner, collations. **[Claude]** Chaque section contient des lignes « aliment + quantité ». La section « Collations » accueille autant de prises que nécessaire, ce qui couvre les 5 ou 6 repas par jour fréquents en prise de masse. En base, la section est stockée comme un identifiant texte, pour pouvoir ajouter des sections plus tard sans migration lourde.
+- **Organisation** : l'utilisateur mange plusieurs fois par jour et veut des **repas séparés** **[Utilisateur]**. Une journée (date locale) contient donc une **liste libre de repas**, autant que nécessaire.
+  - Chaque repas a un **nom** et une **heure** **[Claude]**. Le nom se choisit parmi des suggestions (Petit-déjeuner, Collation, Déjeuner, Goûter, Dîner, Collation du soir) ou se tape librement. L'heure est préremplie avec l'heure actuelle et reste modifiable.
+  - Les repas s'affichent dans l'ordre de leur heure. On peut les renommer, changer leur heure ou les supprimer.
+  - Chaque repas contient des lignes « aliment + quantité » et affiche son propre total (kcal et protéines).
+  - Un bouton « + Nouveau repas » en bas de la journée en crée un.
 - **Navigation** : on passe d'un jour à l'autre (flèches et choix de date), ce qui permet de noter un repas oublié la veille.
 - **Valeurs figées** : chaque ligne enregistre une **copie des valeurs nutritionnelles** de l'aliment au moment de la saisie. Modifier un aliment personnel plus tard ne change donc pas l'historique. **[Claude]**
 - **Bilan du jour**, en haut de l'écran *Aujourd'hui* :
@@ -165,7 +169,11 @@ Ce document détaille les étapes **1, 2 et 5**. Les étapes 3 et 4 ne sont qu'e
 
 ### 7.4 Repas enregistrés **[Claude]**
 - **Création** : depuis un repas du journal (« Enregistrer ce repas ») ou de zéro.
-- **Ajout** : un repas enregistré s'ajoute à une section en un geste. Ses lignes sont copiées dans le journal, et l'utilisateur peut ensuite ajuster les quantités.
+- **Ajout** : un repas enregistré s'ajoute en un geste, de deux façons :
+  - comme **nouveau repas** de la journée : il reprend son nom, et l'heure actuelle ;
+  - **dans un repas existant**.
+
+  Ses lignes sont copiées dans le journal, et l'utilisateur peut ensuite ajuster les quantités.
 - **Gestion** : renommer, modifier, supprimer.
 
 ### 7.5 Dépense du jour
@@ -197,13 +205,15 @@ C'est un premier élément de régularité, en attendant l'étape 4.
 │ P 120/150  G 260/340  L 60/80│
 │ Dépense : [ 3 050 ] → −900  │
 ├─────────────────────────────┤
-│ Petit-déjeuner      620 kcal│
+│ 07:30 Petit-déjeuner 620kcal│
 │  Flocons d'avoine 80 g      │
 │  Whey 1 dose (30 g)         │
 │  [+ Aliment] [+ Repas enreg.]│
-│ Déjeuner            …       │
-│ Dîner               …       │
-│ Collations          …       │
+│ 10:30 Collation      …      │
+│ 12:45 Déjeuner       …      │
+│ 16:30 Goûter         …      │
+│ 20:00 Dîner          …      │
+│ [+ Nouveau repas]           │
 ├─────────────────────────────┤
 │ Aujourd'hui │ Poids │Réglages│
 └─────────────────────────────┘
@@ -221,7 +231,8 @@ Style **[Claude]** : conçu pour mobile, grandes zones tactiles, mode sombre qui
 - `alimentsPerso` : id, nom, kcal/protéines/glucides/lipides pour 100 g, favori.
 - `portions` : id, refAliment (CIQUAL ou perso), nom, grammes.
 - `favorisCiqual` : refs des aliments CIQUAL mis en favori.
-- `lignesJournal` : id, date (AAAA-MM-JJ), section, refAliment, nomAliment, grammes, valeurs pour 100 g figées.
+- `repas` : id, date (AAAA-MM-JJ), nom, heure (HH:MM).
+- `lignesJournal` : id, refRepas, refAliment, nomAliment, grammes, valeurs pour 100 g figées.
 - `repasEnregistres` : id, nom, lignes [{refAliment, nomAliment, grammes, valeurs figées}].
 - `depenses` : date, kcal.
 - `pesees` : id, date, kg.
@@ -268,7 +279,7 @@ Le modèle de l'étape 3 (programme, séances) s'ajoutera par une migration. Rie
 2. Suivi du poids, avec indication de rythme après 3 semaines, sans changement automatique de la cible.
 3. Calcul de la cible : Mifflin-St Jeor × activité + 300 kcal ; protéines 2 g/kg ; lipides 25 % ; tout reste modifiable, et rien n'est recalculé sans appui sur « Recalculer ».
 4. Table CIQUAL embarquée, plus aliments personnels, plus portions ; grammes par défaut.
-5. Quatre sections fixes par jour ; valeurs nutritionnelles figées à la saisie.
+5. ~~Quatre sections fixes par jour~~ → corrigé par l'utilisateur : liste libre de repas séparés, chacun avec un nom et une heure ; valeurs nutritionnelles figées à la saisie.
 6. Import qui remplace toutes les données ; rappel de sauvegarde après 7 jours.
 7. Vue des 7 derniers jours dès l'étape 2.
 8. Hébergement GitHub Pages et choix techniques du §10.
