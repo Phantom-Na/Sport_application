@@ -73,3 +73,6 @@ label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9r
 .banner.update { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .settings-list a { flex: 1; display: flex; align-items: center; min-height: 52px; text-decoration: none; color: var(--text); font-weight: 500; }
 .settings-list a::after { content: '›'; margin-left: auto; color: var(--muted); font-size: 1.3rem; }
+.weight-chart { width: 100%; height: auto; display: block; }
+.weight-chart .axis { font-size: 10px; fill: var(--muted); }
+.advice { font-weight: 600; margin: 8px 0 0; }

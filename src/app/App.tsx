@@ -7,6 +7,7 @@ import { BackupPage } from '../backup/BackupPage'
 import { useBackupOverdue } from '../backup/useBackupOverdue'
 import { SettingsPage } from '../settings/SettingsPage'
 import { AboutPage } from '../settings/AboutPage'
+import { WeightPage } from '../weight/WeightPage'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -24,7 +25,7 @@ export function App() {
   if (path === ROUTES.backup) page = <BackupPage />
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
-  else if (path.startsWith(ROUTES.weight)) page = <Page title="Poids" />
+  else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
   else page = <Page title="Aujourd'hui" />
   return (
