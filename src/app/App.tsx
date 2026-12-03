@@ -3,6 +3,8 @@ import { ROUTES, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
 import { UpdatePrompt } from './UpdatePrompt'
+import { BackupPage } from '../backup/BackupPage'
+import { useBackupOverdue } from '../backup/useBackupOverdue'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -15,8 +17,10 @@ function Page({ title, children }: { title: string; children?: ReactNode }) {
 
 export function App() {
   const { path } = useHashRoute()
+  const backupOverdue = useBackupOverdue()
   let page: ReactNode
-  if (path.startsWith(ROUTES.weight)) page = <Page title="Poids" />
+  if (path === ROUTES.backup) page = <BackupPage />
+  else if (path.startsWith(ROUTES.weight)) page = <Page title="Poids" />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
   else page = <Page title="Aujourd'hui" />
   return (
@@ -26,7 +30,7 @@ export function App() {
         <InstallHint />
       </div>
       {page}
-      <TabBar path={path} />
+      <TabBar path={path} badges={{ [ROUTES.settings]: backupOverdue }} />
     </div>
   )
 }

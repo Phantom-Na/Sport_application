@@ -18,3 +18,18 @@ test('cliquer sur Poids affiche la page Poids', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Poids' }))
   expect(await screen.findByRole('heading', { name: 'Poids' })).toBeInTheDocument()
 })
+
+test('pastille sur Réglages quand la sauvegarde est en retard', async () => {
+  const { db } = await import('../db/db')
+  await db.meta.put({ key: 'lastBackupAt', value: '2020-01-01T00:00:00.000Z' })
+  render(<App />)
+  const tab = screen.getByRole('link', { name: 'Réglages' })
+  await vi.waitFor(() => expect(tab.querySelector('.badge')).not.toBeNull())
+  await db.meta.delete('lastBackupAt')
+})
+
+test('la route sauvegarde affiche la page Sauvegarde', async () => {
+  location.hash = '#/reglages/sauvegarde'
+  render(<App />)
+  expect(await screen.findByRole('heading', { name: 'Sauvegarde' })).toBeInTheDocument()
+})

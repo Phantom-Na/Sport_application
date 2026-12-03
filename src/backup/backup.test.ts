@@ -1,0 +1,76 @@
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import { backupFileName, exportAll, importReplaceAll, isBackupOverdue, parseBackup, type BackupFile } from './backup'
+
+beforeEach(resetDb)
+
+test('aller-retour export → import', async () => {
+  await db.weighIns.add({ id: 'w1', date: '2026-12-03', kg: 72.5 })
+  const b = await exportAll(new Date())
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.weighIns.get('w1')).toEqual({ id: 'w1', date: '2026-12-03', kg: 72.5 })
+})
+
+test('l’import remplace tout', async () => {
+  await db.weighIns.add({ id: 'b', date: '2026-12-02', kg: 80 })
+  const backupB = await exportAll(new Date())
+  await resetDb()
+  await db.weighIns.add({ id: 'a', date: '2026-12-01', kg: 70 })
+  await db.expenditures.add({ date: '2026-12-01', kcal: 3000 })
+  await importReplaceAll(backupB)
+  expect((await db.weighIns.toArray()).map((w) => w.id)).toEqual(['b'])
+  expect(await db.expenditures.count()).toBe(0)
+})
+
+test('l’export passe par du texte JSON sans perte', async () => {
+  await db.meals.add({ id: 'm1', date: '2026-12-03', name: 'Déjeuner', time: '12:45' })
+  const text = JSON.stringify(await exportAll(new Date('2026-12-03T10:00:00Z')))
+  const parsed = parseBackup(text)
+  expect(parsed.exportedAt).toBe('2026-12-03T10:00:00.000Z')
+  expect(parsed.data.meals).toEqual([{ id: 'm1', date: '2026-12-03', name: 'Déjeuner', time: '12:45' }])
+})
+
+test('meta n’est pas exportée', async () => {
+  await db.meta.put({ key: 'firstUseAt', value: '2026-01-01T00:00:00.000Z' })
+  expect(Object.keys((await exportAll(new Date())).data)).not.toContain('meta')
+})
+
+test('nom du fichier', () => expect(backupFileName(new Date(2026, 11, 3, 23, 30))).toBe('sport-sauvegarde-2026-12-03.json'))
+
+test.each([
+  ['pas du JSON', '\x89PNG\r\n', "Ce fichier n'est pas une sauvegarde de l'app."],
+  ['autre JSON', '{"foo":1}', "Ce fichier n'est pas une sauvegarde de l'app."],
+  ['données mal formées', JSON.stringify({ format: 'sport-backup', schemaVersion: 1, exportedAt: '', data: { meals: 'x' } }), "Ce fichier n'est pas une sauvegarde de l'app."],
+  [
+    'version future',
+    JSON.stringify({ format: 'sport-backup', schemaVersion: 99, exportedAt: '', data: {} }),
+    "Cette sauvegarde vient d'une version plus récente de l'app. Mets l'app à jour puis réessaie.",
+  ],
+])('%s → message clair', (_, text, msg) => expect(() => parseBackup(text)).toThrow(msg))
+
+test('table absente → tableau vide', () => {
+  const b = parseBackup(JSON.stringify({ format: 'sport-backup', schemaVersion: 1, exportedAt: 'x', data: {} }))
+  expect(b.data.weighIns).toEqual([])
+})
+
+test('import en échec → données intactes', async () => {
+  await db.weighIns.add({ id: 'w1', date: '2026-12-01', kg: 70 })
+  const bad = {
+    format: 'sport-backup',
+    schemaVersion: 1,
+    exportedAt: '',
+    data: { weighIns: [{ id: 'x' }, { id: 'x' }] },
+  } as BackupFile
+  await expect(importReplaceAll(bad)).rejects.toThrow()
+  expect(await db.weighIns.count()).toBe(1)
+})
+
+test('rappel : jamais sauvegardé, première utilisation il y a 3 j → non', () =>
+  expect(isBackupOverdue({ lastBackupAt: null, firstUseAt: '2026-11-30T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(false))
+test('rappel : jamais sauvegardé, première utilisation il y a 8 j → oui', () =>
+  expect(isBackupOverdue({ lastBackupAt: null, firstUseAt: '2026-11-25T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(true))
+test('rappel : dernière sauvegarde il y a plus de 7 j → oui', () =>
+  expect(isBackupOverdue({ lastBackupAt: '2026-11-25T00:00:00Z', firstUseAt: '2026-01-01T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(true))
+test('rappel : dernière sauvegarde il y a 2 j → non', () =>
+  expect(isBackupOverdue({ lastBackupAt: '2026-12-01T00:00:00Z', firstUseAt: '2026-01-01T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(false))
