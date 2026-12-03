@@ -29,3 +29,13 @@ test('pas de partage → téléchargement', async () => {
   expect(await shareOrDownload(file())).toBe('downloaded')
   expect(click).toHaveBeenCalled()
 })
+
+test('partage refusé par le navigateur (NotAllowedError) → téléchargement à la place', async () => {
+  nav.canShare = () => true
+  nav.share = vi.fn().mockRejectedValue(new DOMException('refusé', 'NotAllowedError'))
+  URL.createObjectURL = vi.fn(() => 'blob:x')
+  URL.revokeObjectURL = vi.fn()
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  expect(await shareOrDownload(file())).toBe('downloaded')
+  expect(click).toHaveBeenCalled()
+})

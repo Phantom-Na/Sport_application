@@ -6,7 +6,7 @@ export async function shareOrDownload(file: File): Promise<'shared' | 'downloade
       return 'shared'
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
-      throw e
+      // Partage refusé ou impossible (ex. NotAllowedError sur iPhone) : on propose le téléchargement classique.
     }
   }
   const url = URL.createObjectURL(file)
