@@ -32,3 +32,12 @@ test('valeurs converties', () => {
 
 test('constituant introuvable → erreur explicite', () =>
   expect(() => buildCiqualFile({ ...fixtures, const: '<TABLE></TABLE>' }, 'x')).toThrow(/Energie/))
+
+test('choix des fichiers : ignore alim_grp', async () => {
+  const { pickFile } = await import('./parse')
+  const names = ['alim_grp_2020_07_07.xml', 'alim_2020_07_07.xml', 'compo_2020_07_07.xml', 'const_2020_07_07.xml', 'sources_2020_07_07.xml']
+  expect(pickFile(names, 'alim')).toBe('alim_2020_07_07.xml')
+  expect(pickFile(names, 'compo')).toBe('compo_2020_07_07.xml')
+  expect(pickFile(['alim.xml', 'const.xml'], 'alim')).toBe('alim.xml')
+  expect(pickFile(['const.xml'], 'alim')).toBeUndefined()
+})

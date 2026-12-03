@@ -4,7 +4,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { buildCiqualFile } from './parse'
+import { buildCiqualFile, pickFile } from './parse'
 
 function decode(buf: Buffer): string {
   const head = buf.subarray(0, 200).toString('latin1')
@@ -12,9 +12,9 @@ function decode(buf: Buffer): string {
   return new TextDecoder(encoding).decode(buf)
 }
 
-function readOne(dir: string, prefix: string): string {
-  const name = readdirSync(dir).find((f) => f.toLowerCase().startsWith(prefix) && f.toLowerCase().endsWith('.xml'))
-  if (!name) throw new Error(`Fichier ${prefix}*.xml introuvable dans ${dir}`)
+function readOne(dir: string, kind: 'alim' | 'const' | 'compo'): string {
+  const name = pickFile(readdirSync(dir), kind)
+  if (!name) throw new Error(`Fichier ${kind}_*.xml introuvable dans ${dir}`)
   return decode(readFileSync(join(dir, name)))
 }
 
@@ -24,7 +24,7 @@ if (!dir || !version) {
   process.exit(1)
 }
 const src = resolve(dir)
-const file = buildCiqualFile({ alim: readOne(src, 'alim_'), const: readOne(src, 'const_'), compo: readOne(src, 'compo_') }, version)
+const file = buildCiqualFile({ alim: readOne(src, 'alim'), const: readOne(src, 'const'), compo: readOne(src, 'compo') }, version)
 const out = resolve('public/ciqual-foods.json')
 writeFileSync(out, JSON.stringify(file))
 console.log(`${file.foods.length} aliments écrits dans ${out}`)

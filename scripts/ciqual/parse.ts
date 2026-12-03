@@ -62,3 +62,9 @@ export function buildCiqualFile(xml: { alim: string; const: string; compo: strin
   foods.sort((x, y) => x[1].localeCompare(y[1], 'fr'))
   return { version, foods }
 }
+
+/** Choisit le fichier XML d'un type (« alim_2020_07_07.xml » ou « alim.xml »), sans confondre avec « alim_grp_… ». */
+export function pickFile(names: string[], kind: 'alim' | 'const' | 'compo'): string | undefined {
+  const re = new RegExp(`^${kind}(_\\d[\\w-]*)?\\.xml$`, 'i')
+  return names.find((n) => re.test(n))
+}
