@@ -14,6 +14,7 @@ async function fillProfile() {
 
 test('sans pesée : champ Poids actuel, enregistré comme pesée du jour', async () => {
   render(<ProfilePage />)
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Recalculer mes cibles' })).toBeEnabled())
   await fillProfile()
   await userEvent.type(await screen.findByLabelText('Poids actuel (kg)'), '75')
   await userEvent.click(screen.getByRole('button', { name: 'Recalculer mes cibles' }))
@@ -38,7 +39,9 @@ test('cibles manuelles : confirmation avant recalcul', async () => {
   })
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   render(<ProfilePage />)
-  await userEvent.click(await screen.findByRole('button', { name: 'Recalculer mes cibles' }))
+  await screen.findByDisplayValue('180')
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Recalculer mes cibles' })).toBeEnabled())
+  await userEvent.click(screen.getByRole('button', { name: 'Recalculer mes cibles' }))
   expect(confirm).toHaveBeenCalledWith('Tes cibles manuelles seront remplacées. Continuer ?')
   expect((await db.profile.get('me'))?.targets?.kcal).toBe(3200)
 })

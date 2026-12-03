@@ -23,3 +23,9 @@ test('lien Profil et cibles vers sa page', async () => {
   await userEvent.click(await screen.findByRole('link', { name: 'Profil et cibles' }))
   expect(await screen.findByRole('heading', { name: 'Profil et cibles' })).toBeInTheDocument()
 })
+
+test('lien Mes aliments vers sa page', async () => {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('link', { name: 'Mes aliments' }))
+  expect(await screen.findByRole('heading', { name: 'Mes aliments' })).toBeInTheDocument()
+})

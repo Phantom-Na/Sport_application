@@ -149,7 +149,7 @@ export function ProfilePage() {
           </>
         )}
       </div>
-      <button className="primary" style={{ width: '100%' }} onClick={onRecalculate}>
+      <button className="primary" style={{ width: '100%' }} disabled={!loaded || weighIn === null} onClick={onRecalculate}>
         Recalculer mes cibles
       </button>
       {message && (
