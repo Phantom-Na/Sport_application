@@ -34,3 +34,8 @@ export function daysBetween(a: string, b: string): number {
 export function weekdayMondayFirst(dateKey: string): number {
   return (new Date(keyToUtc(dateKey)).getUTCDay() + 6) % 7
 }
+
+/** Heure locale « HH:MM ». */
+export function nowTimeHHMM(now: Date): string {
+  return `${pad(now.getHours())}:${pad(now.getMinutes())}`
+}

@@ -9,6 +9,7 @@ import { SettingsPage } from '../settings/SettingsPage'
 import { AboutPage } from '../settings/AboutPage'
 import { WeightPage } from '../weight/WeightPage'
 import { ProfilePage } from '../profile/ProfilePage'
+import { TodayPage } from '../journal/TodayPage'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -29,7 +30,7 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
   else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
-  else page = <Page title="Aujourd'hui" />
+  else page = <TodayPage />
   return (
     <div className="app">
       <div className="top-banners">

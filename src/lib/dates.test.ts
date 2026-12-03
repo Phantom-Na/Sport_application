@@ -11,3 +11,13 @@ test.each([
   const { ageFromBirthDate } = await import('./dates')
   expect(ageFromBirthDate(b, new Date(2026, 11, 3))).toBe(a)
 })
+
+test('addDays passe les mois', async () => {
+  const { addDays } = await import('./dates')
+  expect(addDays('2026-11-30', 1)).toBe('2026-12-01')
+  expect(addDays('2026-12-01', -1)).toBe('2026-11-30')
+})
+test('nowTimeHHMM', async () => {
+  const { nowTimeHHMM } = await import('./dates')
+  expect(nowTimeHHMM(new Date(2026, 11, 3, 7, 5))).toBe('07:05')
+})

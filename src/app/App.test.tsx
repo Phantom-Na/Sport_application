@@ -33,3 +33,8 @@ test('la route sauvegarde affiche la page Sauvegarde', async () => {
   render(<App />)
   expect(await screen.findByRole('heading', { name: 'Sauvegarde' })).toBeInTheDocument()
 })
+
+test('la page par défaut est le journal du jour', async () => {
+  render(<App />)
+  expect(await screen.findByRole('button', { name: '+ Nouveau repas' })).toBeInTheDocument()
+})
