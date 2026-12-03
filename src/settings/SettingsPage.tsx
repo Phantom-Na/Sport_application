@@ -3,6 +3,7 @@ import { ROUTES } from '../app/router'
 const LINKS: { label: string; path: string }[] = [
   { label: 'Profil et cibles', path: ROUTES.profile },
   { label: 'Mes aliments', path: ROUTES.myFoods },
+  { label: 'Mes repas enregistrés', path: ROUTES.savedMeals },
   { label: 'Sauvegarde', path: ROUTES.backup },
   { label: 'À propos', path: ROUTES.about },
 ]

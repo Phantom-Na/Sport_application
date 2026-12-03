@@ -11,6 +11,7 @@ import { WeightPage } from '../weight/WeightPage'
 import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
 import { MyFoodsPage } from '../foods/MyFoodsPage'
+import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -29,6 +30,7 @@ export function App() {
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.profile) page = <ProfilePage />
   else if (path === ROUTES.myFoods) page = <MyFoodsPage />
+  else if (path === ROUTES.savedMeals) page = <SavedMealsPage />
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
   else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
   else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />

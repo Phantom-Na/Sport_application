@@ -37,9 +37,16 @@ export async function listMealsWithEntries(date: string): Promise<MealWithEntrie
   }))
 }
 
+let lastCreatedAt = 0
+/** Horodatage strictement croissant : garde l'ordre de saisie même pour deux ajouts dans la même milliseconde. */
+export function nextCreatedAt(): number {
+  lastCreatedAt = Math.max(Date.now(), lastCreatedAt + 1)
+  return lastCreatedAt
+}
+
 export async function addEntry(mealId: string, food: Food, grams: number): Promise<string> {
   const id = crypto.randomUUID()
-  await db.entries.add({ id, mealId, foodRef: food.ref, foodName: food.name, grams, per100: { ...food.per100 }, createdAt: Date.now() })
+  await db.entries.add({ id, mealId, foodRef: food.ref, foodName: food.name, grams, per100: { ...food.per100 }, createdAt: nextCreatedAt() })
   return id
 }
 
