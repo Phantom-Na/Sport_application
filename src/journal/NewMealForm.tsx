@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useInFlight } from '../lib/useInFlight'
 import { MEAL_NAME_SUGGESTIONS, createMeal } from './journalRepo'
 
 export function NewMealForm({
@@ -15,17 +16,20 @@ export function NewMealForm({
   const [name, setName] = useState('')
   const [time, setTime] = useState(defaultTime)
 
-  const create = async (mealName: string) => {
-    if (!mealName.trim()) return
-    await createMeal(date, mealName, time || defaultTime)
-    onDone()
-  }
+  const [busy, run] = useInFlight()
+
+  const create = (mealName: string) =>
+    run(async () => {
+      if (!mealName.trim()) return
+      await createMeal(date, mealName, time || defaultTime)
+      onDone()
+    })
 
   return (
     <div className="card new-meal">
       <div className="chips">
         {MEAL_NAME_SUGGESTIONS.map((s) => (
-          <button key={s} className="chip" onClick={() => create(s)}>
+          <button key={s} className="chip" disabled={busy} onClick={() => create(s)}>
             {s}
           </button>
         ))}
@@ -42,7 +46,7 @@ export function NewMealForm({
       </div>
       <div className="row" style={{ marginTop: 12 }}>
         <button onClick={onDone}>Annuler</button>
-        <button className="primary" disabled={!name.trim()} onClick={() => create(name)}>
+        <button className="primary" disabled={!name.trim() || busy} onClick={() => create(name)}>
           Créer le repas
         </button>
       </div>

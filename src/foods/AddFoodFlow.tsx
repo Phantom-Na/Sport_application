@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { FoodRef, Portion } from '../db/types'
 import { parseDecimal } from '../lib/parseDecimal'
+import { useInFlight } from '../lib/useInFlight'
 import { scaleNutrients } from '../nutrition/nutrients'
 import { CustomFoodForm } from './CustomFoodForm'
 import { addPortion, listCustomFoods, listFavorites, listPortions, loadCiqual, recentFoodRefs, rowToFood, toggleFavorite } from './foodsRepo'
@@ -34,6 +35,13 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
   const portions = useLiveQuery(() => listPortions(food.ref), [food.ref]) ?? []
   const [portion, setPortion] = useState<Portion | null>(null)
   const [text, setText] = useState('')
+  const [busy, run] = useInFlight()
+  // Changer de mode (grammes ↔ portion) vide la quantité : « 30 » g ne doit pas devenir 30 portions.
+  const choose = (p: Portion | null) => {
+    if ((p?.id ?? null) === (portion?.id ?? null)) return
+    setPortion(p)
+    setText('')
+  }
   const [creating, setCreating] = useState(false)
   const [pName, setPName] = useState('')
   const [pGrams, setPGrams] = useState('')
@@ -50,11 +58,11 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
         {food.per100.protein !== null && ` · ${fmt(food.per100.protein)} g prot.`}
       </p>
       <div className="chips">
-        <button className={portion ? 'chip' : 'chip active'} aria-pressed={!portion} onClick={() => setPortion(null)}>
+        <button className={portion ? 'chip' : 'chip active'} aria-pressed={!portion} onClick={() => choose(null)}>
           Grammes
         </button>
         {portions.map((p) => (
-          <button key={p.id} className={portion?.id === p.id ? 'chip active' : 'chip'} aria-pressed={portion?.id === p.id} onClick={() => setPortion(p)}>
+          <button key={p.id} className={portion?.id === p.id ? 'chip active' : 'chip'} aria-pressed={portion?.id === p.id} onClick={() => choose(p)}>
             {`${p.name} (${p.grams.toLocaleString('fr-FR')} g)`}
           </button>
         ))}
@@ -100,7 +108,7 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
       )}
       <div className="row" style={{ marginTop: 16 }}>
         <button onClick={onBack}>Retour</button>
-        <button className="primary" disabled={grams === null} onClick={() => grams !== null && onAdd(grams)}>
+        <button className="primary" disabled={grams === null || busy} onClick={() => grams !== null && run(() => onAdd(grams))}>
           Ajouter
         </button>
       </div>

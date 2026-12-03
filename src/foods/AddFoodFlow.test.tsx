@@ -100,3 +100,30 @@ test('requête vide → sections Favoris et Récents', async () => {
   expect(await screen.findByRole('button', { name: /^Œuf, cru/ })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /^Pâtes sèches, cuites/ })).toBeInTheDocument()
 })
+
+test('passer de grammes à une portion vide la quantité (30 g ne devient pas 30 doses)', async () => {
+  const ref = 'ciqual:36018'
+  await addPortion(ref, '1 dose', 30)
+  setup()
+  await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'poulet')
+  await userEvent.click(await screen.findByRole('button', { name: /^Poulet, filet/ }))
+  await userEvent.type(screen.getByLabelText('Quantité (g)'), '30')
+  await userEvent.click(await screen.findByRole('button', { name: '1 dose (30 g)' }))
+  expect(screen.getByLabelText('Nombre de portions')).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
+  await userEvent.type(screen.getByLabelText('Nombre de portions'), '2')
+  await userEvent.click(screen.getByRole('button', { name: 'Grammes' }))
+  expect(screen.getByLabelText('Quantité (g)')).toHaveValue('')
+})
+
+test('double toucher sur Ajouter → une seule ligne', async () => {
+  let release: () => void = () => {}
+  const onAdd = vi.fn(() => new Promise<void>((r) => (release = r)))
+  render(<AddFoodFlow onAdd={onAdd} onClose={() => {}} />)
+  await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'poulet')
+  await userEvent.click(await screen.findByRole('button', { name: /^Poulet, filet/ }))
+  await userEvent.type(screen.getByLabelText('Quantité (g)'), '80')
+  await userEvent.dblClick(screen.getByRole('button', { name: 'Ajouter' }))
+  release()
+  expect(onAdd).toHaveBeenCalledTimes(1)
+})
