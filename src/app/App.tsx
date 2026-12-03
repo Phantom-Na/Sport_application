@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { ROUTES, useHashRoute } from './router'
 import { TabBar } from './TabBar'
+import { InstallHint } from './InstallHint'
+import { UpdatePrompt } from './UpdatePrompt'
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -19,6 +21,10 @@ export function App() {
   else page = <Page title="Aujourd'hui" />
   return (
     <div className="app">
+      <div className="top-banners">
+        <UpdatePrompt />
+        <InstallHint />
+      </div>
       {page}
       <TabBar path={path} />
     </div>

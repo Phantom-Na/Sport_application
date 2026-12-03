@@ -67,3 +67,7 @@ label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9r
 }
 .tab.active { color: var(--accent); }
 .badge { position: absolute; top: 12px; margin-left: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+.top-banners { padding: 0 16px; max-width: 640px; width: 100%; margin: 0 auto; }
+.top-banners:empty { display: none; }
+.top-banners .banner:first-child { margin-top: calc(env(safe-area-inset-top) + 8px); }
+.banner.update { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
