@@ -5,10 +5,11 @@ import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useTargets } from '../profile/profileRepo'
-import { fmtDayLong, fmtInt, fmtSigned } from './format'
+import { fmtDayFull, fmtDayTitle, fmtInt, fmtSigned } from './format'
 import { entriesTotals, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
 import { MealCard } from './MealCard'
 import { NewMealForm } from './NewMealForm'
+import { Ring } from './Ring'
 
 export interface TodayExtensions {
   mealActions?: (meal: Meal) => ReactNode
@@ -16,16 +17,16 @@ export interface TodayExtensions {
   newMealExtra?: (ctx: { date: string; time: string; done: () => void }) => ReactNode
 }
 
-function Bar({ value, target }: { value: number; target: number }) {
-  const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0
+function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
-    <div className="bar" aria-hidden="true">
-      <div className="bar-fill" style={{ width: `${pct}%` }} />
-    </div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === 'left' ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} />
+    </svg>
   )
 }
 
-function ExpenditureField({ date, eaten }: { date: string; eaten: number }) {
+/** « Reste » (ou « Dépassé ») et la dépense du jour, saisie sur place. */
+function SummaryStats({ date, eaten, targetKcal }: { date: string; eaten: number; targetKcal: number | null }) {
   const stored = useLiveQuery(() => getExpenditure(date), [date])
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -40,12 +41,35 @@ function ExpenditureField({ date, eaten }: { date: string; eaten: number }) {
     if (v === null) return setText(stored == null ? '' : String(stored))
     await setExpenditure(date, Math.round(v))
   }
+  const left = targetKcal == null ? null : Math.round(targetKcal - eaten)
   return (
-    <div>
-      <label htmlFor="expenditure">Dépense totale du jour (kcal)</label>
-      <input ref={inputRef} id="expenditure" inputMode="numeric" placeholder="Chiffre « Calories » de Whoop" value={text} onChange={(e) => setText(e.target.value)} onBlur={save} />
+    <>
+      <div className="stats">
+        {left != null && (
+          <div className="stat">
+            <span className="stat-label">{left >= 0 ? 'Reste' : 'Dépassé'}</span>
+            <span className="stat-value">{left >= 0 ? fmtInt(left) : fmtSigned(-left)}</span>
+          </div>
+        )}
+        <div className="stat">
+          <label htmlFor="expenditure" className="stat-label">
+            Dépense
+          </label>
+          <input
+            ref={inputRef}
+            id="expenditure"
+            className="stat-input"
+            aria-label="Dépense totale du jour (kcal)"
+            inputMode="numeric"
+            placeholder="à saisir"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={save}
+          />
+        </div>
+      </div>
       {stored != null && <p className="surplus">Surplus du jour : {fmtSigned(eaten - stored)} kcal</p>}
-    </div>
+    </>
   )
 }
 
@@ -62,45 +86,57 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
 
   return (
     <main className="page">
-      <div className="day-nav">
-        <button className="icon" aria-label="Jour précédent" onClick={() => goTo(addDays(date, -1))}>
-          ◀
-        </button>
-        <h1>{fmtDayLong(date)}</h1>
-        <button className="icon" aria-label="Jour suivant" onClick={() => goTo(addDays(date, 1))}>
-          ▶
-        </button>
+      <header className="day-head">
+        <div className="day-titles">
+          <span className="day-date">
+            {fmtDayFull(date)}
+            <span aria-hidden="true">▾</span>
+            <input
+              type="date"
+              className="day-picker"
+              aria-label="Choisir une date"
+              value={date}
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker?.()
+                } catch {
+                  // Le navigateur ouvre alors son sélecteur habituel.
+                }
+              }}
+              onChange={(e) => {
+                if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) goTo(e.target.value)
+              }}
+            />
+          </span>
+          <h1>{fmtDayTitle(date, today)}</h1>
+        </div>
+        <div className="day-buttons">
+          <button className="square" aria-label="Jour précédent" onClick={() => goTo(addDays(date, -1))}>
+            <Chevron dir="left" />
+          </button>
+          <button className="square" aria-label="Jour suivant" onClick={() => goTo(addDays(date, 1))}>
+            <Chevron dir="right" />
+          </button>
+        </div>
+      </header>
+      <div className="day-links">
+        {date !== today && (
+          <button className="link-button" onClick={() => goTo(today)}>
+            Revenir à aujourd'hui
+          </button>
+        )}
         <a className="week-link" href={`#${ROUTES.week}?d=${date}`}>
-          7 j
+          7 derniers jours ›
         </a>
       </div>
-      <div className="day-tools">
-        <input
-          type="date"
-          className="day-picker"
-          aria-label="Choisir une date"
-          value={date}
-          onChange={(e) => {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) goTo(e.target.value)
-          }}
-        />
-      </div>
-      {date !== today && (
-        <button className="link-button" onClick={() => goTo(today)}>
-          Revenir à aujourd'hui
-        </button>
-      )}
       <section className="card summary">
         {targets ? (
-          <>
-            <p className="summary-kcal">
-              <strong>{fmtInt(totals.kcal)}</strong> / {fmtInt(targets.kcal)} kcal
-            </p>
-            <Bar value={totals.kcal} target={targets.kcal} />
-            <p className="muted macros">
-              P {fmtInt(totals.protein)}/{targets.protein} g · G {fmtInt(totals.carbs)}/{targets.carbs} g · L {fmtInt(totals.fat)}/{targets.fat} g
-            </p>
-          </>
+          <div className="rings">
+            <Ring main label="Calories" short="Kcal" value={totals.kcal} target={targets.kcal} color="var(--ring-kcal)" />
+            <Ring label="Protéines" short="Prot." value={totals.protein} target={targets.protein} unit=" g" color="var(--ring-protein)" />
+            <Ring label="Glucides" short="Gluc." value={totals.carbs} target={targets.carbs} unit=" g" color="var(--ring-carbs)" />
+            <Ring label="Lipides" short="Lip." value={totals.fat} target={targets.fat} unit=" g" color="var(--ring-fat)" />
+          </div>
         ) : (
           <>
             <p className="summary-kcal">
@@ -110,7 +146,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           </>
         )}
         {totals.incomplete && <p className="muted small">* certaines valeurs non renseignées sont comptées 0</p>}
-        <ExpenditureField date={date} eaten={totals.kcal} />
+        <SummaryStats date={date} eaten={totals.kcal} targetKcal={targets?.kcal ?? null} />
       </section>
       {meals.map(({ meal, entries }) => (
         <MealCard key={meal.id} meal={meal} entries={entries} actions={ext.mealActions?.(meal)} menuExtra={ext.mealMenuExtra?.(meal)} />

@@ -82,3 +82,44 @@ test('effacer le champ date ne change pas de jour', async () => {
   fireEvent.change(screen.getByLabelText('Choisir une date'), { target: { value: '' } })
   expect(location.hash).toBe('#/aujourdhui?d=2026-11-20')
 })
+
+const fullProfile = {
+  id: 'me' as const, sex: 'male' as const, birthDate: '2000-01-01', heightCm: 180, activity: 'moderate' as const, surplusKcal: 300, proteinGPerKg: 2, fatPct: 25,
+  targets: { kcal: 3050, protein: 150, carbs: 380, fat: 85 }, manualTargets: false,
+}
+
+test('en-tête : titre relatif et date complète', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-20T10:00:00'))
+  try {
+    render(<TodayPage />)
+    expect(screen.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeInTheDocument()
+    expect(screen.getByText('vendredi 20 novembre')).toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('quatre anneaux de progression, reste et valeurs', async () => {
+  await db.profile.put(fullProfile)
+  const mealId = await createMeal('2026-11-20', 'Déjeuner', '12:45')
+  await addEntry(mealId, { ref: 'ciqual:1', name: 'Journée', per100: { kcal: 2140, protein: 128, carbs: 270, fat: 58 }, source: 'ciqual' }, 100)
+  render(<TodayPage />)
+  expect(await screen.findByRole('img', { name: 'Calories : 70 %' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Protéines : 85 %' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Glucides : 71 %' })).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Lipides : 68 %' })).toBeInTheDocument()
+  expect(screen.getByText(/^2\s140\/3\s050$/)).toBeInTheDocument()
+  expect(screen.getByText('128/150 g')).toBeInTheDocument()
+  expect(screen.getByText('Reste')).toBeInTheDocument()
+  expect(screen.getByText('910')).toBeInTheDocument()
+})
+
+test('cible dépassée : on affiche le dépassement', async () => {
+  await db.profile.put(fullProfile)
+  const mealId = await createMeal('2026-11-20', 'Déjeuner', '12:45')
+  await addEntry(mealId, { ref: 'ciqual:1', name: 'Festin', per100: { kcal: 3170, protein: 150, carbs: 380, fat: 85 }, source: 'ciqual' }, 100)
+  render(<TodayPage />)
+  expect(await screen.findByText('Dépassé')).toBeInTheDocument()
+  expect(screen.getByText('+120')).toBeInTheDocument()
+})

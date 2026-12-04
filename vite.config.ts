@@ -20,8 +20,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: BASE,
         scope: BASE,
-        theme_color: '#1f7a5c',
-        background_color: '#0f1113',
+        theme_color: '#0b0b0c',
+        background_color: '#0b0b0c',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,webmanifest,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),

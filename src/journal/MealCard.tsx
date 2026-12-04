@@ -67,13 +67,13 @@ export function MealCard({
   return (
     <section className="card meal">
       <header className="meal-header">
-        <div>
+        <div className="meal-title">
           <h2>
-            <span className="muted">{meal.time}</span> {meal.name}
+            {meal.name} <span className="muted meal-time">{meal.time}</span>
           </h2>
-          <p className="muted meal-totals">
+          <span className="meal-totals">
             {fmtInt(totals.kcal)} kcal · {fmtInt(totals.protein)} g prot.
-          </p>
+          </span>
         </div>
         <button className="icon" aria-label={`Options du repas ${meal.name}`} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           ⋯
