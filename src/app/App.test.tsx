@@ -6,26 +6,38 @@ beforeEach(() => {
   location.hash = ''
 })
 
-test('affiche les trois onglets', () => {
+test('trois onglets : Journal de bord, Programme, Repas', () => {
   render(<App />)
-  for (const n of ["Aujourd'hui", 'Poids', 'Réglages']) {
+  for (const n of ['Journal de bord', 'Programme', 'Repas']) {
     expect(screen.getByRole('link', { name: n })).toBeInTheDocument()
   }
+  expect(screen.queryByRole('link', { name: 'Poids' })).toBeNull()
 })
 
-test('cliquer sur Poids affiche la page Poids', async () => {
+test("l'onglet Programme annonce le programme à venir", async () => {
   render(<App />)
-  await userEvent.click(screen.getByRole('link', { name: 'Poids' }))
-  expect(await screen.findByRole('heading', { name: 'Poids' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Programme' }))
+  expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
+  expect(screen.getByText("Ton programme d'entraînement arrive bientôt.")).toBeInTheDocument()
 })
 
-test('pastille sur Réglages quand la sauvegarde est en retard', async () => {
-  const { db } = await import('../db/db')
-  await db.meta.put({ key: 'lastBackupAt', value: '2020-01-01T00:00:00.000Z' })
+test("l'onglet Repas affiche les repas enregistrés", async () => {
   render(<App />)
-  const tab = screen.getByRole('link', { name: 'Réglages' })
-  await vi.waitFor(() => expect(tab.querySelector('.badge')).not.toBeNull())
-  await db.meta.delete('lastBackupAt')
+  await userEvent.click(screen.getByRole('link', { name: 'Repas' }))
+  expect(await screen.findByRole('heading', { name: 'Repas' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Nouveau repas enregistré' })).toBeInTheDocument()
+})
+
+test.each(['#/poids', '#/reglages/repas'])('ancienne adresse %s → le Journal', async (hash) => {
+  location.hash = hash
+  render(<App />)
+  expect(await screen.findByRole('button', { name: '+ Nouveau repas' })).toBeInTheDocument()
+})
+
+test("la vue 7 jours garde l'onglet Journal de bord allumé", () => {
+  location.hash = '#/aujourdhui/semaine?d=2026-12-03'
+  render(<App />)
+  expect(screen.getByRole('link', { name: 'Journal de bord' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('la route sauvegarde affiche la page Sauvegarde', async () => {

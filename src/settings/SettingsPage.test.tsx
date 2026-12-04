@@ -30,8 +30,8 @@ test('lien Mes aliments vers sa page', async () => {
   expect(await screen.findByRole('heading', { name: 'Mes aliments' })).toBeInTheDocument()
 })
 
-test('lien Mes repas enregistrés vers sa page', async () => {
+test('Mes repas enregistrés ne sont plus dans Réglages', async () => {
   render(<App />)
-  await userEvent.click(await screen.findByRole('link', { name: 'Mes repas enregistrés' }))
-  expect(await screen.findByRole('heading', { name: 'Mes repas enregistrés' })).toBeInTheDocument()
+  await screen.findByRole('link', { name: 'Sauvegarde' })
+  expect(screen.queryByRole('link', { name: 'Mes repas enregistrés' })).toBeNull()
 })

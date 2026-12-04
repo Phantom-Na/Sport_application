@@ -13,15 +13,7 @@ import { TodayScreen } from './TodayScreen'
 import { MyFoodsPage } from '../foods/MyFoodsPage'
 import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
 import { WeekPage } from '../week/WeekPage'
-
-function Page({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <main className="page">
-      <h1>{title}</h1>
-      {children}
-    </main>
-  )
-}
+import { ProgrammePage } from '../programme/ProgrammePage'
 
 export function App() {
   const { path, params } = useHashRoute()
@@ -32,10 +24,10 @@ export function App() {
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.profile) page = <ProfilePage />
   else if (path === ROUTES.myFoods) page = <MyFoodsPage />
-  else if (path === ROUTES.savedMeals) page = <SavedMealsPage />
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
-  else if (path.startsWith(ROUTES.weight)) page = <WeightPage />
-  else if (path.startsWith(ROUTES.settings)) page = <Page title="Réglages" />
+  else if (path === ROUTES.weight) page = <WeightPage />
+  else if (path === ROUTES.meals) page = <SavedMealsPage />
+  else if (path === ROUTES.programme) page = <ProgrammePage />
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
   else {
     page = <TodayScreen />
@@ -53,7 +45,7 @@ export function App() {
         )}
       </div>
       {page}
-      <TabBar path={path} badges={{ [ROUTES.settings]: backupOverdue }} />
+      <TabBar path={path} />
     </div>
   )
 }

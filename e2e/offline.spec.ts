@@ -11,7 +11,7 @@ test('l’app fonctionne hors ligne après une première visite', async ({ page,
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('link', { name: "Aujourd'hui" })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Journal de bord' })).toBeVisible()
 
   // La table d'aliments n'a jamais été demandée en ligne : elle doit venir du cache hors ligne.
   await page.getByRole('button', { name: '+ Nouveau repas' }).click()

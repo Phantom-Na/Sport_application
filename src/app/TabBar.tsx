@@ -9,29 +9,37 @@ const icon = (children: ReactNode) => (
 
 const TABS = [
   {
-    label: "Aujourd'hui",
+    label: 'Journal de bord',
     path: ROUTES.today,
+    // Carnet relié avec son marque-page.
     icon: icon(
       <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 3a9 9 0 0 1 9 9h-9z" fill="currentColor" />
+        <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+        <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" />
+        <path d="M9 7h6M9 10.5h4" />
+        <path d="M15.5 3v5l1.5-1 1.5 1V3" fill="currentColor" />
       </>,
     ),
   },
-  { label: 'Poids', path: ROUTES.weight, icon: icon(<path d="M3 20h18M6 16l4-5 3 3 5-7" />) },
   {
-    label: 'Réglages',
-    path: ROUTES.settings,
+    label: 'Programme',
+    path: ROUTES.programme,
+    icon: icon(<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />),
+  },
+  {
+    label: 'Repas',
+    path: ROUTES.meals,
+    // Fourchette et couteau.
     icon: icon(
       <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" />
+        <path d="M17 21V3c-2 1.5-3 4-3 7v3h3" />
       </>,
     ),
   },
 ]
 
-export function TabBar({ path, badges = {} }: { path: string; badges?: Record<string, boolean> }) {
+export function TabBar({ path }: { path: string }) {
   return (
     <nav className="tabbar" aria-label="Navigation principale">
       {TABS.map((t) => {
@@ -40,7 +48,6 @@ export function TabBar({ path, badges = {} }: { path: string; badges?: Record<st
           <a key={t.path} href={`#${t.path}`} className={active ? 'tab active' : 'tab'} aria-current={active ? 'page' : undefined}>
             {t.icon}
             {t.label}
-            {badges[t.path] && <span className="badge" aria-hidden="true" />}
           </a>
         )
       })}

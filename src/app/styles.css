@@ -76,7 +76,12 @@ label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9r
   font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em;
 }
 .tab.active { color: var(--accent); }
-.badge { position: absolute; top: 8px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+.badge { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); }
+
+/* Programme (à venir) */
+.coming-soon { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--muted); }
+.coming-soon svg { color: var(--accent); }
+.coming-soon p { margin: 0; font-size: 1.05rem; color: var(--text); }
 
 .top-banners { padding: 0 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .top-banners:empty { display: none; }

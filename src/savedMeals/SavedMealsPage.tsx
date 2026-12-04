@@ -84,7 +84,7 @@ export function SavedMealsPage() {
 
   return (
     <main className="page">
-      <h1>Mes repas enregistrés</h1>
+      <h1>Repas</h1>
       <p className="muted">Ajoute un repas habituel en un geste depuis « + Nouveau repas ».</p>
       {meals.length === 0 && <p className="muted">Aucun repas enregistré pour l'instant. Tu peux aussi en créer un depuis le menu d'un repas du journal.</p>}
       {meals.map((m) => (

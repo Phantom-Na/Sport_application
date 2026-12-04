@@ -4,11 +4,12 @@ import { toLocalDateKey } from '../lib/dates'
 export const ROUTES = {
   today: '/aujourdhui',
   week: '/aujourdhui/semaine',
-  weight: '/poids',
+  programme: '/programme',
+  meals: '/repas',
   settings: '/reglages',
   profile: '/reglages/profil',
+  weight: '/reglages/profil/poids',
   myFoods: '/reglages/aliments',
-  savedMeals: '/reglages/repas',
   backup: '/reglages/sauvegarde',
   about: '/reglages/a-propos',
 } as const
