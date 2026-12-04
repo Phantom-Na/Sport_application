@@ -118,3 +118,13 @@ test('#/reglages/profil/poids affiche la page Poids', async () => {
   render(<App />)
   expect(await screen.findByRole('heading', { name: 'Poids' })).toBeInTheDocument()
 })
+
+test("Réglages se souvient de l'écran d'origine même après une de ses pages", async () => {
+  location.hash = '#/aujourdhui?d=2026-11-20'
+  render(<App />)
+  await userEvent.click(await screen.findByRole('link', { name: 'Réglages' }))
+  await userEvent.click(await screen.findByRole('link', { name: 'Profil et cibles' }))
+  await userEvent.click(await screen.findByRole('link', { name: '‹ Retour' }))
+  await screen.findByRole('heading', { name: 'Réglages' })
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/aujourdhui?d=2026-11-20')
+})

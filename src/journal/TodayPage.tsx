@@ -149,7 +149,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           </>
         )}
         {totals.incomplete && <p className="muted small">* certaines valeurs non renseignées sont comptées 0</p>}
-        <SummaryStats date={date} eaten={totals.kcal} targetKcal={targets?.kcal ?? null} />
+        <SummaryStats key={date} date={date} eaten={totals.kcal} targetKcal={targets?.kcal ?? null} />
       </section>
       {meals.map(({ meal, entries }) => (
         <MealCard key={meal.id} meal={meal} entries={entries} actions={ext.mealActions?.(meal)} menuExtra={ext.mealMenuExtra?.(meal)} />

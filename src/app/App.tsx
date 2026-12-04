@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { noteMainScreen } from './nav'
 import { ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
@@ -33,6 +34,12 @@ export function App() {
     page = <TodayScreen />
     onToday = true
   }
+  const query = params.toString()
+  const here = path + (query ? `?${query}` : '')
+  const onMainScreen = onToday || path === ROUTES.meals || path === ROUTES.programme
+  useEffect(() => {
+    if (onMainScreen) noteMainScreen(here)
+  }, [onMainScreen, here])
   return (
     <div className="app">
       <div className="top-banners">

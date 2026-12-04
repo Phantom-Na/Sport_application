@@ -3,11 +3,25 @@ import { ROUTES } from './router'
 
 const RETURNABLE = [ROUTES.today, ROUTES.programme, ROUTES.meals]
 
-/** L'écran où revenir depuis Réglages : seulement un des trois onglets, sinon le Journal. */
-export function safeReturn(retour: string | null): string {
-  if (!retour) return ROUTES.today
-  const path = retour.split('?')[0]
-  return RETURNABLE.some((r) => path === r || path.startsWith(r + '/')) ? retour : ROUTES.today
+function isReturnable(route: string): boolean {
+  const path = route.split('?')[0]
+  return RETURNABLE.some((r) => path === r || path.startsWith(r + '/'))
+}
+
+/** L'écran où revenir depuis Réglages : seulement un des trois onglets, sinon `fallback` (le Journal par défaut). */
+export function safeReturn(retour: string | null, fallback: string = ROUTES.today): string {
+  return retour && isReturnable(retour) ? retour : fallback
+}
+
+// Dernier écran principal affiché : Réglages y revient même après être passé par une de ses pages.
+let lastMain: string = ROUTES.today
+
+export function noteMainScreen(route: string): void {
+  if (isReturnable(route)) lastMain = route
+}
+
+export function lastMainScreen(): string {
+  return lastMain
 }
 
 /** Roue dentée qui ouvre Réglages, avec une pastille si la sauvegarde est en retard. */

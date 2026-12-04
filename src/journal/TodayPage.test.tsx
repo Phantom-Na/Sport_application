@@ -117,3 +117,13 @@ test('cible dépassée : on affiche le dépassement', async () => {
   expect(await screen.findByText('Dépassé')).toBeInTheDocument()
   expect(screen.getByText('+120')).toBeInTheDocument()
 })
+
+test("la dépense tapée un jour ne s'affiche pas sur le jour suivant", async () => {
+  render(<TodayPage />)
+  await userEvent.type(screen.getByLabelText('Dépense totale du jour (kcal)'), '3000')
+  await userEvent.click(screen.getByRole('button', { name: 'Jour suivant' }))
+  await vi.waitFor(() => expect(location.hash).toBe('#/aujourdhui?d=2026-11-21'))
+  await vi.waitFor(async () => expect((await db.expenditures.get('2026-11-20'))?.kcal).toBe(3000))
+  await vi.waitFor(() => expect(screen.getByLabelText('Dépense totale du jour (kcal)')).toHaveValue(''))
+  expect(await db.expenditures.get('2026-11-21')).toBeUndefined()
+})

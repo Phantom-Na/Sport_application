@@ -1,4 +1,4 @@
-import { BackLink, safeReturn } from '../app/nav'
+import { BackLink, lastMainScreen, safeReturn } from '../app/nav'
 import { ROUTES } from '../app/router'
 
 const LINKS: { label: string; path: string }[] = [
@@ -11,7 +11,7 @@ const LINKS: { label: string; path: string }[] = [
 export function SettingsPage({ backupOverdue = false, retour = null }: { backupOverdue?: boolean; retour?: string | null }) {
   return (
     <main className="page">
-      <BackLink to={safeReturn(retour)} />
+      <BackLink to={safeReturn(retour, lastMainScreen())} />
       <h1>Réglages</h1>
       <ul className="list settings-list">
         {LINKS.map((l) => (
