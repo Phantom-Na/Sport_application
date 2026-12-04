@@ -113,19 +113,19 @@ a.back {
 .weight-chart .axis { font-size: 10px; fill: var(--muted); }
 .advice { font-weight: 600; margin: 8px 0 0; }
 
-/* Aujourd'hui : en-tête */
-.day-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.day-titles { min-width: 0; }
-.day-date {
-  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
-  font-family: var(--display); font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
-}
+/* Journal de bord : en-tête = la date complète */
+.day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.day-date { position: relative; min-width: 0; padding-top: 2px; }
+.day-date h1 { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.day-weekday { font-size: 20px; font-weight: 600; color: var(--muted); }
+.day-weekday::after { content: ' ▾'; font-size: 14px; }
+.day-full { font-size: clamp(24px, 7.6vw, 32px); line-height: 1.05; }
 .day-picker {
   position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0;
   opacity: 0; cursor: pointer; font-size: 16px;
 }
-.day-head h1 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.day-buttons { display: flex; gap: 8px; flex: none; }
+.day-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.day-buttons { display: flex; gap: 8px; }
 button.square { width: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .day-links { display: flex; align-items: center; gap: 12px; min-height: 40px; }
 .week-link, .link-button {

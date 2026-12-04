@@ -88,16 +88,10 @@ const fullProfile = {
   targets: { kcal: 3050, protein: 150, carbs: 380, fat: 85 }, manualTargets: false,
 }
 
-test('en-tête : titre relatif et date complète', async () => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date('2026-11-20T10:00:00'))
-  try {
-    render(<TodayPage />)
-    expect(screen.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeInTheDocument()
-    expect(screen.getByText('vendredi 20 novembre')).toBeInTheDocument()
-  } finally {
-    vi.useRealTimers()
-  }
+test('en-tête : uniquement la date complète', () => {
+  render(<TodayPage />)
+  expect(screen.getByRole('heading', { level: 1, name: 'vendredi 20 novembre 2026' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: "Aujourd'hui" })).toBeNull()
 })
 
 test('quatre anneaux de progression, reste et valeurs', async () => {

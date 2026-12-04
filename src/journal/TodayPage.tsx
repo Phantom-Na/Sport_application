@@ -6,7 +6,7 @@ import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useTargets } from '../profile/profileRepo'
-import { fmtDayFull, fmtDayTitle, fmtInt, fmtSigned } from './format'
+import { fmtDayParts, fmtInt, fmtSigned } from './format'
 import { entriesTotals, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
 import { MealCard } from './MealCard'
 import { NewMealForm } from './NewMealForm'
@@ -83,42 +83,43 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const totals = entriesTotals(meals.flatMap((m) => m.entries))
   const [adding, setAdding] = useState(false)
   const defaultTime = date === today ? nowTimeHHMM(new Date()) : '12:00'
+  const day = fmtDayParts(date)
   const goTo = (key: string) => navigate(key === today ? ROUTES.today : `${ROUTES.today}?d=${key}`)
 
   return (
     <main className="page">
       <header className="day-head">
-        <div className="day-titles">
-          <span className="day-date">
-            {fmtDayFull(date)}
-            <span aria-hidden="true">▾</span>
-            <input
-              type="date"
-              className="day-picker"
-              aria-label="Choisir une date"
-              value={date}
-              onClick={(e) => {
-                try {
-                  e.currentTarget.showPicker?.()
-                } catch {
-                  // Le navigateur ouvre alors son sélecteur habituel.
-                }
-              }}
-              onChange={(e) => {
-                if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) goTo(e.target.value)
-              }}
-            />
-          </span>
-          <h1>{fmtDayTitle(date, today)}</h1>
+        <div className="day-date">
+          <h1>
+            <span className="day-weekday">{day.weekday}</span> <span className="day-full">{day.date}</span>
+          </h1>
+          <input
+            type="date"
+            className="day-picker"
+            aria-label="Choisir une date"
+            value={date}
+            onClick={(e) => {
+              try {
+                e.currentTarget.showPicker?.()
+              } catch {
+                // Le navigateur ouvre alors son sélecteur habituel.
+              }
+            }}
+            onChange={(e) => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) goTo(e.target.value)
+            }}
+          />
         </div>
-        <div className="day-buttons">
+        <div className="day-side">
           <SettingsButton from={date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`} />
-          <button className="square" aria-label="Jour précédent" onClick={() => goTo(addDays(date, -1))}>
-            <Chevron dir="left" />
-          </button>
-          <button className="square" aria-label="Jour suivant" onClick={() => goTo(addDays(date, 1))}>
-            <Chevron dir="right" />
-          </button>
+          <div className="day-buttons">
+            <button className="square" aria-label="Jour précédent" onClick={() => goTo(addDays(date, -1))}>
+              <Chevron dir="left" />
+            </button>
+            <button className="square" aria-label="Jour suivant" onClick={() => goTo(addDays(date, 1))}>
+              <Chevron dir="right" />
+            </button>
+          </div>
         </div>
       </header>
       <div className="day-links">
