@@ -10,6 +10,9 @@ import { ACTIVITY_LABELS, DEFAULT_FAT_PCT, DEFAULT_PROTEIN_G_PER_KG, DEFAULT_SUR
 import { addWeighIn, latestWeighIn } from '../weight/weightRepo'
 import { recalculateTargets, saveProfile, setManualTargets } from './profileRepo'
 
+const fmtWeighIn = (kg: number, date: string) =>
+  `${kg.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg · ${new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`
+
 interface Form {
   sex: Sex | ''
   birthDate: string
@@ -120,6 +123,13 @@ export function ProfilePage() {
     <main className="page">
       <BackLink to={ROUTES.settings} />
       <h1>Profil et cibles</h1>
+      <ul className="list settings-list">
+        <li>
+          <a href={`#${ROUTES.weight}`}>
+            Poids <span className="muted link-detail">{weighIn === null ? '…' : weighIn ? fmtWeighIn(weighIn.kg, weighIn.date) : 'Aucune pesée'}</span>
+          </a>
+        </li>
+      </ul>
       <div className="card" onBlur={() => persist(form)}>
         <label htmlFor="p-sex">Sexe</label>
         <select id="p-sex" value={form.sex} onChange={set('sex')}>

@@ -61,3 +61,19 @@ test('modifier une cible la rend manuelle', async () => {
   await vi.waitFor(async () => expect((await db.profile.get('me'))?.targets?.kcal).toBe(3100))
   expect((await db.profile.get('me'))?.manualTargets).toBe(true)
 })
+
+test('ligne Poids avec la dernière pesée', async () => {
+  const { addWeighIn } = await import('../weight/weightRepo')
+  await addWeighIn('2026-12-03', 78.4)
+  render(<ProfilePage />)
+  const row = await screen.findByRole('link', { name: /^Poids/ })
+  await vi.waitFor(() => expect(row).toHaveTextContent('78,4 kg'))
+  expect(row).toHaveAttribute('href', '#/reglages/profil/poids')
+})
+
+test('ligne Poids sans pesée', async () => {
+  render(<ProfilePage />)
+  const row = await screen.findByRole('link', { name: /^Poids/ })
+  await vi.waitFor(() => expect(row).toHaveTextContent('Aucune pesée'))
+  expect(row).toHaveAttribute('href', '#/reglages/profil/poids')
+})

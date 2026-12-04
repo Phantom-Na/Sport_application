@@ -22,3 +22,8 @@ test('recommandation affichée', () => {
   render(<WeightPage />)
   expect(screen.getByText('Pèse-toi au moins une fois par semaine, le matin à jeun.')).toBeInTheDocument()
 })
+
+test('Poids revient à Profil et cibles', () => {
+  render(<WeightPage />)
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/reglages/profil')
+})

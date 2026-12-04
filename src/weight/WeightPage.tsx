@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { BackLink } from '../app/nav'
+import { ROUTES } from '../app/router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
@@ -25,6 +27,7 @@ export function WeightPage() {
 
   return (
     <main className="page">
+      <BackLink to={ROUTES.profile} />
       <h1>Poids</h1>
       <p className="muted">Pèse-toi au moins une fois par semaine, le matin à jeun.</p>
       <div className="card">

@@ -112,3 +112,9 @@ describe('roue des réglages', () => {
     await db.meta.delete('lastBackupAt')
   })
 })
+
+test('#/reglages/profil/poids affiche la page Poids', async () => {
+  location.hash = '#/reglages/profil/poids'
+  render(<App />)
+  expect(await screen.findByRole('heading', { name: 'Poids' })).toBeInTheDocument()
+})
