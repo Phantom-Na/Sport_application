@@ -1,0 +1,44 @@
+import { useBackupOverdue } from '../backup/useBackupOverdue'
+import { ROUTES } from './router'
+
+const RETURNABLE = [ROUTES.today, ROUTES.programme, ROUTES.meals]
+
+/** L'écran où revenir depuis Réglages : seulement un des trois onglets, sinon le Journal. */
+export function safeReturn(retour: string | null): string {
+  if (!retour) return ROUTES.today
+  const path = retour.split('?')[0]
+  return RETURNABLE.some((r) => path === r || path.startsWith(r + '/')) ? retour : ROUTES.today
+}
+
+/** Roue dentée qui ouvre Réglages, avec une pastille si la sauvegarde est en retard. */
+export function SettingsButton({ from }: { from: string }) {
+  const overdue = useBackupOverdue()
+  return (
+    <a className="gear" href={`#${ROUTES.settings}?retour=${encodeURIComponent(from)}`} aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+      </svg>
+      {overdue && <span className="badge" aria-hidden="true" />}
+    </a>
+  )
+}
+
+/** Lien « ‹ Retour » vers une page parente. */
+export function BackLink({ to }: { to: string }) {
+  return (
+    <a className="back" href={`#${to}`}>
+      ‹ Retour
+    </a>
+  )
+}
+
+/** Titre d'un écran principal, avec la roue des réglages à droite. */
+export function PageHeader({ title, from }: { title: string; from: string }) {
+  return (
+    <header className="page-head">
+      <h1>{title}</h1>
+      <SettingsButton from={from} />
+    </header>
+  )
+}

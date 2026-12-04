@@ -81,3 +81,34 @@ describe('bandeau de sauvegarde', () => {
     expect(screen.queryByRole('link', { name: 'Sauvegarder' })).toBeNull()
   })
 })
+
+describe('roue des réglages', () => {
+  test('la roue ouvre Réglages depuis le Journal, en se souvenant du jour', async () => {
+    render(<App />)
+    expect(await screen.findByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '#/reglages?retour=%2Faujourdhui')
+  })
+
+  test('depuis un jour passé, la roue retient ce jour', async () => {
+    location.hash = '#/aujourdhui?d=2026-11-20'
+    render(<App />)
+    expect(await screen.findByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '#/reglages?retour=%2Faujourdhui%3Fd%3D2026-11-20')
+  })
+
+  test.each([
+    ['#/programme', '#/reglages?retour=%2Fprogramme'],
+    ['#/repas', '#/reglages?retour=%2Frepas'],
+  ])('la roue existe aussi sur %s', async (hash, href) => {
+    location.hash = hash
+    render(<App />)
+    expect(await screen.findByRole('link', { name: 'Réglages' })).toHaveAttribute('href', href)
+  })
+
+  test('pastille sur la roue quand la sauvegarde est en retard', async () => {
+    const { db } = await import('../db/db')
+    await db.meta.put({ key: 'lastBackupAt', value: '2020-01-01T00:00:00.000Z' })
+    render(<App />)
+    const gear = await screen.findByRole('link', { name: 'Réglages' })
+    await vi.waitFor(() => expect(gear.querySelector('.badge')).not.toBeNull())
+    await db.meta.delete('lastBackupAt')
+  })
+})

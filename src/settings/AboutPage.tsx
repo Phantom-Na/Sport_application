@@ -1,3 +1,5 @@
+import { BackLink } from '../app/nav'
+import { ROUTES } from '../app/router'
 import { useEffect, useState } from 'react'
 import { loadCiqual } from '../foods/foodsRepo'
 
@@ -14,6 +16,7 @@ export function AboutPage() {
   }, [])
   return (
     <main className="page">
+      <BackLink to={ROUTES.settings} />
       <h1>À propos</h1>
       <p>Sport — version {__APP_VERSION__}</p>
       <p className="muted">Tes données restent sur ce téléphone. L'app n'envoie rien sur internet.</p>

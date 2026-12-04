@@ -1,3 +1,5 @@
+import { BackLink } from '../app/nav'
+import { ROUTES } from '../app/router'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
@@ -25,6 +27,7 @@ export function MyFoodsPage() {
 
   return (
     <main className="page">
+      <BackLink to={ROUTES.settings} />
       <h1>Mes aliments</h1>
       {foods.length === 0 ? (
         <p className="muted">Aucun aliment perso pour l'instant. Crée-en un en recopiant une étiquette (whey, produit de marque…).</p>

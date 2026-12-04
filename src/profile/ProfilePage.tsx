@@ -1,3 +1,5 @@
+import { BackLink } from '../app/nav'
+import { ROUTES } from '../app/router'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
@@ -116,6 +118,7 @@ export function ProfilePage() {
 
   return (
     <main className="page">
+      <BackLink to={ROUTES.settings} />
       <h1>Profil et cibles</h1>
       <div className="card" onBlur={() => persist(form)}>
         <label htmlFor="p-sex">Sexe</label>

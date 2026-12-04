@@ -1,3 +1,5 @@
+import { BackLink } from '../app/nav'
+import { ROUTES } from '../app/router'
 import { useState, type ChangeEvent } from 'react'
 import { BackupError, backupFileName, exportAll, importReplaceAll, isBackupOverdue, markBackupDone, parseBackup } from './backup'
 import { shareOrDownload } from './share'
@@ -47,6 +49,7 @@ export function BackupPage() {
 
   return (
     <main className="page">
+      <BackLink to={ROUTES.settings} />
       <h1>Sauvegarde</h1>
       {meta && isBackupOverdue(meta, new Date()) && (
         <p className="banner">Pense à sauvegarder tes données : ta dernière sauvegarde date de plus de 7 jours.</p>

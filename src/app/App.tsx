@@ -24,7 +24,7 @@ export function App() {
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.profile) page = <ProfilePage />
   else if (path === ROUTES.myFoods) page = <MyFoodsPage />
-  else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} />
+  else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.meals) page = <SavedMealsPage />
   else if (path === ROUTES.programme) page = <ProgrammePage />

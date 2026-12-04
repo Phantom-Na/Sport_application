@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Meal } from '../db/types'
+import { SettingsButton } from '../app/nav'
 import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
@@ -111,6 +112,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           <h1>{fmtDayTitle(date, today)}</h1>
         </div>
         <div className="day-buttons">
+          <SettingsButton from={date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`} />
           <button className="square" aria-label="Jour précédent" onClick={() => goTo(addDays(date, -1))}>
             <Chevron dir="left" />
           </button>
