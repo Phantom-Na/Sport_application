@@ -4,7 +4,7 @@
 // pas dans notre dépôt public (public/exos/ est ignoré par git), seulement dans le site construit.
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export interface ImageLock {
@@ -17,6 +17,9 @@ export interface ImageLock {
 }
 
 const SAFE_NAME = /^[a-z0-9-]+-(start|peak)\.webp$/
+
+/** public/exos/ à la racine du projet, quel que soit le dossier d'où le script est lancé. */
+export const EXOS_DIR = fileURLToPath(new URL('../../public/exos/', import.meta.url))
 
 export const sha256 = (data: Uint8Array): string => createHash('sha256').update(data).digest('hex')
 
@@ -48,10 +51,4 @@ export async function fetchImages(lock: ImageLock, outDir: string, get: (url: st
     downloaded++
   }
   return downloaded
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { default: lock } = await import('./images.lock.json', { with: { type: 'json' } })
-  const n = await fetchImages(lock, 'public/exos')
-  console.log(`Images des exercices : ${n} téléchargée(s), ${Object.keys(lock.files).length} au total.`)
 }

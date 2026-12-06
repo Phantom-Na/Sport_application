@@ -1,8 +1,11 @@
+// @vitest-environment node
+import { execFileSync } from 'node:child_process'
 import { mkdtemp, readFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { GROUPS, variantImages } from '../../src/programme/exercises'
-import { fetchImages, sha256, type ImageLock } from './fetch-images'
+import { EXOS_DIR, fetchImages, sha256, type ImageLock } from './fetch-images'
 import lock from './images.lock.json'
 
 const bytes = new TextEncoder().encode('image')
@@ -35,4 +38,16 @@ test('refuse un nom de fichier qui sortirait du dossier', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'exos-'))
   const bad: ImageLock = { ...tiny, files: { '../evil.webp': sha256(bytes) } }
   await expect(fetchImages(bad, dir, async () => bytes)).rejects.toThrow('../evil.webp')
+})
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+
+test("les images vont toujours dans public/exos à la racine, d'où que le script soit lancé", () => {
+  expect(resolve(EXOS_DIR)).toBe(join(root, 'public', 'exos'))
+})
+
+test('git ignore toute image webp, même écrite ailleurs par erreur', () => {
+  for (const f of ['public/exos/bench-press-start.webp', 'scripts/public/exos/bench-press-start.webp', 'src/bench-press-peak.webp']) {
+    expect(() => execFileSync('git', ['check-ignore', '-q', f], { cwd: root }), f).not.toThrow()
+  }
 })

@@ -1,3 +1,4 @@
+import license from './LICENSE-open-muscle-map?raw'
 import svg from './male-muscle-map.svg?raw'
 import { GROUPS, MUSCLE_NAMES, variantImages } from './exercises'
 
@@ -19,4 +20,9 @@ test('chaque muscle utilisé a un nom français et existe sur la silhouette', ()
     expect(MUSCLE_NAMES[m], m).toBeTruthy()
     expect(svg.includes(`data-muscle-id="${m}"`), m).toBe(true)
   }
+})
+
+test('la silhouette embarque sa licence MIT complète, publiée avec le site', () => {
+  expect(svg.startsWith('<!--')).toBe(true)
+  expect(svg).toContain(license.trim())
 })

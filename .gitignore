@@ -5,4 +5,6 @@ test-results/
 playwright-report/
 .superpowers/
 # Images RepDB : téléchargées avant la construction, jamais dans le dépôt (licence).
+# Toute image webp est ignorée, même écrite ailleurs par erreur.
 public/exos/
+*.webp
