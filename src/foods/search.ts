@@ -22,6 +22,12 @@ function normalizedName(f: Food): string {
   return n
 }
 
+/** Le mot tel quel et, s'il finit par s ou x, sans cette lettre (« sardines » → « sardine ») ; pas en dessous de 4 lettres (« jus », « pois »). */
+function wordForms(t: string): string[] {
+  const singular = t.replace(/[sx]$/, '')
+  return singular !== t && singular.length >= 4 ? [t, singular] : [t]
+}
+
 export function searchFoods(
   query: string,
   foods: Food[],
@@ -38,12 +44,19 @@ export function searchFoods(
     return [...favs, ...recents].slice(0, limit)
   }
 
+  const forms = tokens.map(wordForms)
   const matches = foods.filter((f) => {
     const n = normalizedName(f)
-    return tokens.every((t) => n.includes(t))
+    return forms.every((fs) => fs.some((t) => n.includes(t)))
   })
   const group = (f: Food) => (opts.favorites.has(f.ref) ? 0 : recentRank.has(f.ref) ? 1 : 2)
-  const startsWith = (f: Food) => (normalizedName(f).startsWith(tokens[0]) ? 0 : 1)
+  // Le nom commence par le premier mot entier, tel que tapé (0) ou sans son s (1) ; par son début, « Laitue » pour « lait » (2) ; ailleurs (3).
+  const startsWith = (f: Food) => {
+    const n = normalizedName(f)
+    const whole = forms[0].findIndex((t) => n === t || n.startsWith(t + ' '))
+    if (whole >= 0) return whole
+    return forms[0].some((t) => n.startsWith(t)) ? 2 : 3
+  }
   matches.sort(
     (a, b) =>
       group(a) - group(b) ||

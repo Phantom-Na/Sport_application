@@ -35,3 +35,29 @@ test('limit par défaut 50', () => {
   const many = Array.from({ length: 80 }, (_, i) => food(`ciqual:${100 + i}`, `Aliment ${i}`))
   expect(searchFoods('a', many, none)).toHaveLength(50)
 })
+
+describe('pluriels et ordre des résultats (table Ciqual 2025)', () => {
+  const more = [
+    food('ciqual:10', "Sardine, à l'huile, appertisée, égouttée"),
+    food('ciqual:11', 'Pois chiche, cuit'),
+    food('ciqual:12', 'Lentille corail, cuite'),
+    food('ciqual:13', 'Jujube, séché'),
+    food('ciqual:14', 'Laitue, crue'),
+    food('ciqual:15', 'Lait entier, UHT'),
+  ]
+  test('un mot au pluriel trouve l’aliment au singulier', () => {
+    expect(names(searchFoods('sardines', more, none))).toContain("Sardine, à l'huile, appertisée, égouttée")
+    expect(names(searchFoods('pois chiches', more, none))).toContain('Pois chiche, cuit')
+    expect(names(searchFoods('lentilles', more, none))).toContain('Lentille corail, cuite')
+  })
+  test('un mot court n’est pas raccourci (« jus » ne trouve pas « Jujube »)', () => {
+    expect(names(searchFoods('jus', more, none))).toEqual([])
+  })
+  test('le mot tapé tel quel passe avant sa forme sans s (« pates » : Pâtes avant Pâté)', () => {
+    const p = [food('ciqual:20', 'Pâté breton'), food('ciqual:21', 'Pâtes sèches, standard, cuites')]
+    expect(names(searchFoods('pates', p, none))).toEqual(['Pâtes sèches, standard, cuites', 'Pâté breton'])
+  })
+  test('« lait » met « Lait … » avant « Laitue »', () => {
+    expect(names(searchFoods('lait', more, none))).toEqual(['Lait entier, UHT', 'Laitue, crue'])
+  })
+})
