@@ -61,3 +61,26 @@ describe('pluriels et ordre des résultats (table Ciqual 2025)', () => {
     expect(names(searchFoods('lait', more, none))).toEqual(['Lait entier, UHT', 'Laitue, crue'])
   })
 })
+
+describe('cuit avant cru (l’utilisateur pèse cuit)', () => {
+  test('« riz » : le riz cuit passe avant le riz cru', () => {
+    const r = [food('ciqual:30', 'Riz blanc, cru'), food('ciqual:31', 'Riz blanc, cuit, sans sel ajouté')]
+    expect(names(searchFoods('riz', r, none))).toEqual(['Riz blanc, cuit, sans sel ajouté', 'Riz blanc, cru'])
+  })
+  test('« pates » : les pâtes cuites passent avant les crues', () => {
+    const r = [food('ciqual:32', 'Pâtes sèches, standard, crues'), food('ciqual:33', 'Pâtes sèches, standard, cuites, sans sel ajouté')]
+    expect(names(searchFoods('pates', r, none))).toEqual(['Pâtes sèches, standard, cuites, sans sel ajouté', 'Pâtes sèches, standard, crues'])
+  })
+  test('« pois chiche » : bouilli avant sec', () => {
+    const r = [food('ciqual:34', 'Pois chiche, sec'), food('ciqual:35', "Pois chiche, bouilli/cuit à l'eau")]
+    expect(names(searchFoods('pois chiche', r, none))).toEqual(["Pois chiche, bouilli/cuit à l'eau", 'Pois chiche, sec'])
+  })
+  test('« riz » : tout riz cuit passe avant un riz cru au nom différent, et avant les plats', () => {
+    const r = [food('ciqual:38', 'Riz thaï ou basmati, cru'), food('ciqual:39', 'Riz cantonais, préemballé'), food('ciqual:40', 'Riz thaï, cuit, sans sel ajouté')]
+    expect(names(searchFoods('riz', r, none))).toEqual(['Riz thaï, cuit, sans sel ajouté', 'Riz cantonais, préemballé', 'Riz thaï ou basmati, cru'])
+  })
+  test('hors féculents, le cru garde sa place (« tomate »)', () => {
+    const r = [food('ciqual:36', 'Tomate, crue'), food('ciqual:37', 'Tomate farcie, cuite')]
+    expect(names(searchFoods('tomate', r, none))).toEqual(['Tomate, crue', 'Tomate farcie, cuite'])
+  })
+})

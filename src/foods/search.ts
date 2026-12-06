@@ -22,6 +22,27 @@ function normalizedName(f: Food): string {
   return n
 }
 
+const RAW = new Set(['cru', 'crue', 'crus', 'crues', 'sec', 'seche', 'secs', 'seches'])
+const COOKED = new Set([
+  'cuit', 'cuite', 'cuits', 'cuites', 'bouilli', 'bouillie', 'bouillis', 'bouillies',
+  'grille', 'grillee', 'grilles', 'grillees', 'poele', 'poelee', 'poeles', 'poelees',
+  'roti', 'rotie', 'rotis', 'roties', 'braise', 'braisee', 'vapeur',
+])
+
+// Féculents et légumineuses : l'utilisateur les pèse cuits.
+const STARCHES = new Set([
+  'riz', 'pates', 'semoule', 'couscous', 'quinoa', 'boulgour', 'ble', 'epeautre', 'orge', 'millet',
+  'sarrasin', 'polenta', 'nouille', 'vermicelle', 'lentille', 'pois', 'haricot', 'flageolet', 'feve',
+])
+
+/** Pour un féculent : cuit (0), ni cuit ni cru, un plat par exemple (1), cru ou sec (2). Autres aliments : 0. */
+function cookedRank(f: Food): number {
+  const w = normalizedName(f).split(' ')
+  if (!STARCHES.has(w[0]) && !STARCHES.has(w[0].replace(/[sx]$/, ''))) return 0
+  if (w.some((x) => COOKED.has(x))) return 0
+  return w.some((x) => RAW.has(x)) ? 2 : 1
+}
+
 /** Le mot tel quel et, s'il finit par s ou x, sans cette lettre (« sardines » → « sardine ») ; pas en dessous de 4 lettres (« jus », « pois »). */
 function wordForms(t: string): string[] {
   const singular = t.replace(/[sx]$/, '')
@@ -62,6 +83,7 @@ export function searchFoods(
       group(a) - group(b) ||
       (recentRank.get(a.ref) ?? 0) - (recentRank.get(b.ref) ?? 0) ||
       startsWith(a) - startsWith(b) ||
+      cookedRank(a) - cookedRank(b) ||
       a.name.length - b.name.length ||
       a.name.localeCompare(b.name, 'fr'),
   )
