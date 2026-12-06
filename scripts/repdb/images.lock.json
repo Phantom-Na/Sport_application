@@ -1,0 +1,32 @@
+{
+  "source": "https://raw.githubusercontent.com/RepDB/exercise-dataset",
+  "commit": "240f80216db18050f19d9cd8402ca126476d2b96",
+  "files": {
+    "bench-press-peak.webp": "8d1a88d3e497c87ee3d27840fa496c3e7a19a4f64c52521673073a5f99b8b77f",
+    "bench-press-start.webp": "a14c6cf3187236330740d9a6ad3bc2cc5170d447f1ca657ad6ac5545d3cb1571",
+    "close-grip-bench-press-peak.webp": "e2feef83caac3f033c03e0c4d10203357f07d9e42696b7be6524f7ef00bb63cb",
+    "close-grip-bench-press-start.webp": "11bf151372ad6adb39236873d41cf112956179e19d3b7fb6f2453235b0663ea9",
+    "close-grip-db-bench-press-peak.webp": "38a2aeafa986709c8eca1868323b48654ce239838b7971d409c995c524f61194",
+    "close-grip-db-bench-press-start.webp": "dcea21d5dda735d00edc6cdee151138049c36f4ce14fc22690ee48d81ed10eb9",
+    "db-bench-press-peak.webp": "78b09b52d0232235dd317e4362a3743c06a057c74c555aa9e331c9292a05c62e",
+    "db-bench-press-start.webp": "9cc699a60007158c7540cf6b24727be4c5abcaae8a47edfa4808025f7b6eacb0",
+    "decline-bench-press-peak.webp": "5acfe6a0930da77b6a46ef5240e7e00aaf6c9f5335811ca6e90ab2de5a7062e9",
+    "decline-bench-press-start.webp": "176e63e0c7c397008c990a399da9154f0e0e962758d1e00a07c8acec1eb0c240",
+    "ez-bar-bench-press-peak.webp": "4ea491503be8c3bf7b98af856fc2a0a3c0a6b8f9d7a01f8b9a77cd0b851c7fcf",
+    "ez-bar-bench-press-start.webp": "fd19c5d54677259ae154ec8fd5d5625506d41db98ca4d7218c9169351dc9c49d",
+    "incline-bench-press-peak.webp": "76764916f278d91d043e73ecd2feb00b566b78d76d845b58103edae06b22c4f4",
+    "incline-bench-press-start.webp": "804537bd7f59f42a45c183fdfa8bdce96e9778617253e4643013dde5b0cc13cc",
+    "incline-db-press-peak.webp": "a991276652817062d451334f42ddf30efe3bca81d181abf9056287058492283b",
+    "incline-db-press-start.webp": "6d0b56825dc11ab72a74ff8313438f8e05556bc0c6b8d6d1b6da98425e585292",
+    "paused-bench-press-peak.webp": "8d1a88d3e497c87ee3d27840fa496c3e7a19a4f64c52521673073a5f99b8b77f",
+    "paused-bench-press-start.webp": "a14c6cf3187236330740d9a6ad3bc2cc5170d447f1ca657ad6ac5545d3cb1571",
+    "single-arm-dumbbell-bench-press-peak.webp": "d5cfcc798c594e0f712ae333ffd78f435f1a59edea1f3a4b9d18854628c1935c",
+    "single-arm-dumbbell-bench-press-start.webp": "d5fb6a5bf4f78b0c558dd3c5ba27449b67b11036270daaf9ba59b1b1d0e90d6c",
+    "smith-machine-bench-press-peak.webp": "d1aa61c3430ae9f9daa45555fc03010bb4ee1f58a1eb5dea6e68f3280c4c7d51",
+    "smith-machine-bench-press-start.webp": "e090a03b799cb9cf25aa9b85d6713e3604151a06510ddf4241b5f5ea402a97bb",
+    "smith-machine-decline-bench-press-peak.webp": "69439c05f2c5305023ee2ec41892aaa8589e0e3eb3f89614ffbdb048b20efce8",
+    "smith-machine-decline-bench-press-start.webp": "9bf4064d43f1382c5ad5f977849cfc7d7837ce6d7fffce8a516f14ae43d72023",
+    "smith-machine-incline-bench-press-peak.webp": "c458c9b5b3eca00a7c6cf231d513d2f02072bb6b50be319378aef767f18036c5",
+    "smith-machine-incline-bench-press-start.webp": "3dad7f1bf3b3c504ade0c860d47770f3dcddd8d899d2aecc448935d774a0daaa"
+  }
+}

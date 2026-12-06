@@ -15,6 +15,14 @@ test('mention de la source CIQUAL avec sa version', async () => {
   ).toBeInTheDocument()
 })
 
+test('mentions des illustrations RepDB et de la silhouette Open-Muscle-Map', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+  render(<AboutPage />)
+  expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toHaveAttribute('href', 'https://repdb.co')
+  expect(screen.getByText('Silhouette des muscles : Open-Muscle-Map, © 2026 PerspicaciousGuy, licence MIT.')).toBeInTheDocument()
+  await screen.findByText(/\(table d'aliments non chargée\)/)
+})
+
 test('table non chargée', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
   render(<AboutPage />)

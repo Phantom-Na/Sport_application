@@ -4,13 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "npm run exos:fetch && vite",
+    "build": "npm run exos:fetch && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "verify": "npm test && npm run test:e2e",
-    "ciqual:convert": "tsx scripts/ciqual/convert.ts"
+    "ciqual:convert": "tsx scripts/ciqual/convert.ts",
+    "exos:fetch": "tsx scripts/repdb/fetch-images.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",

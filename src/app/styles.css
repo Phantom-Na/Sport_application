@@ -91,9 +91,6 @@ a.back {
 }
 
 /* Programme (à venir) */
-.coming-soon { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--muted); }
-.coming-soon svg { color: var(--accent); }
-.coming-soon p { margin: 0; font-size: 1.05rem; color: var(--text); }
 
 .top-banners { padding: 0 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .top-banners:empty { display: none; }
@@ -208,3 +205,37 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .week-day-name { width: 56px; flex: none; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
 .week-day-values { flex: 1; display: grid; gap: 3px; }
 .week-day-values .bar { height: 6px; }
+
+/* Programme : bibliothèque d'exercices */
+.section-title { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 18px; font-weight: 800; margin: 0 0 10px; }
+.group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.group-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; min-height: 64px; }
+.group-tile strong { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 18px; }
+.group-tile span { font-size: 13px; color: var(--accent); }
+.group-tile.off { opacity: .45; }
+.group-tile.off span { color: var(--muted); }
+.variant-count { margin: -6px 0 8px; }
+.variant-chips { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+.variant-chips li { flex: none; }
+.chip-link { display: block; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.chip-link.active { background: var(--accent); color: var(--accent-contrast, #0b0b0c); border-color: var(--accent); font-weight: 600; }
+.demo { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1; max-width: 340px; margin: 0 auto; background: #dcefff; }
+.demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demo-end { animation: demo-swap 2.4s infinite; }
+@keyframes demo-swap { 0%, 42% { opacity: 0 } 50%, 92% { opacity: 1 } 100% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .demo-end { animation: none; opacity: 0; } }
+.demo-caption { text-align: center; margin: 8px 0 0; font-size: 13px; }
+.credit { text-align: center; font-size: 12px; margin: 16px 0 0; }
+.credit a { color: inherit; }
+.muscle-figure { margin: 0; }
+.muscle-map svg { display: block; width: 100%; height: auto; }
+.muscle-map [id$="silhouette-000"] path, .muscle-map [id$="silhouette-001"] path { fill: #1f2125; }
+.muscle-map [data-muscle-id] path { fill: #3a3d44; }
+.muscle-map [data-role="secondary"] path { fill: #6f8a1f; }
+.muscle-map [data-role="primary"] path { fill: var(--accent); }
+.muscle-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+.swatch.primary { background: var(--accent); }
+.swatch.secondary { background: #6f8a1f; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.tip { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .05); line-height: 1.45; font-size: 14px; }

@@ -27,6 +27,10 @@ export function AboutPage() {
             : "Source des données nutritionnelles : Anses. Table de composition nutritionnelle des aliments Ciqual (table d'aliments non chargée)."}
         </p>
       )}
+      <p className="muted">
+        Illustrations et données des exercices : <a href="https://repdb.co" rel="nofollow noopener" target="_blank">Exercise data by RepDB (repdb.co)</a>
+      </p>
+      <p className="muted">Silhouette des muscles : Open-Muscle-Map, © 2026 PerspicaciousGuy, licence MIT.</p>
     </main>
   )
 }

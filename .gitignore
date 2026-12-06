@@ -4,3 +4,5 @@ dev-dist/
 test-results/
 playwright-report/
 .superpowers/
+# Images RepDB : téléchargées avant la construction, jamais dans le dépôt (licence).
+public/exos/

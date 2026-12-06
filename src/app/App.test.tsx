@@ -14,11 +14,15 @@ test('trois onglets : Journal de bord, Programme, Repas', () => {
   expect(screen.queryByRole('link', { name: 'Poids' })).toBeNull()
 })
 
-test("l'onglet Programme annonce le programme à venir", async () => {
+test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante", async () => {
   render(<App />)
   await userEvent.click(screen.getByRole('link', { name: 'Programme' }))
   expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
-  expect(screen.getByText("Ton programme d'entraînement arrive bientôt.")).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: /Pectoraux/ }))
+  await userEvent.click(await screen.findByRole('link', { name: /Développé couché/ }))
+  await userEvent.click(await screen.findByRole('link', { name: 'Haltères, banc incliné' }))
+  expect(await screen.findByRole('link', { name: 'Haltères, banc incliné' })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
 })
 
 test("l'onglet Repas affiche les repas enregistrés", async () => {
