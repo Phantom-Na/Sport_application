@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { noteMainScreen } from './nav'
 import { ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
@@ -14,7 +14,9 @@ import { TodayScreen } from './TodayScreen'
 import { MyFoodsPage } from '../foods/MyFoodsPage'
 import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
 import { WeekPage } from '../week/WeekPage'
-import { ProgrammePage } from '../programme/ProgrammePage'
+
+// Les 708 exercices pèsent lourd : l'onglet Programme se charge à part, à la première visite (fichier mis en cache hors ligne).
+const ProgrammePage = lazy(() => import('../programme/ProgrammePage').then((m) => ({ default: m.ProgrammePage })))
 
 export function App() {
   const { path, params } = useHashRoute()
@@ -28,7 +30,7 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.meals) page = <SavedMealsPage />
-  else if (path === ROUTES.programme) page = <ProgrammePage params={params} />
+  else if (path === ROUTES.programme) page = <Suspense fallback={<main className="page" aria-busy="true" />}><ProgrammePage params={params} /></Suspense>
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
   else {
     page = <TodayScreen />

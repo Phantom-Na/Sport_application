@@ -24,6 +24,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Images RepDB (1 231 fichiers) gardées d'une publication à l'autre ; fetch-images vérifie chaque empreinte,
+      # complète ce qui manque et retire ce qui n'est plus dans la liste.
+      - uses: actions/cache@v4
+        with:
+          path: public/exos
+          key: exos-${{ hashFiles('scripts/repdb/images.lock.json') }}
+          restore-keys: exos-
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5

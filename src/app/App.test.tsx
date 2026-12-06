@@ -19,9 +19,9 @@ test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante",
   await userEvent.click(screen.getByRole('link', { name: 'Programme' }))
   expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: /Pectoraux/ }))
-  await userEvent.click(await screen.findByRole('link', { name: /Développé couché/ }))
-  await userEvent.click(await screen.findByRole('link', { name: 'Haltères, banc incliné' }))
-  expect(await screen.findByRole('link', { name: 'Haltères, banc incliné' })).toHaveAttribute('aria-current', 'true')
+  await userEvent.click(await screen.findByRole('link', { name: /^Développé couché/ }))
+  await userEvent.click(await screen.findByRole('link', { name: 'Développé incliné aux haltères' }))
+  expect(await screen.findByRole('link', { name: 'Développé incliné aux haltères' })).toHaveAttribute('aria-current', 'true')
   expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
 })
 

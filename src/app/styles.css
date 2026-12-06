@@ -90,7 +90,7 @@ a.back {
   font-family: var(--display); font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: 0.04em;
 }
 
-/* Programme (à venir) */
+/* Bandeaux en haut de l'écran */
 
 .top-banners { padding: 0 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .top-banners:empty { display: none; }
@@ -212,12 +212,10 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .group-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; min-height: 64px; }
 .group-tile strong { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 18px; }
 .group-tile span { font-size: 13px; color: var(--accent); }
-.group-tile.off { opacity: .45; }
-.group-tile.off span { color: var(--muted); }
 .variant-count { margin: -6px 0 8px; }
 .variant-chips { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
 .variant-chips li { flex: none; }
-.chip-link { display: block; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.chip-link { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
 .chip-link.active { background: var(--accent); color: var(--accent-contrast, #0b0b0c); border-color: var(--accent); font-weight: 600; }
 .demo { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1; max-width: 340px; margin: 0 auto; background: #dcefff; }
 .demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -238,4 +236,6 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .swatch.primary { background: var(--accent); }
 .swatch.secondary { background: #6f8a1f; }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
-.tip { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .05); line-height: 1.45; font-size: 14px; }
+.variant-name { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 16px; font-weight: 700; margin: 0 0 10px; }
+.tips-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; }
+.tips { margin: 0; padding: 10px 12px 10px 30px; border-radius: 10px; background: rgba(255, 255, 255, .05); display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14px; }

@@ -3,18 +3,27 @@ import { ProgrammePage } from './ProgrammePage'
 
 const at = (query: string) => render(<ProgrammePage params={new URLSearchParams(query)} />)
 /** Rôle de chaque zone d'un muscle sur la silhouette ; échoue si le muscle n'y est pas. */
-function roles(container: HTMLElement, muscle: string): (string | null)[] {
-  const zones = [...container.querySelectorAll(`[data-muscle-id="${muscle}"]`)]
-  if (zones.length === 0) throw new Error(`muscle absent de la silhouette : ${muscle}`)
+function roles(container: HTMLElement, zone: string): (string | null)[] {
+  const zones = [...container.querySelectorAll(`[data-muscle-id="${zone}"]`)]
+  if (zones.length === 0) throw new Error(`zone absente de la silhouette : ${zone}`)
   return zones.map((g) => g.getAttribute('data-role'))
 }
+const section = (title: string) => {
+  const s = screen.getByRole('heading', { name: title }).closest('section')
+  if (!s) throw new Error(`section absente : ${title}`)
+  return within(s)
+}
 
-test('accueil : les 16 groupes musculaires, seuls les pectoraux sont ouverts', () => {
+test('accueil : les 17 groupes, tous ouverts, avec leur nombre d’exercices', () => {
   at('')
   expect(screen.getByRole('heading', { name: 'Programme' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Pectoraux/ })).toHaveAttribute('href', '#/programme?groupe=pectoraux')
-  expect(screen.getByText('Dos').closest('[aria-disabled="true"]')).not.toBeNull()
-  expect(screen.getAllByText(/bientôt/)).toHaveLength(15)
+  expect(screen.getByRole('link', { name: /Pectoraux/ })).toHaveTextContent('81 exercices')
+  expect(screen.getByRole('link', { name: /Fessiers/ })).toHaveTextContent('193 exercices')
+  expect(screen.getByRole('link', { name: /Relaxation/ })).toHaveTextContent('1 exercice')
+  expect(document.querySelectorAll('.group-grid a')).toHaveLength(17)
+  expect(screen.queryByText(/bientôt/)).toBeNull()
+  expect(document.querySelector('[aria-disabled]')).toBeNull()
 })
 
 test('accueil : mention RepDB visible, avec son lien', () => {
@@ -22,53 +31,97 @@ test('accueil : mention RepDB visible, avec son lien', () => {
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toHaveAttribute('href', 'https://repdb.co')
 })
 
-test('groupe Pectoraux : le développé couché et ses 13 variantes', () => {
+test('groupe Pectoraux : une famille avec son nombre de variantes, un exercice seul avec sa catégorie', () => {
   at('groupe=pectoraux')
   expect(screen.getByRole('heading', { name: 'Pectoraux' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Développé couché/ })).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=developpe-couche')
-  expect(screen.getByText('13 variantes')).toBeInTheDocument()
-})
-
-test('exercice sans variante choisie : la première, barre sur banc plat, avec ses deux images', () => {
-  at('groupe=pectoraux&exo=developpe-couche')
-  const chips = within(screen.getByRole('list', { name: 'Variantes' }))
-  expect(chips.getAllByRole('link')).toHaveLength(13)
-  expect(chips.getByRole('link', { name: 'Barre, banc plat' })).toHaveAttribute('aria-current', 'true')
-  expect(chips.getByRole('link', { name: 'Smith, banc décliné' })).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=developpe-couche&v=smith-decline')
-  expect(screen.getByRole('img', { name: 'Développé couché, Barre, banc plat : position de départ' })).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-start.webp`)
-  expect(document.querySelector('img.demo-end')).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-peak.webp`)
+  const bench = screen.getByRole('link', { name: /^Développé couché/ })
+  expect(bench).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=bench-press')
+  expect(bench).toHaveTextContent('24 variantes')
+  expect(screen.getByRole('link', { name: /Étirement des pectoraux à l'élastique/ })).toHaveTextContent('Étirement')
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toBeInTheDocument()
 })
 
-test('prise serrée : triceps en muscle principal, pectoraux en secondaire, biceps non surligné', () => {
-  const { container } = at('groupe=pectoraux&exo=developpe-couche&v=barre-serree')
+test('famille sans variante choisie : la principale, avec ses deux images et toutes les variantes du groupe', () => {
+  at('groupe=pectoraux&exo=bench-press')
+  expect(screen.getByRole('heading', { level: 1, name: 'Développé couché' })).toBeInTheDocument()
+  const chips = within(screen.getByRole('list', { name: 'Variantes' }))
+  expect(chips.getAllByRole('link')).toHaveLength(24)
+  expect(chips.getByRole('link', { name: 'Développé couché à la barre' })).toHaveAttribute('aria-current', 'true')
+  expect(chips.getByRole('link', { name: 'Développé décliné à la Smith machine' })).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
+  expect(screen.getByRole('img', { name: 'Développé couché à la barre : position de départ' })).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-start.webp`)
+  expect(document.querySelector('img.demo-end')).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-peak.webp`)
+  expect(screen.getByText('Départ ⇄ effort')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toBeInTheDocument()
+})
+
+test('le nom de la variante est rappelé au-dessus des étapes', () => {
+  at('groupe=pectoraux&exo=bench-press&v=incline-db-press')
+  expect(section('Exécution').getByRole('heading', { level: 3, name: 'Développé incliné aux haltères' })).toBeInTheDocument()
+})
+
+test('étapes numérotées, puis les conseils dans une liste à part', () => {
+  at('groupe=pectoraux&exo=bench-press')
+  expect(within(screen.getByRole('list', { name: 'Étapes' })).getAllByRole('listitem')).toHaveLength(5)
+  expect(within(screen.getByRole('list', { name: 'Conseils' })).getAllByRole('listitem')).toHaveLength(3)
+})
+
+test('prise serrée, depuis les triceps : triceps en principal, pectoraux en secondaire, biceps non surligné', () => {
+  const { container } = at('groupe=triceps&exo=bench-press&v=close-grip-bench-press')
   expect(roles(container, 'triceps_brachii').every((r) => r === 'primary')).toBe(true)
   expect(roles(container, 'pectoralis_major').every((r) => r === 'secondary')).toBe(true)
   expect(roles(container, 'biceps_brachii').every((r) => r === null)).toBe(true)
 })
 
+test('les quadriceps colorent leurs trois zones de la silhouette', () => {
+  const { container } = at('groupe=quadriceps&exo=squat&v=squat')
+  for (const zone of ['rectus_femoris', 'vastus_lateralis', 'vastus_medialis']) expect(roles(container, zone).every((r) => r === 'primary'), zone).toBe(true)
+})
+
+test('légende : muscle principal et muscles secondaires nommés en français', () => {
+  at('groupe=pectoraux&exo=bench-press')
+  expect(screen.getByText('Principal : Pectoraux')).toBeInTheDocument()
+  expect(screen.getByText('Secondaires : Épaules (avant), Triceps')).toBeInTheDocument()
+})
+
 test('changer de variante efface les anciens surlignages', () => {
-  const { container, rerender } = at('groupe=pectoraux&exo=developpe-couche&v=haltere-un-bras')
+  const { container, rerender } = at('groupe=pectoraux&exo=bench-press&v=single-arm-dumbbell-bench-press')
   expect(roles(container, 'serratus_anterior').every((r) => r === 'secondary')).toBe(true)
-  rerender(<ProgrammePage params={new URLSearchParams('groupe=pectoraux&exo=developpe-couche&v=barre-plat')} />)
+  rerender(<ProgrammePage params={new URLSearchParams('groupe=pectoraux&exo=bench-press&v=bench-press')} />)
   expect(roles(container, 'serratus_anterior').every((r) => r === null)).toBe(true)
 })
 
-test('le conseil est à part, hors des étapes numérotées', () => {
-  at('groupe=pectoraux&exo=developpe-couche')
-  const steps = within(screen.getByRole('list', { name: 'Étapes' }))
-  expect(steps.getAllByRole('listitem')).toHaveLength(5)
-  expect(steps.queryByText(/Conseil/)).toBeNull()
-  expect(screen.getByText(/^Conseil : pieds bien à plat au sol/)).toBeInTheDocument()
+test('la silhouette arrive sans ses styles ni ses infobulles anglaises', () => {
+  const { container } = at('groupe=pectoraux&exo=bench-press')
+  expect(container.querySelector('.muscle-map svg')).not.toBeNull()
+  expect(container.querySelector('.muscle-map style')).toBeNull()
+  expect(container.querySelector('.muscle-map title')).toBeNull()
 })
 
-test('variante inconnue : la première', () => {
-  at('groupe=pectoraux&exo=developpe-couche&v=inconnue')
-  expect(screen.getByRole('link', { name: 'Barre, banc plat' })).toHaveAttribute('aria-current', 'true')
+test('exercice seul de sa famille, à une seule illustration : pas de variantes, pas d’animation', () => {
+  at('groupe=pectoraux&exo=banded-chest-stretch')
+  expect(screen.getByRole('heading', { level: 1, name: "Étirement des pectoraux à l'élastique" })).toBeInTheDocument()
+  expect(screen.queryByRole('list', { name: 'Variantes' })).toBeNull()
+  expect(screen.getByRole('img', { name: "Étirement des pectoraux à l'élastique : illustration" })).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/banded-chest-stretch-main.webp`)
+  expect(document.querySelector('img.demo-end')).toBeNull()
+  expect(screen.queryByText('Départ ⇄ effort')).toBeNull()
 })
 
-test('groupe ou exercice inconnu : la liste qui va avec', () => {
-  at('groupe=inconnu&exo=developpe-couche')
+test('relaxation : la posture du cadavre, sans silhouette de muscles', () => {
+  at('groupe=relaxation&exo=savasana')
+  expect(screen.getByRole('heading', { level: 1, name: 'Posture du cadavre (relaxation)' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Muscles cibles' })).toBeNull()
+  expect(within(screen.getByRole('list', { name: 'Étapes' })).getAllByRole('listitem')).toHaveLength(5)
+})
+
+test('variante inconnue, ou d’un autre groupe : la principale de la famille', () => {
+  at('groupe=pectoraux&exo=bench-press&v=inconnue')
+  expect(screen.getByRole('link', { name: 'Développé couché à la barre' })).toHaveAttribute('aria-current', 'true')
+  at('groupe=pectoraux&exo=bench-press&v=close-grip-bench-press')
+  expect(screen.getAllByRole('link', { name: 'Développé couché à la barre' }).at(-1)).toHaveAttribute('aria-current', 'true')
+})
+
+test('groupe ou famille inconnus : la liste qui va avec', () => {
+  at('groupe=inconnu&exo=bench-press')
   expect(screen.getByRole('heading', { name: 'Programme' })).toBeInTheDocument()
   at('groupe=pectoraux&exo=inconnu')
   expect(screen.getByRole('heading', { name: 'Pectoraux' })).toBeInTheDocument()
