@@ -43,10 +43,13 @@ function cookedRank(f: Food): number {
   return w.some((x) => RAW.has(x)) ? 2 : 1
 }
 
+// Sans accents, « pates » sans s donnerait « pate » : le pâté, pas les pâtes.
+const NO_SINGULAR = new Set(['pates'])
+
 /** Le mot tel quel et, s'il finit par s ou x, sans cette lettre (« sardines » → « sardine ») ; pas en dessous de 4 lettres (« jus », « pois »). */
 function wordForms(t: string): string[] {
   const singular = t.replace(/[sx]$/, '')
-  return singular !== t && singular.length >= 4 ? [t, singular] : [t]
+  return singular !== t && singular.length >= 4 && !NO_SINGULAR.has(t) ? [t, singular] : [t]
 }
 
 export function searchFoods(
@@ -71,12 +74,11 @@ export function searchFoods(
     return forms.every((fs) => fs.some((t) => n.includes(t)))
   })
   const group = (f: Food) => (opts.favorites.has(f.ref) ? 0 : recentRank.has(f.ref) ? 1 : 2)
-  // Le nom commence par le premier mot entier, tel que tapé (0) ou sans son s (1) ; par son début, « Laitue » pour « lait » (2) ; ailleurs (3).
+  // Le nom commence par le premier mot entier, avec ou sans s : « Oeuf cru » pour « oeufs » (0) ; par son début, « Laitue » pour « lait » (1) ; ailleurs (2).
   const startsWith = (f: Food) => {
     const n = normalizedName(f)
-    const whole = forms[0].findIndex((t) => n === t || n.startsWith(t + ' '))
-    if (whole >= 0) return whole
-    return forms[0].some((t) => n.startsWith(t)) ? 2 : 3
+    if (forms[0].some((t) => n === t || n.startsWith(t + ' '))) return 0
+    return forms[0].some((t) => n.startsWith(t)) ? 1 : 2
   }
   matches.sort(
     (a, b) =>

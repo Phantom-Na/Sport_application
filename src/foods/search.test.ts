@@ -53,9 +53,13 @@ describe('pluriels et ordre des résultats (table Ciqual 2025)', () => {
   test('un mot court n’est pas raccourci (« jus » ne trouve pas « Jujube »)', () => {
     expect(names(searchFoods('jus', more, none))).toEqual([])
   })
-  test('le mot tapé tel quel passe avant sa forme sans s (« pates » : Pâtes avant Pâté)', () => {
-    const p = [food('ciqual:20', 'Pâté breton'), food('ciqual:21', 'Pâtes sèches, standard, cuites')]
-    expect(names(searchFoods('pates', p, none))).toEqual(['Pâtes sèches, standard, cuites', 'Pâté breton'])
+  test('« pates » ne trouve pas le pâté (même mot sans accents)', () => {
+    const p = [food('ciqual:20', 'Pâté breton'), food('ciqual:21', 'Pâtes sèches, standard, crues')]
+    expect(names(searchFoods('pates', p, none))).toEqual(['Pâtes sèches, standard, crues'])
+  })
+  test('« oeufs » : l’œuf passe avant les plats dont le nom est au pluriel', () => {
+    const p = [food('ciqual:22', 'Oeufs au lait, rayon frais'), food('ciqual:23', 'Oeuf cru'), food('ciqual:24', 'Oeufs de saumon')]
+    expect(names(searchFoods('oeufs', p, none))[0]).toBe('Oeuf cru')
   })
   test('« lait » met « Lait … » avant « Laitue »', () => {
     expect(names(searchFoods('lait', more, none))).toEqual(['Lait entier, UHT', 'Laitue, crue'])
@@ -71,9 +75,9 @@ describe('cuit avant cru (l’utilisateur pèse cuit)', () => {
     const r = [food('ciqual:32', 'Pâtes sèches, standard, crues'), food('ciqual:33', 'Pâtes sèches, standard, cuites, sans sel ajouté')]
     expect(names(searchFoods('pates', r, none))).toEqual(['Pâtes sèches, standard, cuites, sans sel ajouté', 'Pâtes sèches, standard, crues'])
   })
-  test('« pois chiche » : bouilli avant sec', () => {
-    const r = [food('ciqual:34', 'Pois chiche, sec'), food('ciqual:35', "Pois chiche, bouilli/cuit à l'eau")]
-    expect(names(searchFoods('pois chiche', r, none))).toEqual(["Pois chiche, bouilli/cuit à l'eau", 'Pois chiche, sec'])
+  test('« pois chiche » : bouilli, puis appertisé, puis sec', () => {
+    const r = [food('ciqual:34', 'Pois chiche, sec'), food('ciqual:35', "Pois chiche, bouilli à l'eau"), food('ciqual:41', 'Pois chiche, appertisé, égoutté')]
+    expect(names(searchFoods('pois chiche', r, none))).toEqual(["Pois chiche, bouilli à l'eau", 'Pois chiche, appertisé, égoutté', 'Pois chiche, sec'])
   })
   test('« riz » : tout riz cuit passe avant un riz cru au nom différent, et avant les plats', () => {
     const r = [food('ciqual:38', 'Riz thaï ou basmati, cru'), food('ciqual:39', 'Riz cantonais, préemballé'), food('ciqual:40', 'Riz thaï, cuit, sans sel ajouté')]
