@@ -7,6 +7,8 @@ import { MuscleMap } from './MuscleMap'
 const href = (q: Record<string, string>) => `#${ROUTES.programme}?${new URLSearchParams(q)}`
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
+/** Position atteinte dans la liste de chaque groupe, pour y revenir avec « Retour ». */
+const listScroll = new Map<string, number>()
 
 /** Mention exigée par la licence gratuite de RepDB, visible partout où ses données apparaissent. */
 function RepdbCredit() {
@@ -26,6 +28,18 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
   const variant = family && (family.variants.find((v) => v.id === params.get('v')) ?? family.variants[0])
   const query = params.toString()
   const here = ROUTES.programme + (query ? `?${query}` : '')
+  const groupId = group?.id
+  const familyId = family?.id
+  useEffect(() => {
+    // Un nouvel écran s'ouvre en haut (le navigateur garderait sinon la position de la longue liste),
+    // sauf la liste d'un groupe, retrouvée là où on l'avait laissée. Changer de variante ne bouge rien.
+    const onList = groupId !== undefined && familyId === undefined
+    window.scrollTo(0, (onList && listScroll.get(groupId)) || 0)
+    if (!onList) return
+    const remember = () => listScroll.set(groupId, window.scrollY)
+    window.addEventListener('scroll', remember, { passive: true })
+    return () => window.removeEventListener('scroll', remember)
+  }, [groupId, familyId])
   useEffect(() => {
     // Garde la variante choisie visible dans la rangée défilante (absent de certains navigateurs de test).
     chipsRef.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' })

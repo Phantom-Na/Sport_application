@@ -126,3 +126,54 @@ test('groupe ou famille inconnus : la liste qui va avec', () => {
   at('groupe=pectoraux&exo=inconnu')
   expect(screen.getByRole('heading', { name: 'Pectoraux' })).toBeInTheDocument()
 })
+
+describe('position dans la page', () => {
+  const setScrollY = (y: number) => Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+  const go = (rerender: (ui: React.ReactElement) => void, query: string) => rerender(<ProgrammePage params={new URLSearchParams(query)} />)
+  let scrollTo: ReturnType<typeof vi.spyOn>
+  beforeEach(() => {
+    scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    setScrollY(0)
+  })
+  afterEach(() => {
+    scrollTo.mockRestore()
+    setScrollY(0)
+  })
+
+  test('ouvrir un exercice en bas d’une longue liste montre le haut de sa page', () => {
+    const { rerender } = at('groupe=fessiers')
+    setScrollY(3000)
+    scrollTo.mockClear()
+    go(rerender, 'groupe=fessiers&exo=turkish-get-up')
+    expect(screen.getByRole('heading', { level: 1, name: /get-up/i })).toBeInTheDocument()
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  })
+
+  test('changer de variante garde la position (on reste sur les puces)', () => {
+    const { rerender } = at('groupe=pectoraux&exo=bench-press')
+    scrollTo.mockClear()
+    go(rerender, 'groupe=pectoraux&exo=bench-press&v=incline-db-press')
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  test('« Retour » ramène la liste là où on l’avait laissée', () => {
+    const { rerender } = at('groupe=fessiers')
+    setScrollY(1500)
+    window.dispatchEvent(new Event('scroll'))
+    go(rerender, 'groupe=fessiers&exo=turkish-get-up')
+    setScrollY(0)
+    scrollTo.mockClear()
+    go(rerender, 'groupe=fessiers')
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 1500)
+  })
+
+  test('un autre groupe s’ouvre en haut', () => {
+    const { rerender } = at('groupe=fessiers')
+    setScrollY(1500)
+    window.dispatchEvent(new Event('scroll'))
+    scrollTo.mockClear()
+    go(rerender, 'groupe=abdos')
+    expect(screen.getByRole('heading', { level: 1, name: 'Abdominaux' })).toBeInTheDocument()
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  })
+})
