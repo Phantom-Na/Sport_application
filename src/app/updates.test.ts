@@ -1,67 +1,125 @@
 import { watchForUpdates } from './updates'
 
 type FakeWorker = EventTarget & { state: string }
-const worker = (): FakeWorker => Object.assign(new EventTarget(), { state: 'installing' })
+const worker = (state = 'installing'): FakeWorker => Object.assign(new EventTarget(), { state })
 const registration = () =>
-  Object.assign(new EventTarget(), { update: vi.fn(async () => undefined), installing: null as FakeWorker | null })
-const setVisibility = (v: 'visible' | 'hidden') => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true })
+  Object.assign(new EventTarget(), {
+    update: vi.fn(async () => undefined),
+    installing: null as FakeWorker | null,
+    waiting: null as FakeWorker | null,
+  })
 const asReg = (r: ReturnType<typeof registration>) => r as unknown as ServiceWorkerRegistration
+const setVisibility = (v: 'visible' | 'hidden') => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true })
+/** Une version déjà en place (contrôleur) : ce qui arrive ensuite est une mise à jour. */
+const setController = (c: object | null) => Object.defineProperty(navigator, 'serviceWorker', { value: { controller: c }, configurable: true })
+const returnToApp = () => document.dispatchEvent(new Event('visibilitychange'))
+const watch = (reg: ReturnType<typeof registration>) => {
+  const seen: (boolean | 'prête')[] = []
+  const stop = watchForUpdates(asReg(reg), { downloading: (d) => seen.push(d), ready: () => seen.push('prête') })
+  return { seen, stop }
+}
+/** Une nouvelle version commence à se télécharger. */
+const startDownload = (reg: ReturnType<typeof registration>) => {
+  const sw = worker()
+  reg.installing = sw
+  reg.dispatchEvent(new Event('updatefound'))
+  return sw
+}
+const finish = (reg: ReturnType<typeof registration>, sw: FakeWorker, state: 'installed' | 'redundant') => {
+  reg.installing = null
+  if (state === 'installed') reg.waiting = sw
+  sw.state = state
+  sw.dispatchEvent(new Event('statechange'))
+}
 
-afterEach(() => setVisibility('visible'))
+beforeEach(() => setController({}))
+afterEach(() => {
+  setVisibility('visible')
+  Reflect.deleteProperty(navigator, 'serviceWorker')
+})
 
 test("revenir dans l'appli cherche une nouvelle version (iPhone : l'appli reprend sans redémarrer)", () => {
   const reg = registration()
-  const stop = watchForUpdates(asReg(reg), () => {})
+  const { stop } = watch(reg)
   setVisibility('hidden')
-  document.dispatchEvent(new Event('visibilitychange'))
+  returnToApp()
   expect(reg.update).not.toHaveBeenCalled()
   setVisibility('visible')
-  document.dispatchEvent(new Event('visibilitychange'))
+  returnToApp()
   expect(reg.update).toHaveBeenCalledTimes(1)
   stop()
-  document.dispatchEvent(new Event('visibilitychange'))
+  returnToApp()
   expect(reg.update).toHaveBeenCalledTimes(1)
 })
 
 test("une recherche qui échoue (hors ligne) ne fait pas planter l'appli", async () => {
   const reg = registration()
   reg.update.mockRejectedValueOnce(new Error('hors ligne'))
-  const stop = watchForUpdates(asReg(reg), () => {})
-  document.dispatchEvent(new Event('visibilitychange'))
+  const { stop } = watch(reg)
+  returnToApp()
   await Promise.resolve()
+  expect(reg.update).toHaveBeenCalledTimes(1)
   stop()
 })
 
-test('signale le téléchargement d’une nouvelle version, jusqu’à ce qu’elle soit prête', () => {
+test('signale le téléchargement d’une nouvelle version, puis qu’elle est prête', () => {
   const reg = registration()
-  const seen: boolean[] = []
-  const stop = watchForUpdates(asReg(reg), (d) => seen.push(d))
-  const sw = worker()
-  reg.installing = sw
-  reg.dispatchEvent(new Event('updatefound'))
+  const { seen } = watch(reg)
+  const sw = startDownload(reg)
   expect(seen).toEqual([true])
-  sw.state = 'installed'
-  sw.dispatchEvent(new Event('statechange'))
-  expect(seen).toEqual([true, false])
-  stop()
+  finish(reg, sw, 'installed')
+  expect(seen).toEqual([true, false, 'prête'])
 })
 
-test('un téléchargement interrompu éteint le signal', () => {
+test('téléchargement interrompu, puis repris au retour suivant : la nouvelle version est bien annoncée prête', () => {
   const reg = registration()
-  const seen: boolean[] = []
-  watchForUpdates(asReg(reg), (d) => seen.push(d))
-  const sw = worker()
-  reg.installing = sw
-  reg.dispatchEvent(new Event('updatefound'))
-  sw.state = 'redundant'
-  sw.dispatchEvent(new Event('statechange'))
+  const { seen } = watch(reg)
+  finish(reg, startDownload(reg), 'redundant')
   expect(seen).toEqual([true, false])
+  returnToApp()
+  finish(reg, startDownload(reg), 'installed')
+  expect(seen.at(-1)).toBe('prête')
 })
 
 test('un téléchargement déjà en cours au lancement est signalé', () => {
   const reg = registration()
   reg.installing = worker()
-  const seen: boolean[] = []
-  watchForUpdates(asReg(reg), (d) => seen.push(d))
+  expect(watch(reg).seen).toEqual([true])
+})
+
+test('une version déjà téléchargée est annoncée prête, au lancement comme au retour dans l’appli', () => {
+  const reg = registration()
+  reg.waiting = worker('installed')
+  expect(watch(reg).seen).toContain('prête')
+  const reg2 = registration()
+  const { seen } = watch(reg2)
+  reg2.waiting = worker('installed')
+  returnToApp()
+  expect(seen).toContain('prête')
+})
+
+test('premier lancement (aucune version en place) : ni téléchargement ni mise à jour annoncés', () => {
+  setController(null)
+  const reg = registration()
+  const { seen } = watch(reg)
+  finish(reg, startDownload(reg), 'installed')
+  expect(seen).toEqual([])
+})
+
+test('un signal de téléchargement resté allumé par erreur s’éteint au retour dans l’appli', () => {
+  const reg = registration()
+  reg.installing = worker()
+  const { seen } = watch(reg)
+  reg.installing = null // la fin du téléchargement a été manquée
+  returnToApp()
+  expect(seen).toEqual([true, false])
+})
+
+test('arrêter la surveillance coupe aussi le suivi du téléchargement en cours', () => {
+  const reg = registration()
+  const { seen, stop } = watch(reg)
+  const sw = startDownload(reg)
+  stop()
+  finish(reg, sw, 'installed')
   expect(seen).toEqual([true])
 })
