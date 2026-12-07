@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../app/App'
+import pkg from '../../package.json'
 
 beforeEach(() => {
   location.hash = '#/reglages'
@@ -15,7 +16,7 @@ test('Réglages affiche Sauvegarde et À propos', async () => {
 test('À propos affiche la version', async () => {
   render(<App />)
   await userEvent.click(await screen.findByRole('link', { name: 'À propos' }))
-  expect(await screen.findByText('Sport — version 0.1.0')).toBeInTheDocument()
+  expect(await screen.findByText(`Sport — version ${pkg.version}`)).toBeInTheDocument()
 })
 
 test('lien Profil et cibles vers sa page', async () => {
