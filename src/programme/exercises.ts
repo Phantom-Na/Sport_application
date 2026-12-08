@@ -146,7 +146,7 @@ export const GROUPS: MuscleGroup[] = [
   { id: 'quadriceps', name: 'Quadriceps', muscles: ['quadriceps'] },
   { id: 'ischios', name: 'Ischio-jambiers', muscles: ['hamstrings'] },
   { id: 'fessiers', name: 'Fessiers', muscles: ['gluteus_maximus', 'gluteus_medius'] },
-  { id: 'mollets', name: 'Mollets', muscles: ['gastrocnemius', 'soleus', 'tibialis_anterior'] },
+  { id: 'mollets', name: 'Mollets et tibias', muscles: ['gastrocnemius', 'soleus', 'tibialis_anterior'] },
   { id: 'adducteurs', name: 'Adducteurs', muscles: ['adductors'] },
   { id: 'abducteurs', name: 'Abducteurs', muscles: ['abductors'] },
   { id: 'hanches', name: 'Fléchisseurs de hanche', muscles: ['hip_flexors'] },

@@ -86,3 +86,60 @@ test('la silhouette embarque sa licence MIT complète, publiée avec le site', (
   expect(svg.startsWith('<!--')).toBe(true)
   expect(svg).toContain(license.trim())
 })
+
+describe('familles et noms qui se retrouvent facilement', () => {
+  const ids = (groupId: string, familyId: string) => family(groupId, familyId).variants.map((v) => v.id)
+  const titles = (groupId: string) => familiesOf(group(groupId)).map((f) => f.title)
+  const exo = (id: string) => {
+    const e = EXERCISES.find((x) => x.id === id)
+    if (!e) throw new Error(`exercice absent : ${id}`)
+    return e
+  }
+
+  test('chaque famille de plusieurs exercices a un nom français, sans titre de rattrapage « … : … »', () => {
+    const sizes = new Map<string, number>()
+    for (const e of EXERCISES) sizes.set(e.family, (sizes.get(e.family) ?? 0) + 1)
+    for (const [id, n] of sizes) if (n > 1) expect(FAMILY_NAMES[id], id).toBeTruthy()
+    expect(Object.values(FAMILY_NAMES).filter((n) => n.includes(' : '))).toEqual([])
+  })
+
+  test('les tirages verticaux sont avec les tractions, les curls à la barre avec les curls biceps', () => {
+    expect(ids('dos', 'pull-up')).toEqual(expect.arrayContaining(['v-bar-lat-pulldown', 'one-arm-lat-pulldown', 'behind-the-neck-lat-pulldown']))
+    expect(ids('biceps', 'bicep-curl')).toEqual(expect.arrayContaining(['close-grip-barbell-curl', 'drag-curl']))
+  })
+
+  test('tous les curls poignets dans une seule famille, avec un nom distinct pour la version à un bras', () => {
+    expect(family('avant-bras', 'wrist-curl').title).toBe('Curl poignets')
+    expect(ids('avant-bras', 'wrist-curl')).toEqual(
+      expect.arrayContaining(['wrist-curl', 'dumbbell-wrist-curl', 'barbell-wrist-curl', 'ez-bar-wrist-curl', 'kettlebell-wrist-curl', 'cable-wrist-curl', 'db-reverse-wrist-curl', 'kettlebell-reverse-wrist-curl', 'wrist-roller']),
+    )
+    expect(exo('dumbbell-wrist-curl').name).toBe("Curl poignet à un bras à l'haltère")
+  })
+
+  test('plus de « Maintiens statiques » fourre-tout : L-sit, front lever, suspensions… se trouvent par leur nom', () => {
+    expect(Object.values(FAMILY_NAMES)).not.toContain('Maintiens statiques')
+    expect(titles('abdos')).toEqual(expect.arrayContaining(['L-sit', 'Hollow body']))
+    expect(titles('dos')).toEqual(expect.arrayContaining(['Front lever']))
+    expect(ids('avant-bras', 'dead-hang')).toEqual(expect.arrayContaining(['dead-hang', 'ring-dead-hang']))
+  })
+
+  test('la marche du fermier forme sa propre famille, hors du cardio', () => {
+    expect(exo('kettlebell-farmers-walk').family).toBe(exo('dumbbell-farmers-walk').family)
+    expect(FAMILY_NAMES[exo('dumbbell-farmers-walk').family]).toBe('Marche du fermier')
+    expect(FAMILY_NAMES.cardio).not.toBe('Cardio')
+  })
+
+  test('le relevé de pointe de pied (tibia) n’est plus rangé parmi les extensions des mollets', () => {
+    expect(exo('kettlebell-tibialis-raise').family).toBe('kettlebell-tibialis-raise')
+    expect(group('mollets').name).toBe('Mollets et tibias')
+  })
+
+  test('mêmes mots dans une même famille', () => {
+    expect(FAMILY_NAMES.jerk).toBe('Jeté')
+    expect([exo('split-jerk').name, exo('push-jerk').name]).toEqual(['Jeté fendu', 'Jeté poussé'])
+    expect(exo('kettlebell-windmills').name).toBe('Windmill à la kettlebell')
+    expect(exo('medicine-ball-slam').name).toBe('Slam au médecine-ball')
+    expect(FAMILY_NAMES['leg-swing']).toBe('Balancements de jambe')
+    expect(FAMILY_NAMES['rear-delt-row']).toBe("Rowing arrière d'épaule")
+  })
+})
