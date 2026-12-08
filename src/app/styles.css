@@ -312,7 +312,8 @@ button.ghost-button { background: transparent; border: 2px solid var(--accent); 
 .edit-list > li:first-child { border-top: 0; }
 .edit-link { display: flex; flex-direction: column; flex: 1; min-width: 0; color: var(--text); text-decoration: none; min-height: 44px; justify-content: center; }
 .edit-list > li.edit-ex { flex-direction: column; align-items: stretch; gap: 8px; }
-.edit-ex-name { font-size: 15px; font-weight: 600; }
+.edit-ex-top { display: flex; align-items: center; gap: 8px; }
+.edit-ex-name { font-size: 15px; font-weight: 600; flex: 1; min-width: 0; }
 .edit-ex-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .edit-ex-controls select { width: auto; flex: 1; min-width: 120px; }
 .sets-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; flex: none; }

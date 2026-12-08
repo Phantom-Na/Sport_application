@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+
+test('mon programme : créer une séance, la faire, la reprendre après un rechargement, gagner 100 XP', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/programme')
+  await page.getByRole('link', { name: /Mon programme/ }).click()
+  await page.getByRole('link', { name: 'Crée ta première séance' }).click()
+  await page.getByLabel('Nom de la nouvelle séance').fill('Pecs / Triceps')
+  await page.getByRole('button', { name: 'Créer' }).click()
+  await page.getByRole('link', { name: '+ Ajouter un exercice' }).click()
+  await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill('developpe couche')
+  await page.getByRole('button', { name: 'Ajouter Développé couché à la barre', exact: true }).click()
+  await expect(page.getByText('Développé couché à la barre', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await expect(page.getByRole('heading', { name: 'Modifier le programme' })).toBeVisible()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+
+  await expect(page.getByText('1 exercice · 3 séries').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Pecs / Triceps' })).toBeVisible()
+  await page.getByRole('button', { name: 'Valider la série 1' }).click()
+  await expect(page.getByRole('button', { name: /Corriger la série 1 : 20 kg × 10/ })).toBeVisible()
+
+  // L'appli est fermée en pleine séance : tout est déjà enregistré.
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Corriger la série 1 : 20 kg × 10/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Valider la série 2' }).click()
+  await page.getByRole('button', { name: 'Valider la série 3' }).click()
+  await page.getByRole('button', { name: 'Terminer la séance' }).click()
+  await expect(page.getByRole('heading', { name: 'Séance terminée' })).toBeVisible()
+  await expect(page.getByText('+100 XP')).toBeVisible()
+  await page.getByRole('button', { name: 'Terminer' }).click()
+  await expect(page.getByText('1 / 3 séances cette semaine').or(page.getByText('1 / 3'))).toBeVisible()
+})
+
+test('mon programme s’ouvre hors ligne après une première visite', async ({ page, context }) => {
+  await page.goto('./')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  if (!(await page.evaluate(() => navigator.serviceWorker.controller !== null))) await page.reload()
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+
+  // Jamais ouvert en ligne : le module des séances doit venir du cache hors ligne.
+  await context.setOffline(true)
+  await page.goto('./#/programme/mon-programme')
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Crée ta première séance' })).toBeVisible()
+})

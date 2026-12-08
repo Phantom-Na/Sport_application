@@ -60,7 +60,14 @@ function SessionEditor({ session }: { session: ProgramSession }) {
         <ul className="card edit-list">
           {session.exercises.map((e, i) => (
             <li key={`${i}-${e.exerciseId}`} className="edit-ex">
-              <span className="edit-ex-name">{e.name}</span>
+              <span className="edit-ex-top">
+                <span className="edit-ex-name">{e.name}</span>
+                <span className="row-actions">
+                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0} onClick={() => moveExercise(id, i, -1)}>↑</button>
+                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last} onClick={() => moveExercise(id, i, 1)}>↓</button>
+                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} onClick={() => removeExercise(id, i)}>✕</button>
+                </span>
+              </span>
               <span className="edit-ex-controls">
                 <select aria-label={`Saisie : ${e.name}`} value={e.mode} onChange={(ev) => setMode(id, i, ev.target.value as LogMode)}>
                   {(Object.keys(MODE_NAMES) as LogMode[]).map((m) => (
@@ -74,11 +81,6 @@ function SessionEditor({ session }: { session: ProgramSession }) {
                     <small>{e.sets > 1 ? 'séries' : 'série'}</small>
                   </span>
                   <button type="button" aria-label={`Plus de séries : ${e.name}`} disabled={e.sets >= 10} onClick={() => setSets(id, i, e.sets + 1)}>+</button>
-                </span>
-                <span className="row-actions">
-                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0} onClick={() => moveExercise(id, i, -1)}>↑</button>
-                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last} onClick={() => moveExercise(id, i, 1)}>↓</button>
-                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} onClick={() => removeExercise(id, i)}>✕</button>
                 </span>
               </span>
             </li>
