@@ -7,6 +7,8 @@ import { MuscleMap } from './MuscleMap'
 const href = (q: Record<string, string>) => `#${ROUTES.programme}?${new URLSearchParams(q)}`
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
+/** Au-delà, une rangée de boutons devient trop longue à faire défiler : menu déroulant natif (roue de l'iPhone). */
+const MAX_CHIPS = 12
 /** Position atteinte dans la liste de chaque groupe, pour y revenir avec « Retour ». */
 const listScroll = new Map<string, number>()
 
@@ -55,15 +57,33 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
         {several && (
           <>
             <p className="muted variant-count">{family.variants.length} variantes</p>
-            <ul className="variant-chips" aria-label="Variantes" ref={chipsRef}>
-              {family.variants.map((v) => (
-                <li key={v.id}>
-                  <a className={`chip-link${v.id === variant.id ? ' active' : ''}`} aria-current={v.id === variant.id ? 'true' : undefined} href={href({ groupe: group.id, exo: family.id, v: v.id })}>
-                    {v.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {family.variants.length > MAX_CHIPS ? (
+              <div className="variant-picker">
+                <select
+                  aria-label="Variante"
+                  value={variant.id}
+                  onChange={(e) => {
+                    window.location.hash = href({ groupe: group.id, exo: family.id, v: e.target.value })
+                  }}
+                >
+                  {family.variants.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <ul className="variant-chips" aria-label="Variantes" ref={chipsRef}>
+                {family.variants.map((v) => (
+                  <li key={v.id}>
+                    <a className={`chip-link${v.id === variant.id ? ' active' : ''}`} aria-current={v.id === variant.id ? 'true' : undefined} href={href({ groupe: group.id, exo: family.id, v: v.id })}>
+                      {v.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         )}
         <section className="card">

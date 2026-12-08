@@ -215,8 +215,11 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .variant-count { margin: -6px 0 8px; }
 .variant-chips { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
 .variant-chips li { flex: none; }
-.chip-link { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.chip-link { display: block; min-height: 44px; line-height: 42px; box-sizing: border-box; max-width: calc(100vw - 64px); overflow: hidden; text-overflow: ellipsis; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
 .chip-link.active { background: var(--accent); color: var(--accent-contrast, #0b0b0c); border-color: var(--accent); font-weight: 600; }
+.variant-picker { position: relative; }
+.variant-picker select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--surface); font-weight: 600; text-overflow: ellipsis; }
+.variant-picker::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .demo { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1; max-width: 340px; margin: 0 auto; background: #dcefff; }
 .demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .demo-end { animation: demo-swap 2.4s infinite; }

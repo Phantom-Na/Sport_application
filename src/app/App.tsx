@@ -3,6 +3,7 @@ import { noteMainScreen } from './nav'
 import { ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
+import { LoadErrorBoundary } from './LoadErrorBoundary'
 import { UpdatePrompt } from './UpdatePrompt'
 import { BackupPage } from '../backup/BackupPage'
 import { useBackupOverdue } from '../backup/useBackupOverdue'
@@ -30,7 +31,14 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.meals) page = <SavedMealsPage />
-  else if (path === ROUTES.programme) page = <Suspense fallback={<main className="page" aria-busy="true" />}><ProgrammePage params={params} /></Suspense>
+  else if (path === ROUTES.programme)
+    page = (
+      <LoadErrorBoundary>
+        <Suspense fallback={<main className="page" aria-busy="true" />}>
+          <ProgrammePage params={params} />
+        </Suspense>
+      </LoadErrorBoundary>
+    )
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
   else {
     page = <TodayScreen />

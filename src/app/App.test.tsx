@@ -20,8 +20,9 @@ test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante",
   expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: /Pectoraux/ }))
   await userEvent.click(await screen.findByRole('link', { name: /^Développé couché/ }))
-  await userEvent.click(await screen.findByRole('link', { name: 'Développé incliné aux haltères' }))
-  expect(await screen.findByRole('link', { name: 'Développé incliné aux haltères' })).toHaveAttribute('aria-current', 'true')
+  await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Variante' }), 'incline-db-press')
+  expect(await screen.findByRole('heading', { level: 3, name: 'Développé incliné aux haltères' })).toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Variante' })).toHaveValue('incline-db-press')
   expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
 })
 

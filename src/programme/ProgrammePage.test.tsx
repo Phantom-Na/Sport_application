@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ProgrammePage } from './ProgrammePage'
 
 const at = (query: string) => render(<ProgrammePage params={new URLSearchParams(query)} />)
@@ -41,17 +42,33 @@ test('groupe Pectoraux : une famille avec son nombre de variantes, un exercice s
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toBeInTheDocument()
 })
 
-test('famille sans variante choisie : la principale, avec ses deux images et toutes les variantes du groupe', () => {
+test('famille sans variante choisie : la principale, avec ses deux images ; plus de 12 variantes : un menu déroulant', () => {
   at('groupe=pectoraux&exo=bench-press')
   expect(screen.getByRole('heading', { level: 1, name: 'Développé couché' })).toBeInTheDocument()
-  const chips = within(screen.getByRole('list', { name: 'Variantes' }))
-  expect(chips.getAllByRole('link')).toHaveLength(24)
-  expect(chips.getByRole('link', { name: 'Développé couché à la barre' })).toHaveAttribute('aria-current', 'true')
-  expect(chips.getByRole('link', { name: 'Développé décliné à la Smith machine' })).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
+  const menu = screen.getByRole('combobox', { name: 'Variante' })
+  expect(within(menu).getAllByRole('option')).toHaveLength(24)
+  expect(menu).toHaveValue('bench-press')
+  expect(within(menu).getByRole('option', { name: 'Développé couché à la barre' })).toHaveProperty('selected', true)
+  expect(screen.queryByRole('list', { name: 'Variantes' })).toBeNull()
   expect(screen.getByRole('img', { name: 'Développé couché à la barre : position de départ' })).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-start.webp`)
   expect(document.querySelector('img.demo-end')).toHaveAttribute('src', `${import.meta.env.BASE_URL}exos/bench-press-peak.webp`)
   expect(screen.getByText('Départ ⇄ effort')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toBeInTheDocument()
+})
+
+test('choisir une variante dans le menu ouvre sa fiche', async () => {
+  at('groupe=pectoraux&exo=bench-press')
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Variante' }), 'smith-machine-decline-bench-press')
+  expect(window.location.hash).toBe('#/programme?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
+})
+
+test('famille de 12 variantes ou moins : une rangée de boutons, la variante affichée marquée', () => {
+  at('groupe=pectoraux&exo=dips')
+  const chips = within(screen.getByRole('list', { name: 'Variantes' }))
+  expect(chips.getAllByRole('link')).toHaveLength(6)
+  expect(chips.getByRole('link', { name: 'Dips pectoraux' })).toHaveAttribute('aria-current', 'true')
+  expect(chips.getAllByRole('link')[1]).toHaveAttribute('href', expect.stringMatching(/^#\/programme\?groupe=pectoraux&exo=dips&v=/))
+  expect(screen.queryByRole('combobox')).toBeNull()
 })
 
 test('le nom de la variante est rappelé au-dessus des étapes', () => {
@@ -75,6 +92,12 @@ test('prise serrée, depuis les triceps : triceps en principal, pectoraux en sec
 test('les quadriceps colorent leurs trois zones de la silhouette', () => {
   const { container } = at('groupe=quadriceps&exo=squat&v=squat')
   for (const zone of ['rectus_femoris', 'vastus_lateralis', 'vastus_medialis']) expect(roles(container, zone).every((r) => r === 'primary'), zone).toBe(true)
+})
+
+test('légende accordée : « Principaux » à plusieurs, « Secondaire » seul', () => {
+  at('groupe=pectoraux&exo=dips&v=dips')
+  expect(screen.getByText('Principaux : Pectoraux, Triceps')).toBeInTheDocument()
+  expect(screen.getByText('Secondaire : Épaules (avant)')).toBeInTheDocument()
 })
 
 test('légende : muscle principal et muscles secondaires nommés en français', () => {
@@ -114,10 +137,11 @@ test('relaxation : la posture du cadavre, sans silhouette de muscles', () => {
 })
 
 test('variante inconnue, ou d’un autre groupe : la principale de la famille', () => {
-  at('groupe=pectoraux&exo=bench-press&v=inconnue')
-  expect(screen.getByRole('link', { name: 'Développé couché à la barre' })).toHaveAttribute('aria-current', 'true')
+  const { unmount } = at('groupe=pectoraux&exo=bench-press&v=inconnue')
+  expect(screen.getByRole('combobox', { name: 'Variante' })).toHaveValue('bench-press')
+  unmount()
   at('groupe=pectoraux&exo=bench-press&v=close-grip-bench-press')
-  expect(screen.getAllByRole('link', { name: 'Développé couché à la barre' }).at(-1)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('combobox', { name: 'Variante' })).toHaveValue('bench-press')
 })
 
 test('groupe ou famille inconnus : la liste qui va avec', () => {
