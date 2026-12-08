@@ -214,8 +214,9 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .group-tile span { font-size: 13px; color: var(--accent); }
 .variant-count { margin: -6px 0 8px; }
 .variant-chips { display: flex; gap: 8px; overflow-x: auto; list-style: none; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
-.variant-chips li { flex: none; }
-.chip-link { display: block; min-height: 44px; line-height: 42px; box-sizing: border-box; max-width: calc(100vw - 64px); overflow: hidden; text-overflow: ellipsis; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.variant-chips li { flex: none; display: flex; }
+/* Nom complet toujours lisible : un nom long passe sur deux lignes au lieu d'être coupé (l'équipement distingue souvent les variantes). */
+.chip-link { display: flex; align-items: center; min-height: 44px; line-height: 1.25; box-sizing: border-box; max-width: min(70vw, 320px); padding: 6px 14px; border-radius: 22px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }
 .chip-link.active { background: var(--accent); color: var(--accent-contrast, #0b0b0c); border-color: var(--accent); font-weight: 600; }
 .variant-picker { position: relative; }
 .variant-picker select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--surface); font-weight: 600; text-overflow: ellipsis; }

@@ -134,8 +134,15 @@ describe('familles et noms qui se retrouvent facilement', () => {
     expect(group('mollets').name).toBe('Mollets et tibias')
   })
 
+  test('le jeté s’ouvre sur le jeté fendu à la barre, pas sur une version kettlebell', () => {
+    for (const g of ['epaules', 'quadriceps']) {
+      const jete = familiesOf(group(g)).find((f) => f.title === 'Jeté')
+      expect(jete?.variants[0].id, g).toBe('split-jerk')
+    }
+  })
+
   test('mêmes mots dans une même famille', () => {
-    expect(FAMILY_NAMES.jerk).toBe('Jeté')
+    expect(FAMILY_NAMES[exo('split-jerk').family]).toBe('Jeté')
     expect([exo('split-jerk').name, exo('push-jerk').name]).toEqual(['Jeté fendu', 'Jeté poussé'])
     expect(exo('kettlebell-windmills').name).toBe('Windmill à la kettlebell')
     expect(exo('medicine-ball-slam').name).toBe('Slam au médecine-ball')

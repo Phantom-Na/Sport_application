@@ -22,3 +22,23 @@ test('programme : les illustrations se chargent, aussi hors ligne', async ({ pag
   await page.goto('./#/programme?groupe=relaxation&exo=savasana')
   await expect.poll(() => loaded(page, /Posture du cadavre \(relaxation\) : illustration/)).toBe(true)
 })
+
+test('programme : sur un petit iPhone, chaque pastille montre le nom complet de sa variante', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/programme?groupe=triceps&exo=overhead-tricep-extension')
+  const chips = page.locator('.variant-chips .chip-link')
+  await expect(chips).toHaveCount(9)
+  const sizes = await chips.evaluateAll((els) =>
+    els.map((el) => ({
+      text: el.textContent,
+      cut: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+      width: el.getBoundingClientRect().width,
+      height: el.getBoundingClientRect().height,
+    })),
+  )
+  for (const s of sizes) {
+    expect(s.cut, `${s.text} coupé`).toBe(false)
+    expect(s.width, `${s.text} plus large que l'écran`).toBeLessThanOrEqual(375 - 32)
+    expect(s.height, `${s.text} trop petit pour le doigt`).toBeGreaterThanOrEqual(44)
+  }
+})
