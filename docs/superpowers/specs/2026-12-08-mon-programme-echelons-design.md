@@ -109,14 +109,16 @@ Tout vit sous l'onglet Programme, qui reste allumé.
 - **Le programme** est une liste ordonnée de séances-modèles. Une séance-modèle a :
   - un nom ;
   - une liste ordonnée d'exercices, chacun avec `exerciseId` (bibliothèque), la copie du nom, le nombre de séries prévues et le mode de saisie.
-- **Prochaine séance** : celle qui suit, dans l'ordre du cycle, le modèle de la dernière séance terminée. S'il n'y a rien, ou si ce modèle a été supprimé, c'est la première. **[Claude]**
+- **Prochaine séance** : celle qui suit, dans l'ordre du cycle, le modèle de la dernière séance finie, qu'elle soit terminée ou incomplète. S'il n'y a rien, ou si ce modèle a été supprimé, c'est la première. **[Claude]**
+- **Liste du cycle** : une séance finie dans les 7 derniers jours affiche « Faite lundi ». Si elle est incomplète, elle affiche « Faite lundi (incomplète) ». **[Claude]**
+- **Une séance-modèle contient au moins un exercice.** On ne peut pas en enregistrer une vide.
 - **Faire une autre séance** : depuis la liste du cycle, toucher une séance permet de la « Commencer » à la place de la prochaine. Le cycle reprend ensuite après celle qu'on vient de faire. **[Claude]**
 - **Modifier le programme ne change jamais l'historique.** Une séance faite garde ses propres copies (nom de la séance, exercices, séries).
 
 ### 6.3 Saisie pendant la séance
 
 **Modes de saisie** d'un exercice **[Claude]** (la catégorie RepDB ne suffit pas à les deviner : gainage, tractions et dips sont tous en « strength ») :
-- **poids × répétitions** : par défaut. Le poids va de 0 à 500 kg par pas de 2,5 kg ; 0 kg est accepté (barre à vide, poids du corps).
+- **poids × répétitions** : par défaut. Les boutons − / + changent le poids de 2,5 kg. Une valeur tapée peut être n'importe quel poids de 0 à 500 kg, avec au plus 2 décimales (haltères de 22 kg, disques de 1,25 kg). 0 kg est accepté (barre à vide, poids du corps).
 - **répétitions** : poids du corps, sans champ de poids.
 - **durée** : en secondes, par pas de 5 s.
 
@@ -132,7 +134,11 @@ Le mode par défaut à l'ajout est « durée » pour les catégories étirement 
 - « Valider la série N » enregistre aussitôt la série dans la base (voir 6.7).
 - Une série validée peut être corrigée en la touchant, tant que la séance n'est pas terminée.
 
-**Ajuster la séance en cours** : ajouter une série en plus, ou passer un exercice. Ces changements ne touchent pas le modèle. **[Claude]**
+**Ajuster la séance en cours** **[Claude]** :
+- ajouter une série en plus ;
+- « Plus tard » : l'exercice passe en fin de séance, par exemple quand la machine est prise.
+
+Ces changements ne touchent pas le modèle. On ne peut pas retirer un exercice de la séance du jour : s'il ne peut pas être fait, on termine la séance plus tôt, et elle est alors incomplète (voir 6.4).
 
 **Informations affichées :**
 - « La dernière fois : 60 kg × 10 · 10 · 9 » et le record de l'exercice.
@@ -148,6 +154,7 @@ Le mode par défaut à l'ajout est « durée » pour les catégories étirement 
 - **Séance terminée** : chaque exercice prévu a au moins son nombre de séries prévu de validées.
   - Elle rapporte +100 XP.
   - Elle compte pour l'objectif de la semaine.
+  - **Une seule séance comptée par jour** **[Claude]**. Une deuxième séance terminée le même jour est enregistrée, et ses records comptent, mais elle ne rapporte pas les +100 et ne compte pas une deuxième fois pour la semaine. Cela évite de gagner des points avec des séances bâclées enchaînées. L'écran de fin le dit simplement.
 - **Séance incomplète** (terminée avant la fin) **[Claude]** :
   - elle est enregistrée ;
   - ses records comptent ;
@@ -156,10 +163,11 @@ Le mode par défaut à l'ajout est « durée » pour les catégories étirement 
 
 ### 6.5 Records
 
-**Définition** **[Claude]** : une série est un record si aucune série précédente du même exercice n'est au moins aussi bonne.
-- **En poids × répétitions** : la série bat toutes les séries précédentes où le poids était au moins égal ET les répétitions au moins égales, et elle n'est égale à aucune. C'est « plus lourd ou plus de répétitions que ta meilleure fois », sans compter un recul.
-- **En répétitions seules** : plus de répétitions que le maximum précédent.
-- **En durée** : plus long que le maximum précédent.
+**Définition** **[Claude]** : chaque exercice a une seule **meilleure série**. Une série est un record si elle bat cette meilleure série. Le record ne peut donc que monter : une série plus légère avec plus de répétitions n'est jamais un record.
+- **En poids × répétitions** : la meilleure série est la plus lourde ; à poids égal, c'est celle qui a le plus de répétitions. Une série est un record si son poids est plus lourd que celui de la meilleure série, ou si, au même poids, elle a plus de répétitions. C'est « plus lourd, ou plus de répétitions à ton poids record ».
+- **En répétitions seules** : la meilleure série est celle qui a le plus de répétitions.
+- **En durée** : la meilleure série est la plus longue.
+- **Le record affiché** (« record 62,5 kg × 10 ») est la meilleure série actuelle.
 
 **Règles anti-abus :**
 - La toute première fois qu'on fait un exercice, il n'y a pas de record : c'est la référence.
@@ -213,6 +221,13 @@ Le mode par défaut à l'ajout est « durée » pour les catégories étirement 
   - passer `SCHEMA_VERSION` de la sauvegarde à 2 ;
   - une sauvegarde de version 1 se restaure avec un programme vide ;
   - l'objectif de la semaine est sauvegardé lui aussi (dans `meta` ou dans une table de réglages ; au choix du constructeur, mais il doit faire partie de la sauvegarde).
+
+### 6.8 Maquettes
+
+Les six maquettes validées sont dans `docs/superpowers/specs/2026-12-08-mon-programme-maquettes/` (`1-mon-programme.png` … `6-modifier.png`).
+- Le programme qu'elles montrent est inventé : il ne s'agit pas des données de l'utilisateur.
+- Leurs chiffres sont des exemples.
+- En cas d'écart, ce document l'emporte. Par exemple, la maquette 6 renvoie à la bibliothèque, alors que le document prévoit un écran de choix avec recherche, le mode de saisie et la suppression d'un exercice.
 
 ## 7. Laissé au constructeur
 
