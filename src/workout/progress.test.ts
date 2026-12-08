@@ -1,0 +1,110 @@
+import { computeProgress, rankOf, recordFlags, weekKey, weekSessions, isBetter } from './progress'
+import { at, kg, w } from './testWorkouts'
+
+test('seuils des échelons', () => {
+  expect(rankOf(0)).toBe(0)
+  expect(rankOf(399)).toBe(0)
+  expect(rankOf(400)).toBe(1)
+  expect(rankOf(5500)).toBe(6)
+  expect(rankOf(99999)).toBe(11)
+})
+
+test('séance terminée +100 ; incomplète 0 ; deuxième terminée le même jour 0 (records comptés)', () => {
+  const a = w(7, 'terminee', [['bench', [kg(60, 10)]]])
+  const b = w(8, 'incomplete', [['bench', [kg(60, 10)]]])
+  const c = w(9, 'terminee', [['bench', [kg(60, 10)]]], 3, 10)
+  const d = w(9, 'terminee', [['bench', [kg(62.5, 10)]]], 3, 19)
+  const p = computeProgress([d, c, b, a])
+  expect(p.gains.get(a.id)).toMatchObject({ counted: true, xp: 100 })
+  expect(p.gains.get(b.id)).toMatchObject({ counted: false, xp: 0 })
+  expect(p.gains.get(c.id)).toMatchObject({ counted: true, xp: 100 })
+  expect(p.gains.get(d.id)).toMatchObject({ counted: false, xp: 10 })
+  expect(p.gains.get(d.id)!.records).toEqual([{ exerciseId: 'bench', name: 'bench', set: kg(62.5, 10) }])
+  expect(p.totalXp).toBe(210)
+  expect(p.sessions).toBe(3)
+  expect(p.records).toBe(1)
+})
+
+test('isBetter suit la règle « plus lourd, ou plus de répétitions à ton poids record »', () => {
+  expect(isBetter('poids', kg(62.5, 10), kg(60, 10))).toBe(true)
+  expect(isBetter('poids', kg(60, 10), kg(60, 9))).toBe(true)
+  expect(isBetter('poids', kg(40, 15), kg(60, 10))).toBe(false)
+  expect(isBetter('poids', kg(60, 10), kg(60, 10))).toBe(false)
+  expect(isBetter('reps', { reps: 12, at: '' }, { reps: 11, at: '' })).toBe(true)
+  expect(isBetter('duree', { seconds: 30, at: '' }, { seconds: 35, at: '' })).toBe(false)
+  expect(isBetter('poids', kg(20, 5), undefined)).toBe(true)
+})
+
+test('record : 62,5×10 après 60×10 et 60×10 après 60×9 ; jamais 40×15 après 60×10 ; rien la première fois ; un seul par exercice et par séance', () => {
+  const first = w(7, 'terminee', [['bench', [kg(60, 9)]], ['curl', [kg(10, 10)]]])
+  const second = w(8, 'terminee', [['bench', [kg(60, 10)]], ['curl', [kg(10, 10)]]])
+  const third = w(9, 'terminee', [['bench', [kg(62.5, 10), kg(65, 8), kg(40, 15)]]])
+  const fourth = w(10, 'terminee', [['bench', [kg(40, 15)]]])
+  const p = computeProgress([first, second, third, fourth])
+  expect(p.gains.get(first.id)!.records).toEqual([])
+  expect(p.gains.get(second.id)!.records.map((r) => r.set)).toEqual([kg(60, 10)])
+  expect(p.gains.get(third.id)!.records).toEqual([{ exerciseId: 'bench', name: 'bench', set: kg(65, 8) }])
+  expect(p.gains.get(third.id)!.xp).toBe(210) // séance + semaine + un seul record
+  expect(p.gains.get(fourth.id)!.records).toEqual([])
+})
+
+test('les séries des séances incomplètes comptent pour la meilleure série', () => {
+  const a = w(7, 'incomplete', [['bench', [kg(70, 5)]]])
+  const b = w(8, 'terminee', [['bench', [kg(65, 10)]]])
+  expect(computeProgress([a, b]).gains.get(b.id)!.records).toEqual([])
+})
+
+test('un exercice changé de mode repart sans record', () => {
+  const a = w(7, 'terminee', [['plank', [{ seconds: 60, at: '' }], 'duree']])
+  const b = w(8, 'terminee', [['plank', [{ reps: 5, at: '' }], 'reps']])
+  expect(computeProgress([a, b]).gains.get(b.id)!.records).toEqual([])
+})
+
+test("bonus de semaine +100 à la 3e séance comptée, une seule fois ; objectif lu dans la séance qui l'atteint", () => {
+  const list = [w(7, 'terminee'), w(8, 'terminee'), w(9, 'terminee'), w(10, 'terminee')]
+  const p = computeProgress(list)
+  expect(list.map((x) => p.gains.get(x.id)!.weekBonus)).toEqual([false, false, true, false])
+  expect(p.gains.get(list[2].id)!.xp).toBe(200)
+  const goal2 = [w(14, 'terminee', undefined, 3), w(15, 'terminee', undefined, 2)]
+  const q = computeProgress(goal2)
+  expect(q.gains.get(goal2[1].id)!.weekBonus).toBe(true)
+})
+
+test('une séance incomplète ne compte pas pour la semaine', () => {
+  const list = [w(7, 'terminee'), w(8, 'incomplete'), w(9, 'terminee')]
+  const p = computeProgress(list)
+  expect(list.some((x) => p.gains.get(x.id)!.weekBonus)).toBe(false)
+  expect(weekSessions(list, new Date(2026, 11, 10, 12))).toBe(2)
+})
+
+test('dimanche 23:30 et lundi 00:10 locaux → semaines différentes', () => {
+  expect(weekKey(at(13, 23, 30))).toBe('2026-12-07')
+  expect(weekKey(at(14, 0, 10))).toBe('2026-12-14')
+  const list = [w(11, 'terminee'), w(12, 'terminee'), w(14, 'terminee', undefined, 3, 1)]
+  const p = computeProgress(list)
+  expect(list.some((x) => p.gains.get(x.id)!.weekBonus)).toBe(false)
+  expect(weekSessions(list, new Date(2026, 11, 13, 23, 30))).toBe(2)
+  expect(weekSessions(list, new Date(2026, 11, 14, 12))).toBe(1)
+})
+
+test('reachedAt : la date de la séance qui fait passer 400 XP est celle de Pluton', () => {
+  const list = [w(7, 'terminee'), w(8, 'terminee'), w(9, 'terminee'), w(10, 'terminee')]
+  const p = computeProgress(list)
+  expect(p.totalXp).toBe(500)
+  expect(p.rank).toBe(1)
+  expect(p.reachedAt[0]).toBeNull()
+  expect(p.reachedAt[1]).toBe(list[2].endedAt)
+  expect(p.reachedAt[2]).toBeNull()
+})
+
+test('modèle supprimé : XP inchangée, séance en cours ignorée', () => {
+  const list = [w(7, 'terminee', undefined, 3, 18, 'supprime'), w(8, 'en-cours', [['bench', [kg(100, 10)]]])]
+  const p = computeProgress(list)
+  expect(p.totalXp).toBe(100)
+  expect(p.gains.size).toBe(1)
+})
+
+test('pastille Record : séries qui battent la meilleure série courante, rien sans historique', () => {
+  expect(recordFlags('poids', [], [kg(100, 10)])).toEqual([false])
+  expect(recordFlags('poids', [kg(60, 9), kg(60, 10)], [kg(62.5, 10), kg(60, 10), kg(65, 6)])).toEqual([true, false, true])
+})

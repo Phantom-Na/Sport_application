@@ -1,0 +1,141 @@
+import type { LogMode, Workout, WorkoutSet } from '../db/types'
+import { addDays, toLocalDateKey, weekdayMondayFirst } from '../lib/dates'
+
+export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
+export type PlanetName = (typeof PLANETS)[number]
+
+/** XP cumulée pour atteindre chaque échelon (même ordre que PLANETS). */
+export const RANK_XP: readonly number[] = [0, 400, 1000, 1800, 2800, 4000, 5500, 7500, 10000, 13000, 17000, 22000]
+
+export const SESSION_XP = 100
+export const WEEK_XP = 100
+export const RECORD_XP = 10
+
+export function rankOf(xp: number): number {
+  let rank = 0
+  for (let i = 0; i < RANK_XP.length; i++) if (xp >= RANK_XP[i]) rank = i
+  return rank
+}
+
+/** Lundi (date locale AAAA-MM-JJ) de la semaine contenant l'instant `iso`. */
+export function weekKey(iso: string): string {
+  const day = toLocalDateKey(new Date(iso))
+  return addDays(day, -weekdayMondayFirst(day))
+}
+
+const dayKey = (iso: string) => toLocalDateKey(new Date(iso))
+
+/** `set` bat-il la meilleure série `best` ? (spec 6.5) */
+export function isBetter(mode: LogMode, set: WorkoutSet, best: WorkoutSet | undefined): boolean {
+  if (!best) return true
+  if (mode === 'reps') return (set.reps ?? 0) > (best.reps ?? 0)
+  if (mode === 'duree') return (set.seconds ?? 0) > (best.seconds ?? 0)
+  const w = set.weight ?? 0
+  const bw = best.weight ?? 0
+  return w > bw || (w === bw && (set.reps ?? 0) > (best.reps ?? 0))
+}
+
+export function bestSet(mode: LogMode, sets: WorkoutSet[]): WorkoutSet | undefined {
+  let best: WorkoutSet | undefined
+  for (const s of sets) if (isBetter(mode, s, best)) best = s
+  return best
+}
+
+/** Pastille « Record » de chaque série de la séance en cours ; tout faux sans historique. */
+export function recordFlags(mode: LogMode, history: WorkoutSet[], sets: WorkoutSet[]): boolean[] {
+  if (history.length === 0) return sets.map(() => false)
+  let best = bestSet(mode, history)
+  return sets.map((s) => {
+    const beats = isBetter(mode, s, best)
+    if (beats) best = s
+    return beats
+  })
+}
+
+export interface WorkoutGain {
+  workoutId: string
+  counted: boolean
+  weekBonus: boolean
+  records: { exerciseId: string; name: string; set: WorkoutSet }[]
+  xp: number
+}
+export interface Progress {
+  totalXp: number
+  rank: number
+  reachedAt: (string | null)[]
+  gains: Map<string, WorkoutGain>
+  sessions: number
+  records: number
+}
+
+/** Séances finies, de la plus ancienne à la plus récente. */
+export function finishedInOrder(workouts: Workout[]): (Workout & { endedAt: string })[] {
+  return workouts
+    .filter((w): w is Workout & { endedAt: string } => w.status !== 'en-cours' && !!w.endedAt)
+    .sort((a, b) => a.endedAt.localeCompare(b.endedAt))
+}
+
+export const historyKey = (exerciseId: string, mode: LogMode) => `${exerciseId}|${mode}`
+
+export function computeProgress(workouts: Workout[]): Progress {
+  const history = new Map<string, WorkoutSet[]>()
+  const countedDays = new Set<string>()
+  const weekCounts = new Map<string, number>()
+  const bonusWeeks = new Set<string>()
+  const gains = new Map<string, WorkoutGain>()
+  const reachedAt: (string | null)[] = RANK_XP.map(() => null)
+  let totalXp = 0
+  let sessions = 0
+  let records = 0
+
+  for (const w of finishedInOrder(workouts)) {
+    const day = dayKey(w.endedAt)
+    const counted = w.status === 'terminee' && !countedDays.has(day)
+    if (w.status === 'terminee') sessions += 1
+    let weekBonus = false
+    if (counted) {
+      countedDays.add(day)
+      const wk = weekKey(w.endedAt)
+      const n = (weekCounts.get(wk) ?? 0) + 1
+      weekCounts.set(wk, n)
+      if (n >= w.weeklyGoal && !bonusWeeks.has(wk)) {
+        bonusWeeks.add(wk)
+        weekBonus = true
+      }
+    }
+
+    // Séries de la séance regroupées par exercice et mode (un exercice peut apparaître deux fois).
+    const bySet = new Map<string, { exerciseId: string; name: string; mode: LogMode; sets: WorkoutSet[] }>()
+    for (const ex of w.exercises) {
+      const key = historyKey(ex.exerciseId, ex.mode)
+      const group = bySet.get(key) ?? { exerciseId: ex.exerciseId, name: ex.name, mode: ex.mode, sets: [] }
+      group.sets.push(...ex.sets)
+      bySet.set(key, group)
+    }
+    const found: WorkoutGain['records'] = []
+    for (const [key, g] of bySet) {
+      const past = history.get(key) ?? []
+      const best = bestSet(g.mode, g.sets)
+      if (best && past.length > 0 && isBetter(g.mode, best, bestSet(g.mode, past))) {
+        found.push({ exerciseId: g.exerciseId, name: g.name, set: best })
+      }
+      if (g.sets.length > 0) history.set(key, [...past, ...g.sets])
+    }
+
+    const xp = (counted ? SESSION_XP : 0) + (weekBonus ? WEEK_XP : 0) + RECORD_XP * found.length
+    const before = rankOf(totalXp)
+    totalXp += xp
+    records += found.length
+    for (let i = before + 1; i <= rankOf(totalXp); i++) reachedAt[i] = w.endedAt
+    gains.set(w.id, { workoutId: w.id, counted, weekBonus, records: found, xp })
+  }
+
+  return { totalXp, rank: rankOf(totalXp), reachedAt, gains, sessions, records }
+}
+
+/** Séances comptées dans la semaine (lundi–dimanche locale) de `now`. */
+export function weekSessions(workouts: Workout[], now: Date): number {
+  const wk = weekKey(now.toISOString())
+  const { gains } = computeProgress(workouts)
+  return finishedInOrder(workouts).filter((w) => gains.get(w.id)?.counted && weekKey(w.endedAt) === wk).length
+}
