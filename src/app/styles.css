@@ -252,3 +252,54 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .variant-name { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 16px; font-weight: 700; margin: 0 0 10px; }
 .tips-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; }
 .tips { margin: 0; padding: 10px 12px 10px 30px; border-radius: 10px; background: rgba(255, 255, 255, .05); display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14px; }
+
+/* Mon programme : échelon, semaine, cycle, parcours */
+.label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+.accent { color: var(--accent); }
+.card.highlight { border: 2px solid var(--accent); }
+.rank-card { display: block; color: var(--text); text-decoration: none; }
+.rank-row { display: flex; align-items: center; gap: 14px; }
+.rank-row .planet { flex: none; }
+.rank-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.rank-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; line-height: 1; font-size: 30px; color: var(--accent); margin-top: 4px; }
+.rank-link { display: block; margin-top: 10px; text-align: right; color: var(--accent); font-size: 14px; }
+.xp-bar { display: block; height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 8px 0 6px; }
+.xp-bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.week-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 4px; }
+.week-dots { display: flex; flex-wrap: wrap; gap: 8px; }
+.week-dots i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; font-weight: 800; color: var(--accent-contrast); }
+.week-dots i.on { background: var(--accent); }
+.week-count { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; white-space: nowrap; }
+.card p.small { margin: 4px 0 0; }
+.goal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.mini-stepper { display: inline-flex; gap: 6px; }
+.mini-stepper button { width: 44px; min-width: 44px; padding: 0; font-size: 22px; }
+.session-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; line-height: 1.05; font-size: 28px; margin: 6px 0 4px; }
+button.wide, .button-link { width: 100%; min-height: 52px; margin-top: 12px; border-radius: 14px; font-size: 19px; }
+.button-link { display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.button-link.primary { background: var(--accent); color: var(--accent-contrast); }
+.button-link.ghost { border: 2px solid var(--accent); color: var(--accent); margin-bottom: 12px; }
+.cycle-list { list-style: none; padding: 4px 16px; }
+.cycle-list > li { border-top: 1px solid var(--border); padding: 4px 0 8px; }
+.cycle-list > li:first-child { border-top: 0; }
+.cycle-list > li > button.wide { margin-top: 4px; }
+button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; text-align: left; }
+.cycle-num { width: 28px; height: 28px; border-radius: 50%; background: var(--track); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; }
+.cycle-num.next { background: var(--accent); color: var(--accent-contrast); }
+.cycle-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--accent); color: var(--accent-contrast); white-space: nowrap; flex: none; }
+.pill.soft { background: var(--track); color: var(--text); font-weight: 600; }
+.totals { display: flex; justify-content: space-around; text-align: center; }
+.totals > span { display: flex; flex-direction: column; }
+.totals strong { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; }
+.journey { list-style: none; padding: 4px 16px; }
+.journey > li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.journey > li:first-child { border-top: 0; }
+.journey > li.current { border: 2px solid var(--accent); border-radius: 14px; padding: 12px; margin: 4px -6px; }
+.journey > li.current + li { border-top: 0; }
+.journey-planet { width: 64px; display: flex; justify-content: center; flex: none; }
+.journey-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.journey-text strong { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 19px; }
+.journey > li.current strong { color: var(--accent); }
+.journey > li.future strong { opacity: .5; }
+.check { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none; }
