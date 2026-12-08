@@ -23,16 +23,34 @@ export const EXOS_DIR = fileURLToPath(new URL('../../public/exos/', import.meta.
 
 export const sha256 = (data: Uint8Array): string => createHash('sha256').update(data).digest('hex')
 
-/** Télécharge un fichier ; abandonne une tentative au bout de timeoutMs, réessaie jusqu'à `attempts` fois. */
-export async function httpGet(url: string, { timeoutMs = 30_000, attempts = 3 } = {}): Promise<Uint8Array> {
+/** Erreur HTTP ; `retryAfterMs` : délai demandé par le serveur avant de réessayer (refus 429 ou 503). */
+class HttpError extends Error {
+  constructor(message: string, readonly retryAfterMs?: number) {
+    super(message)
+  }
+}
+
+/** Délai « Retry-After » en secondes (plafonné à une minute), pour un refus 429 ou 503 ; sinon rien. */
+function retryAfter(res: Response): number | undefined {
+  if (res.status !== 429 && res.status !== 503) return undefined
+  const seconds = Number(res.headers.get('retry-after'))
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 60) * 1000 : undefined
+}
+
+/**
+ * Télécharge un fichier ; abandonne une tentative au bout de timeoutMs et réessaie jusqu'à `attempts` fois,
+ * après le délai demandé par le serveur s'il en donne un, sinon après retryDelayMs × numéro de la tentative.
+ */
+export async function httpGet(url: string, { timeoutMs = 30_000, attempts = 4, retryDelayMs = 1000 } = {}): Promise<Uint8Array> {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
-      if (!res.ok) throw new Error(`${url} : HTTP ${res.status}`)
+      if (!res.ok) throw new HttpError(`${url} : HTTP ${res.status}`, retryAfter(res))
       return new Uint8Array(await res.arrayBuffer())
     } catch (e) {
       if (attempt >= attempts) throw e
-      await new Promise((r) => setTimeout(r, 1000 * attempt))
+      const wait = (e instanceof HttpError && e.retryAfterMs) || retryDelayMs * attempt
+      await new Promise((r) => setTimeout(r, wait))
     }
   }
 }
@@ -61,8 +79,9 @@ export async function fetchImages(
 
   let downloaded = 0
   let next = 0
+  let failed = false // une erreur arrête aussi les autres téléchargements
   const worker = async () => {
-    while (next < entries.length) {
+    while (!failed && next < entries.length) {
       const [name, hash] = entries[next++]
       const dest = join(outDir, name)
       const existing = await readFile(dest).catch(() => null)
@@ -73,6 +92,11 @@ export async function fetchImages(
       downloaded++
     }
   }
-  await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, worker))
+  const run = () =>
+    worker().catch((e: unknown) => {
+      failed = true
+      throw e
+    })
+  await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, run))
   return { downloaded, removed }
 }

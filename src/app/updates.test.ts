@@ -123,3 +123,52 @@ test('arrêter la surveillance coupe aussi le suivi du téléchargement en cours
   finish(reg, sw, 'installed')
   expect(seen).toEqual([true])
 })
+
+describe('fréquence des recherches', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  const minutes = (n: number) => vi.advanceTimersByTime(n * 60_000)
+
+  test('deux retours rapprochés : une seule recherche, au plus une toutes les 5 minutes', () => {
+    const reg = registration()
+    watch(reg)
+    returnToApp()
+    returnToApp()
+    expect(reg.update).toHaveBeenCalledTimes(1)
+    minutes(5)
+    returnToApp()
+    expect(reg.update).toHaveBeenCalledTimes(2)
+  })
+
+  test('une recherche échouée (hors ligne) ne retarde pas la suivante', async () => {
+    const reg = registration()
+    reg.update.mockRejectedValueOnce(new Error('hors ligne'))
+    watch(reg)
+    returnToApp()
+    await vi.advanceTimersByTimeAsync(0)
+    returnToApp()
+    expect(reg.update).toHaveBeenCalledTimes(2)
+  })
+
+  test('le réseau revient : on cherche', () => {
+    const reg = registration()
+    watch(reg)
+    window.dispatchEvent(new Event('online'))
+    expect(reg.update).toHaveBeenCalledTimes(1)
+  })
+
+  test("appli laissée ouverte à l'écran : une recherche par heure, aucune en arrière-plan", () => {
+    const reg = registration()
+    const { stop } = watch(reg)
+    minutes(60)
+    expect(reg.update).toHaveBeenCalledTimes(1)
+    setVisibility('hidden')
+    minutes(60)
+    expect(reg.update).toHaveBeenCalledTimes(1)
+    setVisibility('visible')
+    stop()
+    minutes(120)
+    window.dispatchEvent(new Event('online'))
+    expect(reg.update).toHaveBeenCalledTimes(1)
+  })
+})

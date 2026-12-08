@@ -8,7 +8,7 @@ const BASE = '/Sport_application/'
 export default defineConfig({
   base: BASE,
   // L'onglet Programme (708 exercices traduits + planche anatomique) pèse ~800 Ko, chargé à part et mis en cache hors ligne.
-  build: { chunkSizeWarningLimit: 1000 },
+  build: { chunkSizeWarningLimit: 850 },
   plugins: [
     react(),
     VitePWA({

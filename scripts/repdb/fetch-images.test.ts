@@ -84,6 +84,40 @@ test("abandonne un serveur qui ne répond pas au lieu d'attendre indéfiniment",
   }
 }, 5000)
 
+test("après une erreur, les autres téléchargements s'arrêtent au lieu de continuer la liste", async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'exos-'))
+  const files = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`e${i}-start.webp`, sha256(bytes)]))
+  let calls = 0
+  const get = async () => {
+    if (++calls === 1) throw new Error('réseau coupé')
+    await new Promise((r) => setTimeout(r, 5))
+    return bytes
+  }
+  await expect(fetchImages({ ...tiny, files }, dir, get, 2)).rejects.toThrow('réseau coupé')
+  await new Promise((r) => setTimeout(r, 50)) // le temps que l'autre téléchargement en cours se termine
+  expect(calls).toBe(2)
+})
+
+test('un refus « trop de demandes » (429) attend le délai indiqué par le serveur, puis réessaie', async () => {
+  let n = 0
+  const server = createServer((_req, res) => {
+    if (++n === 1) {
+      res.writeHead(429, { 'Retry-After': '2' })
+      res.end()
+    } else res.end('image')
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const { port } = server.address() as AddressInfo
+  try {
+    const t0 = Date.now()
+    const data = await httpGet(`http://127.0.0.1:${port}/x.webp`, { attempts: 2, retryDelayMs: 10 })
+    expect(new TextDecoder().decode(data)).toBe('image')
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1950)
+  } finally {
+    server.close()
+  }
+}, 10000)
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 test("les images vont toujours dans public/exos à la racine, d'où que le script soit lancé", () => {
