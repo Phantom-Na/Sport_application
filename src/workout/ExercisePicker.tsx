@@ -5,6 +5,7 @@ import { ROUTES, navigate } from '../app/router'
 import { db } from '../db/db'
 import { CATEGORY_NAMES, EXERCISES, GROUPS, familiesOf, type Exercise } from '../programme/exercises'
 import { RepdbCredit } from '../programme/RepdbCredit'
+import { useInFlight } from '../lib/useInFlight'
 import { addExercise } from './programRepo'
 
 export const MAX_RESULTS = 30
@@ -42,9 +43,13 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
   const group = GROUPS.find((g) => g.id === groupId)
   const results = searchExercises(query)
 
-  async function add(e: Exercise) {
-    await addExercise(sessionId, { exerciseId: e.id, name: e.name, category: e.category })
-    navigate(back)
+  const [, run] = useInFlight()
+
+  function add(e: Exercise) {
+    run(async () => {
+      await addExercise(sessionId, { exerciseId: e.id, name: e.name, category: e.category })
+      navigate(back)
+    })
   }
 
   return (

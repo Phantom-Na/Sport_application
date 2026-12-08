@@ -60,14 +60,15 @@ export async function addExercise(sessionId: string, ex: { exerciseId: string; n
   await editExercises(sessionId, (list) => [...list, { exerciseId: ex.exerciseId, name: ex.name, sets: DEFAULT_SETS, mode: defaultMode(ex.category) }])
 }
 
-export async function removeExercise(sessionId: string, index: number): Promise<void> {
-  await editExercises(sessionId, (list) => list.filter((_, i) => i !== index))
+/** Ne fait rien si l'exercice n'est plus à cette place (double toucher, liste déjà changée). */
+export async function removeExercise(sessionId: string, index: number, exerciseId: string): Promise<void> {
+  await editExercises(sessionId, (list) => (list[index]?.exerciseId === exerciseId ? list.filter((_, i) => i !== index) : list))
 }
 
-export async function moveExercise(sessionId: string, index: number, delta: -1 | 1): Promise<void> {
+export async function moveExercise(sessionId: string, index: number, delta: -1 | 1, exerciseId: string): Promise<void> {
   await editExercises(sessionId, (list) => {
     const j = index + delta
-    if (index < 0 || index >= list.length || j < 0 || j >= list.length) return list
+    if (list[index]?.exerciseId !== exerciseId || j < 0 || j >= list.length) return list
     ;[list[index], list[j]] = [list[j], list[index]]
     return list
   })

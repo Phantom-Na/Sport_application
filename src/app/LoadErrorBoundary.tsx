@@ -6,7 +6,7 @@ import { reloadPage } from './updates'
  * téléchargement, ou fichier remplacé par une publication. Sans ce filet, toute l'appli deviendrait blanche, et
  * l'appli posée sur l'écran d'accueil de l'iPhone n'a pas de bouton pour recharger.
  */
-export class LoadErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class LoadErrorBoundary extends Component<{ children: ReactNode; back?: string }, { failed: boolean }> {
   state = { failed: false }
 
   static getDerivedStateFromError() {
@@ -17,6 +17,11 @@ export class LoadErrorBoundary extends Component<{ children: ReactNode }, { fail
     if (!this.state.failed) return this.props.children
     return (
       <main className="page">
+        {this.props.back !== undefined && (
+          <a className="back" href={`#${this.props.back}`}>
+            ‹ Retour
+          </a>
+        )}
         <div className="card" role="alert">
           <p>Impossible de charger cet écran. Vérifie ta connexion, puis recharge l'appli.</p>
           <button className="primary" onClick={reloadPage}>

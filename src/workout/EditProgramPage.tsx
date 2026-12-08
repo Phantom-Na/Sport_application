@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
+import { useInFlight } from '../lib/useInFlight'
 import { takeFlash } from './flash'
 import { sessionSummary } from './format'
 import { createSession, deleteSession, listSessions, moveSession } from './programRepo'
@@ -13,11 +14,14 @@ export function EditProgramPage() {
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const showForm = adding || sessions?.length === 0
+  const [busy, run] = useInFlight()
 
-  async function create(e: FormEvent) {
+  function create(e: FormEvent) {
     e.preventDefault()
-    const id = await createSession(name)
-    navigate(`${ROUTES.myProgrammeEdit}?seance=${id}`)
+    run(async () => {
+      const id = await createSession(name)
+      navigate(`${ROUTES.myProgrammeEdit}?seance=${id}`)
+    })
   }
 
   return (
@@ -59,7 +63,7 @@ export function EditProgramPage() {
           <form className="card" onSubmit={create}>
             <label htmlFor="new-session">Nom de la nouvelle séance</label>
             <input id="new-session" value={name} placeholder="Ex. Pecs / Triceps" autoFocus={adding} onChange={(e) => setName(e.target.value)} />
-            <button type="submit" className="primary wide">Créer</button>
+            <button type="submit" className="primary wide" disabled={busy}>Créer</button>
           </form>
         ) : (
           <button type="button" className="ghost-button wide" onClick={() => setAdding(true)}>+ Nouvelle séance</button>

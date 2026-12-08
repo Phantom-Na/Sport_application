@@ -28,6 +28,7 @@ const onLibrary = (path: string, params: URLSearchParams) => path === ROUTES.exe
 
 function Lazy({ children }: { children: ReactNode }) {
   return (
+    // Chaque module a son propre filet (clé distincte) : une panne de la bibliothèque ne bloque pas Mon programme.
     <LoadErrorBoundary>
       <Suspense fallback={<main className="page" aria-busy="true" />}>{children}</Suspense>
     </LoadErrorBoundary>
@@ -48,13 +49,13 @@ export function App() {
   else if (path === ROUTES.meals) page = <SavedMealsPage />
   else if (onLibrary(path, params))
     page = (
-      <Lazy>
+      <Lazy key="library">
         <ProgrammePage params={params} />
       </Lazy>
     )
   else if (onProgramme(path))
     page = (
-      <Lazy>
+      <Lazy key="workout">
         <WorkoutModule path={path} params={params} />
       </Lazy>
     )

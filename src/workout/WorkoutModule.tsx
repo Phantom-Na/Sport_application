@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
 import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
@@ -31,9 +32,12 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.myProgrammeEdit) return sessionId ? <EditSessionPage id={sessionId} /> : <EditProgramPage />
   if (path === ROUTES.pickExercise)
     return (
-      <Suspense fallback={<main className="page" aria-busy="true" />}>
-        <ExercisePicker sessionId={sessionId ?? ''} />
-      </Suspense>
+      // Si la bibliothèque ne se charge pas, on peut quand même revenir à la séance-modèle.
+      <LoadErrorBoundary key={sessionId} back={`${ROUTES.myProgrammeEdit}?seance=${sessionId ?? ''}`}>
+        <Suspense fallback={<main className="page" aria-busy="true" />}>
+          <ExercisePicker sessionId={sessionId ?? ''} />
+        </Suspense>
+      </LoadErrorBoundary>
     )
   return <ProgrammeHome />
 }

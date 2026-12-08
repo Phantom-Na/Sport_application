@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../db/types'
+import { useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
 import { lastTimeSets, prefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
@@ -38,6 +39,8 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const [editing, setEditing] = useState<number>()
   const [draft, setDraft] = useState<{ key: string; raw: RawSet }>()
   const [cheer, setCheer] = useState<string>()
+  // Un double toucher sur Valider, Plus tard ou Terminer n'agit qu'une fois.
+  const [busy, run] = useInFlight()
 
   const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
   const open = (e: WorkoutExercise) => e.sets.length < slots(e)
@@ -53,29 +56,40 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const best = ex && bestSet(ex.mode, past)
   const flags = ex ? recordFlags(ex.mode, past, ex.sets) : []
   const setIndex = ex ? (editing ?? ex.sets.length) : 0
-  const slotKey = `${current}:${setIndex}:${editing !== undefined}`
+  // La saisie en cours appartient à un exercice précis : elle ne suit pas une autre carte qui prendrait sa place.
+  const slotKey = `${ex?.exerciseId}:${current}:${setIndex}:${editing !== undefined}`
   const suggested = ex && (editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
   const raw = draft?.key === slotKey ? draft.raw : suggested ? toRaw(suggested) : {}
   const values = ex && fromRaw(ex.mode, raw)
   const hint =
     editing !== undefined ? 'correction' : setIndex > 0 ? `pré-rempli comme la série ${setIndex}` : lastTime ? 'comme la dernière fois' : 'valeurs de départ'
 
-  async function save() {
-    if (!ex || !values) return
-    const isRecord = editing === undefined && recordFlags(ex.mode, past, [...ex.sets, { ...values, at: '' }]).at(-1)
-    if (editing !== undefined) await editSet(workout.id, current, editing, values)
-    else await validateSet(workout.id, current, values, new Date())
-    // Annonce qui reste visible même quand la carte passe à l'exercice suivant.
-    setCheer(isRecord ? `Record battu : ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
-    setEditing(undefined)
-    setDraft(undefined)
-  }
+  const save = () =>
+    run(async () => {
+      if (!ex || !values) return
+      const isRecord = editing === undefined && recordFlags(ex.mode, past, [...ex.sets, { ...values, at: '' }]).at(-1)
+      if (editing !== undefined) await editSet(workout.id, current, editing, values)
+      else await validateSet(workout.id, current, values, new Date())
+      // Annonce qui reste visible même quand la carte passe à l'exercice suivant.
+      setCheer(isRecord ? `Record battu : ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
+      setEditing(undefined)
+      setDraft(undefined)
+    })
 
-  async function finish() {
-    if (!allDone && !window.confirm('Il reste des séries : la séance sera enregistrée sans les 100 XP. Terminer quand même ?')) return
-    const result = await finishWorkout(workout.id, new Date())
-    navigate(`${ROUTES.workout}?fin=${result.id}`)
-  }
+  const postpone = () =>
+    run(async () => {
+      if (!ex) return
+      setFocus(undefined)
+      setDraft(undefined)
+      await moveToEnd(workout.id, current, ex.exerciseId)
+    })
+
+  const finish = () =>
+    run(async () => {
+      if (!allDone && !window.confirm('Il reste des séries : la séance sera enregistrée sans les 100 XP. Terminer quand même ?')) return
+      const result = await finishWorkout(workout.id, new Date())
+      navigate(`${ROUTES.workout}?fin=${result.id}`)
+    })
 
   async function abandon() {
     if (!window.confirm('Abandonner la séance ? Les séries notées seront effacées.')) return
@@ -139,7 +153,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
               <span className="muted small">{hint}</span>
             </div>
             <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
-            <button type="button" className="primary wide" disabled={!values} onClick={save}>
+            <button type="button" className="primary wide" disabled={!values || busy} onClick={save}>
               {editing !== undefined ? `Enregistrer la série ${setIndex + 1}` : `Valider la série ${setIndex + 1}`}
             </button>
             {editing !== undefined && (
@@ -150,13 +164,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
             <div className="row workout-actions">
               <button type="button" onClick={() => setBonus({ ...bonus, [ex.exerciseId]: (bonus[ex.exerciseId] ?? 0) + 1 })}>+ Série en plus</button>
               {later.length > 0 && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setFocus(undefined)
-                    await moveToEnd(workout.id, current)
-                  }}
-                >
+                <button type="button" disabled={busy} onClick={postpone}>
                   Plus tard
                 </button>
               )}
@@ -199,6 +207,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
                     setBonus({ ...bonus, [e.exerciseId]: Math.max(bonus[e.exerciseId] ?? 0, e.sets.length + 1 - e.plannedSets) })
                     setFocus(e.exerciseId)
                     setEditing(undefined)
+                    setDraft(undefined)
                   }}
                 >
                   Rouvrir
@@ -209,7 +218,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
         </>
       )}
 
-      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} onClick={finish}>Terminer la séance</button>
+      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} disabled={busy} onClick={finish}>Terminer la séance</button>
       <button type="button" className="link-button danger abandon" onClick={abandon}>Abandonner</button>
     </main>
   )

@@ -100,3 +100,33 @@ test('renommer une séance', async () => {
   await userEvent.type(name, 'Jambes')
   await vi.waitFor(async () => expect((await listSessions())[0].name).toBe('Jambes'))
 })
+
+describe('double toucher', () => {
+  test('« Créer » deux fois de suite ne crée qu’une séance', async () => {
+    render(<Routed />)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Nom de la nouvelle séance' }), 'Pecs')
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Créer' }))
+    await screen.findByRole('textbox', { name: 'Nom de la séance' })
+    expect(await db.programSessions.count()).toBe(1)
+  })
+
+  test('« Ajouter » deux fois de suite n’ajoute l’exercice qu’une fois', async () => {
+    await db.programSessions.add({ id: 's', name: 'A', order: 0, exercises: [] })
+    location.hash = '#/programme/mon-programme/choisir?seance=s'
+    render(<Routed />)
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Rechercher un exercice' }), 'developpe couche')
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Ajouter Développé couché à la barre' }))
+    await screen.findByRole('textbox', { name: 'Nom de la séance' })
+    expect((await listSessions())[0].exercises).toHaveLength(1)
+  })
+
+  test('✕ ou ↓ touchés deux fois n’agissent que sur l’exercice visé', async () => {
+    await db.programSessions.add({ id: 's', name: 'A', order: 0, exercises: [ex('bench', 'Développé couché'), ex('dips', 'Dips'), ex('row', 'Rowing')] })
+    location.hash = '#/programme/mon-programme/modifier?seance=s'
+    render(<Routed />)
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Descendre Développé couché' }))
+    await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench', 'row']))
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Retirer Dips' }))
+    await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['bench', 'row']))
+  })
+})

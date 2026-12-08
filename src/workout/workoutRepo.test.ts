@@ -33,7 +33,7 @@ test('modifier le modèle après le départ ne change pas la séance', async () 
   const s = await template()
   await startWorkout(s, t(18))
   await renameSession(s.id, 'Autre')
-  await removeExercise(s.id, 0)
+  await removeExercise(s.id, 0, 'bench')
   const w = await currentWorkout()
   expect(w?.name).toBe('Pecs / Triceps')
   expect(w?.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'dips'])
@@ -61,7 +61,7 @@ test('corriger une série garde son heure', async () => {
 
 test('« Plus tard » envoie l’exercice en fin de séance', async () => {
   const id = await startWorkout(await template(), t(18))
-  await moveToEnd(id, 0)
+  await moveToEnd(id, 0, 'bench')
   expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench'])
 })
 
@@ -96,4 +96,11 @@ test('aucune série ne s’ajoute à une séance finie', async () => {
   const id = await startWorkout(await template(), t(18))
   await finishWorkout(id, t(19))
   await expect(validateSet(id, 0, { weight: 50, reps: 10 }, t(19, 5))).rejects.toThrow()
+})
+
+test('« Plus tard » vérifie que l’exercice visé est toujours à cette place', async () => {
+  const id = await startWorkout(await template(), t(18))
+  await moveToEnd(id, 0, 'bench')
+  await moveToEnd(id, 0, 'bench')
+  expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench'])
 })

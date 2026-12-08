@@ -51,10 +51,11 @@ export async function editSet(id: string, exIndex: number, setIndex: number, set
 }
 
 /** « Plus tard » : l'exercice passe en fin de séance. */
-export async function moveToEnd(id: string, exIndex: number): Promise<void> {
+/** Ne fait rien si l'exercice n'est plus à cette place (double toucher). */
+export async function moveToEnd(id: string, exIndex: number, exerciseId: string): Promise<void> {
   await editRunning(id, (w) => {
     const moved = w.exercises[exIndex]
-    if (!moved) return {}
+    if (moved?.exerciseId !== exerciseId) return {}
     return { exercises: [...w.exercises.filter((_, i) => i !== exIndex), moved] }
   })
 }

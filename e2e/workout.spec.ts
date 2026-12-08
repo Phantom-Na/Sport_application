@@ -48,3 +48,23 @@ test('mon programme s’ouvre hors ligne après une première visite', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Crée ta première séance' })).toBeVisible()
 })
+
+test('sur un iPhone de 375 px, un poids comme 102,5 kg reste lisible en entier', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/programme/mon-programme')
+  await page.getByRole('link', { name: 'Crée ta première séance' }).click()
+  await page.getByLabel('Nom de la nouvelle séance').fill('Jambes')
+  await page.getByRole('button', { name: 'Créer' }).click()
+  await page.getByRole('link', { name: '+ Ajouter un exercice' }).click()
+  await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill('developpe couche')
+  await page.getByRole('button', { name: 'Ajouter Développé couché à la barre', exact: true }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  for (const value of ['102,5', '222,25']) {
+    const weight = page.getByRole('textbox', { name: 'Poids' })
+    await weight.fill(value)
+    const cut = await weight.evaluate((el: HTMLInputElement) => el.scrollWidth > el.clientWidth)
+    expect(cut, `${value} coupé`).toBe(false)
+  }
+})

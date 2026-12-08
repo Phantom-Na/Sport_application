@@ -184,3 +184,34 @@ test('sans séance en cours : un lien vers Mon programme', async () => {
   render(<Routed />)
   expect(await screen.findByText('Aucune séance en cours.')).toBeInTheDocument()
 })
+
+describe('relecture finale', () => {
+  test('une valeur tapée ne passe pas à l’exercice suivant après « Plus tard »', async () => {
+    await begin({ id: 'a', name: 'Jambes', order: 0, exercises: [ex('squat', 'Squat', 1), ex('curl', 'Curl', 1)] })
+    render(<Routed />)
+    await screen.findByRole('region', { name: /Exercice en cours/ })
+    const weight = card().getByRole('textbox', { name: 'Poids' })
+    await userEvent.clear(weight)
+    await userEvent.type(weight, '100')
+    await userEvent.click(card().getByRole('button', { name: 'Plus tard' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Curl' })).toBeInTheDocument()
+    expect(card().getByRole('textbox', { name: 'Poids' })).toHaveValue('20')
+  })
+
+  test('un double toucher sur « Valider » n’enregistre qu’une série', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+    render(<Routed />)
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Valider la série 1' }))
+    await screen.findByRole('button', { name: 'Valider la série 2' })
+    expect((await currentWorkout())?.exercises[0].sets).toHaveLength(1)
+  })
+
+  test('un double toucher sur « Plus tard » ne déplace qu’un exercice', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('a', 'A', 1), ex('b', 'B', 1), ex('c', 'C', 1)] })
+    render(<Routed />)
+    await screen.findByRole('region', { name: /Exercice en cours/ })
+    await userEvent.dblClick(card().getByRole('button', { name: 'Plus tard' }))
+    await screen.findByRole('heading', { level: 2, name: 'B' })
+    expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['b', 'c', 'a'])
+  })
+})
