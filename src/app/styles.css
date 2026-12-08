@@ -330,3 +330,49 @@ button.group-tile { text-align: left; font: inherit; cursor: pointer; }
 .choice-text { flex: 1; min-width: 0; }
 .family-title { margin: 0 0 4px; color: var(--text); font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 16px; }
 input[type='search'] { margin: 8px 0 4px; }
+
+/* Séance en cours, fin de séance, nouvel échelon */
+.workout-progress { margin: -6px 0 2px; }
+.exercise-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 24px; line-height: 1.05; margin: 0 0 6px; }
+.exercise-card .muted.small { margin: 0 0 4px; }
+.done-sets { list-style: none; margin: 8px 0 0; padding: 0; }
+button.set-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; text-align: left; }
+button.set-row.editing { color: var(--accent); }
+button.set-row .check { width: 28px; height: 28px; font-size: 15px; }
+.set-name { flex: 1; }
+.set-entry { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; display: flex; flex-direction: column; gap: 10px; }
+.done-sets:empty + .set-entry { border-top: 0; }
+.entry-head { display: flex; align-items: center; gap: 10px; }
+.entry-head strong { flex: 1; }
+.set-entry button.wide { margin-top: 0; }
+.set-steppers { display: flex; gap: 10px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--border-strong); border-radius: 14px; padding: 6px; }
+.stepper.invalid { border-color: var(--danger); }
+.stepper button { width: 44px; min-width: 44px; height: 48px; padding: 0; border: 0; background: var(--track); border-radius: 10px; font-size: 24px; }
+.stepper-value { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; line-height: 1.1; }
+.stepper-value input { width: 100%; min-height: 32px; padding: 0; border: 0; background: transparent; text-align: center; font-size: 22px; font-weight: 700; }
+.field-error { color: var(--danger); font-size: 14px; margin: 0; }
+.workout-actions { margin-top: 12px; }
+.workout-actions button { flex: 1; }
+.record-flash { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--accent); color: var(--accent-contrast); font-weight: 700; }
+.cycle-list > li.plain-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.cycle-list > li.plain-item .cycle-text { gap: 2px; }
+button.abandon { display: block; margin: 8px auto 12px; }
+.summary-head { text-align: center; margin: 18px 0; }
+.summary-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); font-size: 44px; line-height: 1; margin: 6px 0; }
+.xp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.xp-total { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--accent); white-space: nowrap; }
+.xp-line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.xp-line b { color: var(--accent); white-space: nowrap; }
+.new-rank { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--bg); text-align: center; padding: calc(40px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+.new-rank .label { font-size: 14px; }
+.new-rank-planet { margin: 28px auto 22px; width: 190px; height: 190px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(200, 240, 49, .22) 0%, rgba(200, 240, 49, 0) 68%); }
+.new-rank-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 56px; line-height: 1; color: var(--accent); margin: 0; }
+.new-rank-text { margin: 22px 8px 8px; font-size: 16px; line-height: 1.45; }
+.new-rank-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 28px; }
+.new-rank button.wide { max-width: 480px; }
+@media (prefers-reduced-motion: no-preference) {
+  .new-rank-planet { animation: rank-rise .7s ease-out both; }
+  .new-rank-name { animation: rank-rise .7s .15s ease-out both; }
+}
+@keyframes rank-rise { from { opacity: 0; transform: translateY(16px) scale(.92); } to { opacity: 1; transform: none; } }

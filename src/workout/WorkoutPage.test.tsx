@@ -1,0 +1,186 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { db } from '../db/db'
+import type { ProgramSession } from '../db/types'
+import { resetDb } from '../test/resetDb'
+import { Routed } from './testHarness'
+import { currentWorkout, startWorkout } from './workoutRepo'
+import { kg, w } from './testWorkouts'
+
+const ex = (id: string, name: string, sets = 3) => ({ exerciseId: id, name, sets, mode: 'poids' as const })
+const BENCH = ex('bench-press', 'Développé couché', 3)
+
+beforeEach(async () => {
+  await resetDb()
+  vi.useFakeTimers({ now: new Date(2026, 11, 10, 18), toFake: ['Date'] })
+})
+afterEach(() => vi.useRealTimers())
+
+async function begin(session: ProgramSession) {
+  await db.programSessions.put(session)
+  const id = await startWorkout(session, new Date())
+  location.hash = '#/programme/seance'
+  return id
+}
+const card = () => within(screen.getByRole('region', { name: /Exercice en cours/ }))
+const validate = async (n: number) => userEvent.click(await screen.findByRole('button', { name: `Valider la série ${n}` }))
+
+test('séance de 1 exercice × 3 séries validées → « Terminer » → +100 XP', async () => {
+  const id = await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Pecs' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '‹ Quitter' })).toHaveAttribute('href', '#/programme/mon-programme')
+  expect(screen.getByText('Exercice 1 sur 1 · 0 / 3 séries')).toBeInTheDocument()
+  expect(card().getByRole('link', { name: 'Voir la démonstration' })).toHaveAttribute('href', '#/programme/exercices?exercice=bench-press&retour=%2Fprogramme%2Fseance')
+  expect(card().getByRole('textbox', { name: 'Poids' })).toHaveValue('20')
+  expect(card().getByRole('textbox', { name: 'Répétitions' })).toHaveValue('10')
+  await validate(1)
+  await validate(2)
+  await validate(3)
+  expect(await screen.findByText('Toutes les séries sont faites')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Terminer la séance' }))
+  await vi.waitFor(() => expect(location.hash).toBe(`#/programme/seance?fin=${id}`))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+  expect(screen.getByText('+100 XP')).toBeInTheDocument()
+  expect(screen.getByText('Pecs · 3 séries sur 3 · 0 min')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  expect(location.hash).toBe('#/programme/mon-programme')
+})
+
+test('pré-rempli depuis la dernière fois ; un record → pastille et +10', async () => {
+  await db.workouts.add(w(7, 'terminee', [['bench-press', [kg(60, 10), kg(60, 9)]]]))
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  expect(await card().findByText('La dernière fois : 60 kg × 10 · 9 — record 60 kg × 10')).toBeInTheDocument()
+  expect(card().getByRole('textbox', { name: 'Poids' })).toHaveValue('60')
+  await userEvent.click(card().getByRole('button', { name: 'Poids : plus' }))
+  await validate(1)
+  // Dernière série de l'exercice : la carte passe à la suite, l'annonce du record reste.
+  expect(await screen.findByRole('status')).toHaveTextContent('Record battu : Développé couché 62,5 kg × 10')
+  const doneList = within(screen.getByRole('list', { name: 'Faits' }))
+  expect(doneList.getByText('62,5 kg × 10')).toBeInTheDocument()
+  expect(doneList.getByText('Record')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Terminer la séance' }))
+  expect(await screen.findByText('+110 XP')).toBeInTheDocument()
+  expect(screen.getByText('1 record battu')).toBeInTheDocument()
+  expect(screen.getByText('Développé couché 62,5 kg × 10')).toBeInTheDocument()
+})
+
+test('record au milieu d’un exercice : pastille sur la série', async () => {
+  await db.workouts.add(w(7, 'terminee', [['bench-press', [kg(60, 10)]]]))
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  await userEvent.click(card().getByRole('button', { name: 'Répétitions : plus' }))
+  await validate(1)
+  expect(await screen.findByRole('button', { name: 'Corriger la série 1 : 60 kg × 11, record' })).toHaveTextContent('Record')
+})
+
+test('une série validée se corrige en la touchant', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  await validate(1)
+  await userEvent.click(await screen.findByRole('button', { name: /Corriger la série 1/ }))
+  await userEvent.click(card().getByRole('button', { name: 'Répétitions : moins' }))
+  await userEvent.click(card().getByRole('button', { name: 'Enregistrer la série 1' }))
+  await vi.waitFor(async () => expect((await currentWorkout())?.exercises[0].sets.map((s) => s.reps)).toEqual([9]))
+  expect(await screen.findByRole('button', { name: /Corriger la série 1 : 20 kg × 9/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Valider la série 2' })).toBeInTheDocument()
+})
+
+test('« Plus tard » passe à l’exercice suivant, « + Série en plus » ajoute une série', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1), ex('dips', 'Dips', 1)] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  await userEvent.click(card().getByRole('button', { name: 'Plus tard' }))
+  expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
+  const next = within(screen.getByRole('list', { name: 'Ensuite' }))
+  expect(next.getByText('Développé couché')).toBeInTheDocument()
+  await validate(1)
+  expect(await screen.findByRole('heading', { level: 2, name: 'Développé couché' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Rouvrir Dips' }))
+  expect(await screen.findByRole('button', { name: 'Valider la série 2' })).toBeInTheDocument()
+  await validate(2)
+  await vi.waitFor(async () => expect((await currentWorkout())?.exercises.map((e) => [e.exerciseId, e.sets.length])).toEqual([['dips', 2], ['bench-press', 0]]))
+})
+
+test('22,5 accepté ; abc et 600 refusés (bouton désactivé, message)', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  const weight = card().getByRole('textbox', { name: 'Poids' })
+  for (const bad of ['abc', '600']) {
+    await userEvent.clear(weight)
+    await userEvent.type(weight, bad)
+    expect(card().getByRole('button', { name: 'Valider la série 1' })).toBeDisabled()
+    expect(card().getByRole('alert')).toHaveTextContent('Poids de 0 à 500 kg')
+  }
+  await userEvent.clear(weight)
+  await userEvent.type(weight, '22,5')
+  await validate(1)
+  expect(await screen.findByRole('button', { name: /Corriger la série 1 : 22,5 kg × 10/ })).toBeInTheDocument()
+})
+
+test('passage de 390 à 490 XP → « Nouvel échelon » Pluton', async () => {
+  // 3 séances seules dans leur semaine (objectif 7, pas de bonus) : 300 XP ; 9 records : 90 XP.
+  const ten = (weight: number, improved = 10) => Array.from({ length: 10 }, (_, i): [string, ReturnType<typeof kg>[]] => [`ex${i}`, [kg(i < improved ? weight : 50, 10)]])
+  await db.workouts.bulkAdd([w(-28, 'terminee', ten(50), 7), w(-21, 'terminee', ten(52.5, 9), 7), w(-14, 'terminee', [['ex0', [kg(10, 1)]]], 7)])
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
+  render(<Routed />)
+  await validate(1)
+  await userEvent.click(await screen.findByRole('button', { name: 'Terminer la séance' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Nouvel échelon !' })
+  expect(within(dialog).getByText('Pluton')).toBeInTheDocument()
+  expect(within(dialog).getByText('Échelon 2 sur 12')).toBeInTheDocument()
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+})
+
+test('démonter puis remonter la page : les séries sont toujours là', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  const first = render(<Routed />)
+  await validate(1)
+  await screen.findByRole('button', { name: /Corriger la série 1/ })
+  first.unmount()
+  render(<Routed />)
+  expect(await screen.findByRole('button', { name: /Corriger la série 1 : 20 kg × 10/ })).toBeInTheDocument()
+  expect(screen.getByText('Exercice 1 sur 1 · 1 / 3 séries')).toBeInTheDocument()
+})
+
+test('terminer avant la fin : séance enregistrée, sans les 100 XP', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  await validate(1)
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+  await userEvent.click(await screen.findByRole('button', { name: 'Terminer la séance' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })).toBeInTheDocument()
+  expect(screen.getByText('Séance enregistrée — termine toutes les séries pour gagner les 100 XP')).toBeInTheDocument()
+  expect(screen.getByText('+0 XP')).toBeInTheDocument()
+})
+
+test('deuxième séance terminée le même jour : enregistrée, records comptés, pas les 100 XP', async () => {
+  await db.workouts.add(w(10, 'terminee', undefined, 3, 9))
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
+  render(<Routed />)
+  await validate(1)
+  await userEvent.click(await screen.findByRole('button', { name: 'Terminer la séance' }))
+  expect(await screen.findByText(/Une séance est déjà comptée aujourd’hui/)).toBeInTheDocument()
+})
+
+test('abandonner après confirmation supprime la séance en cours', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+  await userEvent.click(await screen.findByRole('button', { name: 'Abandonner' }))
+  await vi.waitFor(() => expect(location.hash).toBe('#/programme/mon-programme'))
+  expect(await currentWorkout()).toBeUndefined()
+})
+
+test('sans séance en cours : un lien vers Mon programme', async () => {
+  location.hash = '#/programme/seance'
+  render(<Routed />)
+  expect(await screen.findByText('Aucune séance en cours.')).toBeInTheDocument()
+})

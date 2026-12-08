@@ -1,0 +1,216 @@
+import { useState } from 'react'
+import { BackLink, PageHeader } from '../app/nav'
+import { ROUTES, navigate } from '../app/router'
+import type { Workout, WorkoutExercise, WorkoutSet } from '../db/types'
+import { formatSet, formatSets, plural } from './format'
+import { lastTimeSets, prefill } from './prefill'
+import { bestSet, finishedInOrder, recordFlags } from './progress'
+import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
+import { useProgramData } from './useProgramData'
+import { abandonWorkout, editSet, finishWorkout, moveToEnd, validateSet } from './workoutRepo'
+
+/** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
+function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
+  return finishedInOrder(workouts).flatMap((w) => w.exercises.filter((e) => e.exerciseId === ex.exerciseId && e.mode === ex.mode).flatMap((e) => e.sets))
+}
+
+/** Séance en cours (maquette 2). */
+export function WorkoutPage() {
+  const data = useProgramData()
+  const running = data?.workouts.find((w) => w.status === 'en-cours')
+  if (!data) return <main className="page" aria-busy="true" />
+  if (!running)
+    return (
+      <main className="page">
+        <BackLink to={ROUTES.myProgramme} />
+        <PageHeader title="Séance" from={ROUTES.workout} />
+        <p className="card">Aucune séance en cours.</p>
+        <a className="button-link primary" href={`#${ROUTES.myProgramme}`}>Mon programme</a>
+      </main>
+    )
+  return <RunningWorkout key={running.id} workout={running} history={data.workouts} />
+}
+
+function RunningWorkout({ workout, history }: { workout: Workout; history: Workout[] }) {
+  // Séries en plus demandées par exercice, et exercice rouvert : propres à l'écran, rien n'est écrit tant qu'on ne valide pas.
+  const [bonus, setBonus] = useState<Record<string, number>>({})
+  const [focus, setFocus] = useState<string>()
+  const [editing, setEditing] = useState<number>()
+  const [draft, setDraft] = useState<{ key: string; raw: RawSet }>()
+  const [cheer, setCheer] = useState<string>()
+
+  const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
+  const open = (e: WorkoutExercise) => e.sets.length < slots(e)
+  const focused = focus ? workout.exercises.findIndex((e) => e.exerciseId === focus && open(e)) : -1
+  const current = focused >= 0 ? focused : workout.exercises.findIndex(open)
+  const ex = current >= 0 ? workout.exercises[current] : undefined
+  const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
+  const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
+  const allDone = workout.exercises.every((e) => e.sets.length >= e.plannedSets)
+
+  const lastTime = ex && lastTimeSets(ex.exerciseId, ex.mode, history)
+  const past = ex ? pastSets(ex, history) : []
+  const best = ex && bestSet(ex.mode, past)
+  const flags = ex ? recordFlags(ex.mode, past, ex.sets) : []
+  const setIndex = ex ? (editing ?? ex.sets.length) : 0
+  const slotKey = `${current}:${setIndex}:${editing !== undefined}`
+  const suggested = ex && (editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
+  const raw = draft?.key === slotKey ? draft.raw : suggested ? toRaw(suggested) : {}
+  const values = ex && fromRaw(ex.mode, raw)
+  const hint =
+    editing !== undefined ? 'correction' : setIndex > 0 ? `pré-rempli comme la série ${setIndex}` : lastTime ? 'comme la dernière fois' : 'valeurs de départ'
+
+  async function save() {
+    if (!ex || !values) return
+    const isRecord = editing === undefined && recordFlags(ex.mode, past, [...ex.sets, { ...values, at: '' }]).at(-1)
+    if (editing !== undefined) await editSet(workout.id, current, editing, values)
+    else await validateSet(workout.id, current, values, new Date())
+    // Annonce qui reste visible même quand la carte passe à l'exercice suivant.
+    setCheer(isRecord ? `Record battu : ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
+    setEditing(undefined)
+    setDraft(undefined)
+  }
+
+  async function finish() {
+    if (!allDone && !window.confirm('Il reste des séries : la séance sera enregistrée sans les 100 XP. Terminer quand même ?')) return
+    const result = await finishWorkout(workout.id, new Date())
+    navigate(`${ROUTES.workout}?fin=${result.id}`)
+  }
+
+  async function abandon() {
+    if (!window.confirm('Abandonner la séance ? Les séries notées seront effacées.')) return
+    await abandonWorkout(workout.id)
+    navigate(ROUTES.myProgramme)
+  }
+
+  const later = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && open(e) && e.sets.length < e.plannedSets)
+  const finished = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && e.sets.length >= e.plannedSets)
+
+  return (
+    <main className="page">
+      <a className="back" href={`#${ROUTES.myProgramme}`}>‹ Quitter</a>
+      <header className="page-head">
+        <h1>{workout.name}</h1>
+      </header>
+      <p className="muted small workout-progress">
+        {ex ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned} séries` : 'Toutes les séries sont faites'}
+      </p>
+      <span className="xp-bar" aria-hidden="true">
+        <i style={{ width: `${planned ? Math.round((100 * done) / planned) : 0}%` }} />
+      </span>
+
+      {cheer && (
+        <p className="record-flash" role="status">
+          {cheer}
+        </p>
+      )}
+      {ex && (
+        <section className="card exercise-card" aria-label={`Exercice en cours : ${ex.name}`}>
+          <h2 className="exercise-title">{ex.name}</h2>
+          <p className="muted small">
+            {lastTime ? `La dernière fois : ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : 'Première fois : ta série servira de référence.'}
+          </p>
+          <a className="small" href={`#${ROUTES.exercises}?exercice=${encodeURIComponent(ex.exerciseId)}&retour=${encodeURIComponent(ROUTES.workout)}`}>
+            Voir la démonstration
+          </a>
+          {ex.sets.length > 0 && (
+            <ol className="done-sets">
+              {ex.sets.map((s, j) => (
+                <li key={s.at + j}>
+                  <button
+                    type="button"
+                    className={`set-row${editing === j ? ' editing' : ''}`}
+                    aria-label={`Corriger la série ${j + 1} : ${formatSet(ex.mode, s)}${flags[j] ? ', record' : ''}`}
+                    onClick={() => setEditing(editing === j ? undefined : j)}
+                  >
+                    <span className="check" aria-hidden="true">✓</span>
+                    <span className="set-name">Série {j + 1}</span>
+                    <strong>{formatSet(ex.mode, s)}</strong>
+                    {flags[j] && <span className="pill">Record</span>}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="set-entry">
+            <div className="entry-head">
+              <span className="cycle-num next" aria-hidden="true">{setIndex + 1}</span>
+              <strong>Série {setIndex + 1}</strong>
+              <span className="muted small">{hint}</span>
+            </div>
+            <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
+            <button type="button" className="primary wide" disabled={!values} onClick={save}>
+              {editing !== undefined ? `Enregistrer la série ${setIndex + 1}` : `Valider la série ${setIndex + 1}`}
+            </button>
+            {editing !== undefined && (
+              <button type="button" className="link-button" onClick={() => setEditing(undefined)}>Annuler la correction</button>
+            )}
+          </div>
+          {editing === undefined && (
+            <div className="row workout-actions">
+              <button type="button" onClick={() => setBonus({ ...bonus, [ex.exerciseId]: (bonus[ex.exerciseId] ?? 0) + 1 })}>+ Série en plus</button>
+              {later.length > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setFocus(undefined)
+                    await moveToEnd(workout.id, current)
+                  }}
+                >
+                  Plus tard
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {later.length > 0 && (
+        <>
+          <h2 className="section-title" id="next-title">Ensuite</h2>
+          <ul className="card cycle-list" aria-labelledby="next-title">
+            {later.map(({ e, i }) => (
+              <li key={`${i}-${e.exerciseId}`} className="plain-item">
+                <span className="cycle-num">{i + 1}</span>
+                <span className="cycle-text">{e.name}</span>
+                <span className="muted small">{plural(e.plannedSets - e.sets.length, 'série')}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {finished.length > 0 && (
+        <>
+          <h2 className="section-title" id="done-title">Faits</h2>
+          <ul className="card cycle-list" aria-labelledby="done-title">
+            {finished.map(({ e, i }) => (
+              <li key={`${i}-${e.exerciseId}`} className="plain-item">
+                <span className="check" aria-hidden="true">✓</span>
+                <span className="cycle-text">
+                  {e.name}
+                  <span className="muted small">{formatSets(e.mode, e.sets)}</span>
+                </span>
+                {recordFlags(e.mode, pastSets(e, history), e.sets).some(Boolean) && <span className="pill">Record</span>}
+                <button
+                  type="button"
+                  aria-label={`Rouvrir ${e.name}`}
+                  onClick={() => {
+                    setBonus({ ...bonus, [e.exerciseId]: Math.max(bonus[e.exerciseId] ?? 0, e.sets.length + 1 - e.plannedSets) })
+                    setFocus(e.exerciseId)
+                    setEditing(undefined)
+                  }}
+                >
+                  Rouvrir
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} onClick={finish}>Terminer la séance</button>
+      <button type="button" className="link-button danger abandon" onClick={abandon}>Abandonner</button>
+    </main>
+  )
+}

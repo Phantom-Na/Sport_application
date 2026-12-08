@@ -1,4 +1,4 @@
-import type { ProgramSession } from '../db/types'
+import type { LogMode, ProgramSession, WorkoutSet } from '../db/types'
 
 /** 7 640 → « 7 640 » (espace fine insécable, comme l'iPhone). */
 export const fmt = (n: number) => n.toLocaleString('fr-FR')
@@ -10,4 +10,36 @@ export const sessionSummary = (s: ProgramSession) =>
 export function shortDate(iso: string, now: Date): string {
   const d = new Date(iso)
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) })
+}
+
+/** 90 → « 1 min 30 s », 45 → « 45 s » */
+export function formatSeconds(total: number): string {
+  if (total < 60) return `${total} s`
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return s ? `${m} min ${s} s` : `${m} min`
+}
+
+const num = (n: number | undefined) => (n ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })
+
+/** « 62,5 kg × 10 », « 12 rép. », « 45 s » */
+export function formatSet(mode: LogMode, set: Omit<WorkoutSet, 'at'>): string {
+  if (mode === 'poids') return `${num(set.weight)} kg × ${set.reps ?? 0}`
+  if (mode === 'reps') return `${set.reps ?? 0} rép.`
+  return formatSeconds(set.seconds ?? 0)
+}
+
+/** « 60 kg × 10 · 10 · 9 » quand le poids ne change pas, sinon chaque série. */
+export function formatSets(mode: LogMode, sets: Omit<WorkoutSet, 'at'>[]): string {
+  if (mode === 'poids' && sets.length > 1 && sets.every((s) => s.weight === sets[0].weight))
+    return `${num(sets[0].weight)} kg × ${sets.map((s) => s.reps ?? 0).join(' · ')}`
+  if (mode === 'reps' && sets.length > 1) return `${sets.map((s) => s.reps ?? 0).join(' · ')} rép.`
+  return sets.map((s) => formatSet(mode, s)).join(' · ')
+}
+
+/** Durée d'une séance : « 52 min », « 1 h 05 » */
+export function formatElapsed(startIso: string, endIso: string): string {
+  const minutes = Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000))
+  if (minutes < 60) return `${minutes} min`
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
 }

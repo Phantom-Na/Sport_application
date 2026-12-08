@@ -5,6 +5,8 @@ import { EditSessionPage } from './EditSessionPage'
 import { JourneyPage } from './JourneyPage'
 import { MyProgrammePage } from './MyProgrammePage'
 import { ProgrammeHome } from './ProgrammeHome'
+import { WorkoutPage } from './WorkoutPage'
+import { WorkoutSummary } from './WorkoutSummary'
 
 // Choisir un exercice demande la bibliothèque (environ 810 Ko) : chargée seulement à ce moment-là.
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
@@ -22,6 +24,10 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   }, [path, query])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
   if (path === ROUTES.journey) return <JourneyPage />
+  if (path === ROUTES.workout) {
+    const finished = params.get('fin')
+    return finished ? <WorkoutSummary id={finished} /> : <WorkoutPage />
+  }
   if (path === ROUTES.myProgrammeEdit) return sessionId ? <EditSessionPage id={sessionId} /> : <EditProgramPage />
   if (path === ROUTES.pickExercise)
     return (
