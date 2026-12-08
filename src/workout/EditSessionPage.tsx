@@ -1,0 +1,92 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState, type MouseEvent } from 'react'
+import { PageHeader } from '../app/nav'
+import { ROUTES, navigate } from '../app/router'
+import { db } from '../db/db'
+import type { LogMode, ProgramSession } from '../db/types'
+import { setFlash } from './flash'
+import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setSets } from './programRepo'
+
+export const MODE_NAMES: Record<LogMode, string> = { poids: 'Poids × rép.', reps: 'Répétitions', duree: 'Durée' }
+
+/** Modifier une séance (maquette 6) : nom, exercices, séries et mode de saisie. */
+export function EditSessionPage({ id }: { id: string }) {
+  const session = useLiveQuery(async () => (await db.programSessions.get(id)) ?? null, [id])
+
+  async function back(e: MouseEvent) {
+    // Une séance-modèle a au moins un exercice : partir d'une séance vide la supprime.
+    if (!session || session.exercises.length > 0) return
+    e.preventDefault()
+    await deleteSession(session.id)
+    setFlash(`« ${session.name} » supprimée : elle n’avait aucun exercice.`)
+    navigate(ROUTES.myProgrammeEdit)
+  }
+
+  return (
+    <main className="page" aria-busy={session === undefined ? true : undefined}>
+      <a className="back" href={`#${ROUTES.myProgrammeEdit}`} onClick={back}>
+        ‹ Retour
+      </a>
+      <PageHeader title="Modifier la séance" from={`${ROUTES.myProgrammeEdit}?seance=${id}`} />
+      {session === null && <p className="card">Cette séance n'existe plus.</p>}
+      {session && <SessionEditor key={session.id} session={session} />}
+    </main>
+  )
+}
+
+function SessionEditor({ session }: { session: ProgramSession }) {
+  const [name, setName] = useState(session.name)
+  const id = session.id
+  const last = session.exercises.length - 1
+  return (
+    <>
+      <label htmlFor="session-name" className="label">Nom de la séance</label>
+      <input
+        id="session-name"
+        className="session-name"
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value)
+          renameSession(id, e.target.value)
+        }}
+        onBlur={() => {
+          if (!name.trim()) setName(session.name)
+        }}
+      />
+      <h2 className="label edit-heading">Exercices</h2>
+      {session.exercises.length === 0 ? (
+        <p className="card muted">Aucun exercice pour l'instant : ajoutes-en au moins un.</p>
+      ) : (
+        <ul className="card edit-list">
+          {session.exercises.map((e, i) => (
+            <li key={`${i}-${e.exerciseId}`} className="edit-ex">
+              <span className="edit-ex-name">{e.name}</span>
+              <span className="edit-ex-controls">
+                <select aria-label={`Saisie : ${e.name}`} value={e.mode} onChange={(ev) => setMode(id, i, ev.target.value as LogMode)}>
+                  {(Object.keys(MODE_NAMES) as LogMode[]).map((m) => (
+                    <option key={m} value={m}>{MODE_NAMES[m]}</option>
+                  ))}
+                </select>
+                <span className="sets-stepper">
+                  <button type="button" aria-label={`Moins de séries : ${e.name}`} disabled={e.sets <= 1} onClick={() => setSets(id, i, e.sets - 1)}>−</button>
+                  <span className="sets-count">
+                    <strong>{e.sets}</strong>
+                    <small>{e.sets > 1 ? 'séries' : 'série'}</small>
+                  </span>
+                  <button type="button" aria-label={`Plus de séries : ${e.name}`} disabled={e.sets >= 10} onClick={() => setSets(id, i, e.sets + 1)}>+</button>
+                </span>
+                <span className="row-actions">
+                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0} onClick={() => moveExercise(id, i, -1)}>↑</button>
+                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last} onClick={() => moveExercise(id, i, 1)}>↓</button>
+                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} onClick={() => removeExercise(id, i)}>✕</button>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a className="button-link ghost" href={`#${ROUTES.pickExercise}?seance=${id}`}>+ Ajouter un exercice</a>
+      <p className="muted small center">Il se choisit dans la bibliothèque « Exercices ».</p>
+    </>
+  )
+}

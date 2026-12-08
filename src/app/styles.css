@@ -303,3 +303,30 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .journey > li.current strong { color: var(--accent); }
 .journey > li.future strong { opacity: .5; }
 .check { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none; }
+.center { text-align: center; }
+button.ghost-button { background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.row-actions { display: inline-flex; gap: 6px; flex: none; }
+.row-actions button.square { width: 40px; min-width: 40px; }
+.edit-list { list-style: none; padding: 4px 16px; }
+.edit-list > li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+.edit-list > li:first-child { border-top: 0; }
+.edit-link { display: flex; flex-direction: column; flex: 1; min-width: 0; color: var(--text); text-decoration: none; min-height: 44px; justify-content: center; }
+.edit-list > li.edit-ex { flex-direction: column; align-items: stretch; gap: 8px; }
+.edit-ex-name { font-size: 15px; font-weight: 600; }
+.edit-ex-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.edit-ex-controls select { width: auto; flex: 1; min-width: 120px; }
+.sets-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; flex: none; }
+.sets-stepper button { width: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 0; background: var(--track); font-size: 20px; }
+.sets-count { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 8px; min-width: 44px; line-height: 1; }
+.sets-count strong { font-size: 17px; }
+.sets-count small { font-size: 10px; color: var(--muted); }
+input.session-name { font-weight: 600; margin: 4px 0 4px; }
+.label.edit-heading { margin: 18px 0 0; }
+button.group-tile { text-align: left; font: inherit; cursor: pointer; }
+.choice-list { list-style: none; margin: 0; padding: 0; }
+.choice-list > li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.choice-list > li:first-child { border-top: 0; }
+.card.choice-list { padding: 4px 16px; }
+.choice-text { flex: 1; min-width: 0; }
+.family-title { margin: 0 0 4px; color: var(--text); font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 16px; }
+input[type='search'] { margin: 8px 0 4px; }

@@ -3,6 +3,7 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { CATEGORY_NAMES, GROUPS, exerciseImages, exercisesOf, familiesOf, type Exercise, type Family, type MuscleGroup } from './exercises'
 import { MuscleMap } from './MuscleMap'
+import { RepdbCredit } from './RepdbCredit'
 
 const href = (q: Record<string, string>) => `#${ROUTES.exercises}?${new URLSearchParams(q)}`
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
@@ -24,15 +25,6 @@ function locate(id: string): { group: MuscleGroup; family: Family; variant: Exer
       if (variant) return { group, family, variant }
     }
   return undefined
-}
-
-/** Mention exigée par la licence gratuite de RepDB, visible partout où ses données apparaissent. */
-function RepdbCredit() {
-  return (
-    <p className="muted credit">
-      <a href="https://repdb.co" rel="nofollow noopener" target="_blank">Exercise data by RepDB (repdb.co)</a>
-    </p>
-  )
 }
 
 /**
