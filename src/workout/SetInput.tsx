@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { LogMode } from '../db/types'
 import type { SetValues } from './prefill'
 
@@ -51,7 +51,15 @@ export function fromRaw(mode: LogMode, raw: RawSet): SetValues | undefined {
   return values
 }
 
-function Stepper({ field, value, errorId, onChange }: { field: Field; value: string; errorId: string; onChange: (v: string) => void }) {
+function Stepper({ field, value, errorId, showError, onChange, onFocus, onBlur }: {
+  field: Field
+  value: string
+  errorId: string
+  showError: boolean
+  onChange: (v: string) => void
+  onFocus: () => void
+  onBlur: () => void
+}) {
   const spec = FIELD_SPECS[field]
   const n = parseField(field, value)
   const bump = (dir: 1 | -1) => {
@@ -60,17 +68,21 @@ function Stepper({ field, value, errorId, onChange }: { field: Field; value: str
     onChange(formatNumber(next))
   }
   return (
-    <div className={`stepper${n === undefined ? ' invalid' : ''}`}>
+    <div className={`stepper${showError ? ' invalid' : ''}`}>
       <button type="button" aria-label={`${spec.label} : moins`} onClick={() => bump(-1)}>−</button>
       <span className="stepper-value">
         <input
           inputMode={spec.decimals > 0 ? 'decimal' : 'numeric'}
           aria-label={spec.label}
-          aria-invalid={n === undefined}
-          aria-describedby={n === undefined ? errorId : undefined}
+          aria-invalid={showError}
+          aria-describedby={showError ? errorId : undefined}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          onFocus={(e) => e.target.select()}
+          onFocus={(e) => {
+            e.target.select()
+            onFocus()
+          }}
+          onBlur={onBlur}
         />
         <span className="muted small">{spec.unit}</span>
       </span>
@@ -83,12 +95,23 @@ function Stepper({ field, value, errorId, onChange }: { field: Field; value: str
 export function SetInput({ mode, raw, onChange }: { mode: LogMode; raw: RawSet; onChange: (raw: RawSet) => void }) {
   const id = useId()
   const fields = MODE_FIELDS[mode]
-  const errors = fields.filter((f) => parseField(f, raw[f]) === undefined)
+  // Pas d'erreur pendant la frappe (« 22, » est un nombre en cours) : elle s'affiche une fois le champ quitté.
+  const [typing, setTyping] = useState<Field>()
+  const errors = fields.filter((f) => f !== typing && parseField(f, raw[f]) === undefined)
   return (
     <div className="set-input">
       <div className="set-steppers">
         {fields.map((f) => (
-          <Stepper key={f} field={f} value={raw[f] ?? ''} errorId={`${id}-${f}`} onChange={(v) => onChange({ ...raw, [f]: v })} />
+          <Stepper
+            key={f}
+            field={f}
+            value={raw[f] ?? ''}
+            errorId={`${id}-${f}`}
+            showError={errors.includes(f)}
+            onChange={(v) => onChange({ ...raw, [f]: v })}
+            onFocus={() => setTyping(f)}
+            onBlur={() => setTyping(undefined)}
+          />
         ))}
       </div>
       {errors.map((f) => (

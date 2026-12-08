@@ -139,3 +139,10 @@ export function weekSessions(workouts: Workout[], now: Date): number {
   const { gains } = computeProgress(workouts)
   return finishedInOrder(workouts).filter((w) => gains.get(w.id)?.counted && weekKey(w.endedAt) === wk).length
 }
+
+/** Le bonus de la semaine de `now` a-t-il déjà été gagné ? */
+export function weekBonusEarned(workouts: Workout[], now: Date): boolean {
+  const wk = weekKey(now.toISOString())
+  const { gains } = computeProgress(workouts)
+  return finishedInOrder(workouts).some((w) => gains.get(w.id)?.weekBonus && weekKey(w.endedAt) === wk)
+}

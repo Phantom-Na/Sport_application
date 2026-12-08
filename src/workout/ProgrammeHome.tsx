@@ -11,9 +11,15 @@ export const weekLine = (done: number, goal: number) => `${done} / ${goal} séan
 export function ProgrammeHome() {
   const data = useProgramData()
   const planet = PLANETS[data ? computeProgress(data.workouts).rank : 0]
+  const running = data?.workouts.find((w) => w.status === 'en-cours')
   return (
     <main className="page">
       <PageHeader title="Programme" from={ROUTES.programme} />
+      {running && (
+        <a className="button-link primary resume-link" href={`#${ROUTES.workout}`}>
+          Reprendre la séance <span className="resume-name">{running.name}</span>
+        </a>
+      )}
       <div className="hub">
         <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
           <Planet name={planet} size={52} />

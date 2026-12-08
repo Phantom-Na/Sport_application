@@ -77,3 +77,10 @@ test('retirer ou déplacer vérifie que l’exercice visé est toujours à cette
   await moveExercise(id, 0, 1, 'b')
   expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['c', 'b'])
 })
+
+test('un exercice déjà dans la séance n’est pas ajouté une deuxième fois', async () => {
+  const id = await createSession('A')
+  await addExercise(id, bench)
+  await addExercise(id, bench)
+  expect((await listSessions())[0].exercises).toHaveLength(1)
+})

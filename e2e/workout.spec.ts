@@ -68,3 +68,27 @@ test('sur un iPhone de 375 px, un poids comme 102,5 kg reste lisible en entier',
     expect(cut, `${value} coupé`).toBe(false)
   }
 })
+
+test('sur iPhone, les petits boutons font au moins 44 px pour le doigt', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/programme/mon-programme')
+  await page.getByRole('link', { name: 'Crée ta première séance' }).click()
+  await page.getByLabel('Nom de la nouvelle séance').fill('Pecs')
+  await page.getByRole('button', { name: 'Créer' }).click()
+  for (const search of ['developpe couche', 'dips']) {
+    await page.getByRole('link', { name: '+ Ajouter un exercice' }).click()
+    await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill(search)
+    await page.getByRole('button', { name: /^Ajouter / }).first().click()
+  }
+  const small: string[] = []
+  const check = async (name: string) => {
+    const box = await page.getByRole(name.startsWith('Voir') ? 'link' : 'button', { name, exact: true }).first().boundingBox()
+    if (!box || box.width < 44 || box.height < 44) small.push(`${name} ${box?.width}×${box?.height}`)
+  }
+  for (const name of ['Descendre Développé couché à la barre', 'Retirer Développé couché à la barre', 'Moins de séries : Développé couché à la barre', 'Plus de séries : Développé couché à la barre']) await check(name)
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  await check('Voir la démonstration')
+  expect(small).toEqual([])
+})

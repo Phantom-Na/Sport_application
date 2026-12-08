@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
 import type { Workout, WorkoutExercise, WorkoutSet } from '../db/types'
-import { useInFlight } from '../lib/useInFlight'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
 import { lastTimeSets, prefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
@@ -40,7 +40,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const [draft, setDraft] = useState<{ key: string; raw: RawSet }>()
   const [cheer, setCheer] = useState<string>()
   // Un double toucher sur Valider, Plus tard ou Terminer n'agit qu'une fois.
-  const [busy, run] = useInFlight()
+  const [busy, run] = useInFlight(TAP_GUARD_MS)
 
   const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
   const open = (e: WorkoutExercise) => e.sets.length < slots(e)
@@ -84,8 +84,16 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
       await moveToEnd(workout.id, current, ex.exerciseId)
     })
 
+  const noSets = workout.exercises.every((e) => e.sets.length === 0)
   const finish = () =>
     run(async () => {
+      // Sans aucune série, il n'y a rien à garder : la séance ne compte pas et le cycle n'avance pas.
+      if (noSets) {
+        if (!window.confirm('Aucune série notée : la séance ne sera pas enregistrée. Quitter la séance ?')) return
+        await abandonWorkout(workout.id)
+        navigate(ROUTES.myProgramme)
+        return
+      }
       if (!allDone && !window.confirm('Il reste des séries : la séance sera enregistrée sans les 100 XP. Terminer quand même ?')) return
       const result = await finishWorkout(workout.id, new Date())
       navigate(`${ROUTES.workout}?fin=${result.id}`)
@@ -124,7 +132,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
           <p className="muted small">
             {lastTime ? `La dernière fois : ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : 'Première fois : ta série servira de référence.'}
           </p>
-          <a className="small" href={`#${ROUTES.exercises}?exercice=${encodeURIComponent(ex.exerciseId)}&retour=${encodeURIComponent(ROUTES.workout)}`}>
+          <a className="small demo-link" href={`#${ROUTES.exercises}?exercice=${encodeURIComponent(ex.exerciseId)}&retour=${encodeURIComponent(ROUTES.workout)}`}>
             Voir la démonstration
           </a>
           {ex.sets.length > 0 && (
@@ -149,7 +157,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
           <div className="set-entry">
             <div className="entry-head">
               <span className="cycle-num next" aria-hidden="true">{setIndex + 1}</span>
-              <strong>Série {setIndex + 1}</strong>
+              <strong>{`Série ${setIndex + 1} sur ${Math.max(slots(ex), ex.sets.length)}`}</strong>
               <span className="muted small">{hint}</span>
             </div>
             <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
@@ -160,6 +168,15 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
               <button type="button" className="link-button" onClick={() => setEditing(undefined)}>Annuler la correction</button>
             )}
           </div>
+          {editing === undefined && setIndex >= ex.plannedSets && (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => setBonus({ ...bonus, [ex.exerciseId]: Math.max(0, ex.sets.length - ex.plannedSets) })}
+            >
+              Retirer la série en plus
+            </button>
+          )}
           {editing === undefined && (
             <div className="row workout-actions">
               <button type="button" onClick={() => setBonus({ ...bonus, [ex.exerciseId]: (bonus[ex.exerciseId] ?? 0) + 1 })}>+ Série en plus</button>

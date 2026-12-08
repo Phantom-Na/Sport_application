@@ -23,13 +23,17 @@ export function searchExercises(query: string): Exercise[] {
     .map((x) => x.e)
 }
 
-function Choice({ e, onAdd }: { e: Exercise; onAdd: (e: Exercise) => void }) {
+function Choice({ e, added, onAdd }: { e: Exercise; added: boolean; onAdd: (e: Exercise) => void }) {
   return (
     <li>
       <span className="choice-text">
         {e.name} <span className="muted small">{CATEGORY_NAMES[e.category]}</span>
       </span>
-      <button type="button" aria-label={`Ajouter ${e.name}`} onClick={() => onAdd(e)}>Ajouter</button>
+      {added ? (
+        <button type="button" disabled aria-label={`${e.name} : déjà dans la séance`}>Déjà ajouté</button>
+      ) : (
+        <button type="button" aria-label={`Ajouter ${e.name}`} onClick={() => onAdd(e)}>Ajouter</button>
+      )}
     </li>
   )
 }
@@ -40,6 +44,7 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
   const [query, setQuery] = useState('')
   const [groupId, setGroupId] = useState<string>()
   const back = `${ROUTES.myProgrammeEdit}?seance=${sessionId}`
+  const inSession = new Set(session?.exercises.map((x) => x.exerciseId))
   const group = GROUPS.find((g) => g.id === groupId)
   const results = searchExercises(query)
 
@@ -64,7 +69,7 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
           {query.trim() ? (
             results.length > 0 ? (
               <ul className="card choice-list" aria-label="Résultats">
-                {results.map((e) => <Choice key={e.id} e={e} onAdd={add} />)}
+                {results.map((e) => <Choice key={e.id} e={e} added={inSession.has(e.id)} onAdd={add} />)}
               </ul>
             ) : (
               <p className="card muted">Aucun exercice ne correspond.</p>
@@ -77,7 +82,7 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
                 <section key={f.id} className="card">
                   {f.variants.length > 1 && <h3 className="family-title">{f.title}</h3>}
                   <ul className="choice-list">
-                    {f.variants.map((e) => <Choice key={e.id} e={e} onAdd={add} />)}
+                    {f.variants.map((e) => <Choice key={e.id} e={e} added={inSession.has(e.id)} onAdd={add} />)}
                   </ul>
                 </section>
               ))}

@@ -306,7 +306,6 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .center { text-align: center; }
 button.ghost-button { background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
 .row-actions { display: inline-flex; gap: 6px; flex: none; }
-.row-actions button.square { width: 40px; min-width: 40px; }
 .edit-list { list-style: none; padding: 4px 16px; }
 .edit-list > li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
 .edit-list > li:first-child { border-top: 0; }
@@ -317,7 +316,7 @@ button.ghost-button { background: transparent; border: 2px solid var(--accent); 
 .edit-ex-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .edit-ex-controls select { width: auto; flex: 1; min-width: 120px; }
 .sets-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; flex: none; }
-.sets-stepper button { width: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 0; background: var(--track); font-size: 20px; }
+.sets-stepper button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: var(--track); font-size: 20px; }
 .sets-count { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 8px; min-width: 44px; line-height: 1; }
 .sets-count strong { font-size: 17px; }
 .sets-count small { font-size: 10px; color: var(--muted); }
@@ -379,3 +378,9 @@ button.abandon { display: block; margin: 8px auto 12px; }
   .new-rank-name { animation: rank-rise .7s .15s ease-out both; }
 }
 @keyframes rank-rise { from { opacity: 0; transform: translateY(16px) scale(.92); } to { opacity: 1; transform: none; } }
+
+/* Lien « Voir la démonstration » : une cible de 44 px de haut pour le doigt. */
+.demo-link { display: inline-flex; align-items: center; min-height: 44px; }
+/* Reprendre la séance en cours depuis l'accueil de Programme. */
+.resume-link { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 12px; }
+.resume-name { font-size: 0.85rem; font-weight: 500; text-transform: none; letter-spacing: 0; }

@@ -4,7 +4,7 @@ import { PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
 import { db } from '../db/db'
 import type { LogMode, ProgramSession } from '../db/types'
-import { useInFlight } from '../lib/useInFlight'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { setFlash } from './flash'
 import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setSets } from './programRepo'
 
@@ -40,7 +40,7 @@ function SessionEditor({ session }: { session: ProgramSession }) {
   const id = session.id
   const last = session.exercises.length - 1
   // Un double toucher sur ↑ ↓ ✕ n'agit qu'une fois, et seulement sur l'exercice visé.
-  const [, run] = useInFlight()
+  const [busy, run] = useInFlight(TAP_GUARD_MS)
   return (
     <>
       <label htmlFor="session-name" className="label">Nom de la séance</label>
@@ -66,9 +66,9 @@ function SessionEditor({ session }: { session: ProgramSession }) {
               <span className="edit-ex-top">
                 <span className="edit-ex-name">{e.name}</span>
                 <span className="row-actions">
-                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0} onClick={() => run(() => moveExercise(id, i, -1, e.exerciseId))}>↑</button>
-                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last} onClick={() => run(() => moveExercise(id, i, 1, e.exerciseId))}>↓</button>
-                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} onClick={() => run(() => removeExercise(id, i, e.exerciseId))}>✕</button>
+                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0 || busy} onClick={() => run(() => moveExercise(id, i, -1, e.exerciseId))}>↑</button>
+                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last || busy} onClick={() => run(() => moveExercise(id, i, 1, e.exerciseId))}>↓</button>
+                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} disabled={busy} onClick={() => run(() => removeExercise(id, i, e.exerciseId))}>✕</button>
                 </span>
               </span>
               <span className="edit-ex-controls">

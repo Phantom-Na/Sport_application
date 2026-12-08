@@ -86,3 +86,27 @@ test('« Modifier le programme » mène à la modification', async () => {
   open()
   expect(await screen.findByRole('link', { name: 'Modifier le programme' })).toHaveAttribute('href', '#/programme/mon-programme/modifier')
 })
+
+describe('bonus de la semaine', () => {
+  test('objectif baissé après coup : le bonus viendra avec la prochaine séance', async () => {
+    await db.programSessions.bulkAdd([A, B])
+    // Trois séances faites avec un objectif de 4 : pas de bonus ; l'objectif est maintenant de 3.
+    await db.workouts.bulkAdd([w(7, 'terminee', undefined, 4), w(8, 'terminee', undefined, 4), w(9, 'terminee', undefined, 4)])
+    open()
+    const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
+    expect(await within(week).findByText('3 / 3')).toBeInTheDocument()
+    expect(within(week).getByText('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance')).toBeInTheDocument()
+    expect(within(week).queryByText(/atteint/)).toBeNull()
+  })
+
+  test('bonus déjà gagné puis objectif augmenté : le bonus reste affiché comme gagné', async () => {
+    await db.programSessions.bulkAdd([A, B])
+    await db.workouts.bulkAdd([w(7, 'terminee'), w(8, 'terminee'), w(9, 'terminee')])
+    await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
+    open()
+    const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
+    expect(await within(week).findByText('3 / 4')).toBeInTheDocument()
+    expect(within(week).getByText('Objectif de la semaine atteint : bonus de 100 XP gagné')).toBeInTheDocument()
+    expect(within(week).queryByText(/Encore/)).toBeNull()
+  })
+})

@@ -4,6 +4,7 @@ import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
 import { kg, w } from './testWorkouts'
+import { startWorkout } from './workoutRepo'
 
 beforeEach(async () => {
   await resetDb()
@@ -51,4 +52,19 @@ test('les pages de Programme s’ouvrent en haut', () => {
   expect(scrollTo).toHaveBeenCalledTimes(2)
   expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
   scrollTo.mockRestore()
+})
+
+test('séance en cours : « Reprendre la séance » dès l’accueil de Programme', async () => {
+  const pecs = { id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' as const }] }
+  await db.programSessions.add(pecs)
+  await startWorkout(pecs, new Date(2026, 11, 10, 11))
+  home()
+  expect(await screen.findByRole('link', { name: 'Reprendre la séance Pecs' })).toHaveAttribute('href', '#/programme/seance')
+  expect(screen.getByRole('link', { name: /Mon programme/ })).toHaveAttribute('href', '#/programme/mon-programme')
+})
+
+test('sans séance en cours : pas de « Reprendre »', async () => {
+  home()
+  await screen.findByText('Crée ton programme')
+  expect(screen.queryByRole('link', { name: /Reprendre/ })).toBeNull()
 })

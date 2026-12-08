@@ -126,7 +126,17 @@ describe('double toucher', () => {
     render(<Routed />)
     await userEvent.dblClick(await screen.findByRole('button', { name: 'Descendre Développé couché' }))
     await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench', 'row']))
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Retirer Dips' })).toBeEnabled(), { timeout: 2000 })
     await userEvent.dblClick(screen.getByRole('button', { name: 'Retirer Dips' }))
     await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['bench', 'row']))
   })
+})
+
+test('le choix d’un exercice signale ceux déjà dans la séance', async () => {
+  await db.programSessions.add({ id: 's', name: 'A', order: 0, exercises: [ex('bench-press', 'Développé couché à la barre')] })
+  location.hash = '#/programme/mon-programme/choisir?seance=s'
+  render(<Routed />)
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Rechercher un exercice' }), 'developpe couche')
+  expect(await screen.findByRole('button', { name: 'Développé couché à la barre : déjà dans la séance' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Ajouter Développé couché à la barre' })).toBeNull()
 })

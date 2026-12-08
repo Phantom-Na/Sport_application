@@ -5,7 +5,7 @@ import type { ProgramSession } from '../db/types'
 import { lastDoneLabel, nextSession } from './cycle'
 import { plural, sessionSummary } from './format'
 import { setWeeklyGoal } from './programRepo'
-import { computeProgress, weekSessions } from './progress'
+import { computeProgress, weekBonusEarned, weekSessions } from './progress'
 import { RankCard } from './RankCard'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { startWorkout } from './workoutRepo'
@@ -19,8 +19,15 @@ async function start(session: ProgramSession) {
   navigate(ROUTES.workout)
 }
 
-function WeekCard({ done, goal }: { done: number; goal: number }) {
-  const left = goal - done
+/** Ce que la carte dit du bonus : il dépend de l'objectif en vigueur au moment de chaque séance, pas seulement de celui d'aujourd'hui. */
+function bonusLine(done: number, goal: number, earned: boolean): string {
+  if (earned) return 'Objectif de la semaine atteint : bonus de 100 XP gagné'
+  // Objectif baissé après coup : la prochaine séance comptée déclenchera le bonus.
+  if (done >= goal) return 'Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance'
+  return `Encore ${plural(goal - done, 'séance')} pour le bonus de la semaine (+100 XP)`
+}
+
+function WeekCard({ done, goal, earned }: { done: number; goal: number; earned: boolean }) {
   return (
     <section className="card" aria-labelledby="week-title">
       <h2 className="label" id="week-title">Cette semaine</h2>
@@ -32,7 +39,7 @@ function WeekCard({ done, goal }: { done: number; goal: number }) {
         </span>
         <strong className="week-count">{`${done} / ${goal}`}</strong>
       </div>
-      <p className="muted small">{left > 0 ? `Encore ${plural(left, 'séance')} pour le bonus de la semaine (+100 XP)` : 'Objectif de la semaine atteint'}</p>
+      <p className="muted small">{bonusLine(done, goal, earned)}</p>
       <div className="goal-row">
         <span className="small">{`Objectif : ${plural(goal, 'séance')} par semaine`}</span>
         <span className="mini-stepper">
@@ -77,7 +84,7 @@ function MyProgrammeBody({ data }: { data: ProgramData }) {
   return (
     <>
       <RankCard xp={progress.totalXp} link />
-      <WeekCard done={weekSessions(data.workouts, now)} goal={data.goal} />
+      <WeekCard done={weekSessions(data.workouts, now)} goal={data.goal} earned={weekBonusEarned(data.workouts, now)} />
       {running ? (
         <section className="card" aria-labelledby="running-title">
           <h2 className="label" id="running-title">Séance en cours</h2>
