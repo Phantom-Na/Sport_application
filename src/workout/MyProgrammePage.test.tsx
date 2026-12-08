@@ -95,7 +95,7 @@ describe('bonus de la semaine', () => {
     open()
     const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
     expect(await within(week).findByText('3 / 3')).toBeInTheDocument()
-    expect(within(week).getByText('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance')).toBeInTheDocument()
+    expect(within(week).getByText('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance complète (une par jour)')).toBeInTheDocument()
     expect(within(week).queryByText(/atteint/)).toBeNull()
   })
 
@@ -106,7 +106,7 @@ describe('bonus de la semaine', () => {
     open()
     const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
     expect(await within(week).findByText('3 / 4')).toBeInTheDocument()
-    expect(within(week).getByText('Objectif de la semaine atteint : bonus de 100 XP gagné')).toBeInTheDocument()
+    expect(within(week).getByText('Bonus de la semaine gagné (+100 XP)')).toBeInTheDocument()
     expect(within(week).queryByText(/Encore/)).toBeNull()
   })
 })

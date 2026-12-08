@@ -22,6 +22,8 @@ test('toRaw écrit les nombres à la française, fromRaw les relit', () => {
   expect(fromRaw('poids', { weight: '0', reps: '8' })).toEqual({ weight: 0, reps: 8 })
   expect(fromRaw('reps', { reps: '12' })).toEqual({ reps: 12 })
   expect(fromRaw('duree', { seconds: '45' })).toEqual({ seconds: 45 })
+  // Une virgule finale ne gêne pas : « 22, » vaut 22.
+  expect(fromRaw('poids', { weight: '22,', reps: '8' })).toEqual({ weight: 22, reps: 8 })
 })
 
 test.each([
@@ -63,17 +65,35 @@ test('une valeur tapée invalide est signalée', async () => {
   expect(out()).toBeNull()
 })
 
-test('une valeur à moitié tapée n’affiche pas d’erreur tant qu’on est dans le champ', async () => {
+test('« 22, » en cours de frappe est accepté, sans message d’erreur', async () => {
   render(<Harness mode="poids" start={{ weight: '20', reps: '10' }} />)
   const weight = screen.getByRole('textbox', { name: 'Poids' })
   await userEvent.clear(weight)
   await userEvent.type(weight, '22,')
   expect(screen.queryByRole('alert')).toBeNull()
-  expect(weight).not.toHaveAttribute('aria-invalid', 'true')
-  expect(out()).toBeNull()
+  expect(out()).toEqual({ weight: 22, reps: 10 })
   await userEvent.type(weight, '5')
   expect(out()).toEqual({ weight: 22.5, reps: 10 })
-  await userEvent.clear(weight)
+})
+
+test('une valeur qu’aucune frappe ne peut rattraper est signalée tout de suite, sans quitter le champ', async () => {
+  render(<Harness mode="poids" start={{ weight: '20', reps: '10' }} />)
+  const weight = screen.getByRole('textbox', { name: 'Poids' })
+  for (const bad of ['600', 'abc', '22,555']) {
+    await userEvent.clear(weight)
+    await userEvent.type(weight, bad)
+    expect(weight).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent('Poids de 0 à 500 kg')
+  }
+})
+
+test('un champ vidé pour retaper n’affiche l’erreur qu’une fois quitté', async () => {
+  render(<Harness mode="duree" start={{ seconds: '30' }} />)
+  const seconds = screen.getByRole('textbox', { name: 'Durée' })
+  await userEvent.clear(seconds)
+  expect(screen.queryByRole('alert')).toBeNull()
+  await userEvent.type(seconds, '4')
+  expect(screen.queryByRole('alert')).toBeNull()
   await userEvent.tab()
-  expect(screen.getByRole('alert')).toHaveTextContent('Poids de 0 à 500 kg')
+  expect(screen.getByRole('alert')).toHaveTextContent('Durée de 5 à 3 600 secondes')
 })

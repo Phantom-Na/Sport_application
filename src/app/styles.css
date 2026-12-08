@@ -343,7 +343,7 @@ button.set-row .check { width: 28px; height: 28px; font-size: 15px; }
 .set-entry { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; display: flex; flex-direction: column; gap: 10px; }
 .done-sets:empty + .set-entry { border-top: 0; }
 .entry-head { display: flex; align-items: center; gap: 10px; }
-.entry-head strong { flex: 1; }
+.entry-head strong { flex: 1; white-space: nowrap; }
 .set-entry button.wide { margin-top: 0; }
 .set-steppers { display: flex; gap: 10px; }
 /* Sur un iPhone étroit, poids et répétitions l’un sous l’autre : un poids comme 222,25 reste lisible en entier. */

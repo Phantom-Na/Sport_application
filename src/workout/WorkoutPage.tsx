@@ -39,8 +39,10 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const [editing, setEditing] = useState<number>()
   const [draft, setDraft] = useState<{ key: string; raw: RawSet }>()
   const [cheer, setCheer] = useState<string>()
-  // Un double toucher sur Valider, Plus tard ou Terminer n'agit qu'une fois.
+  // Un double toucher sur Valider ou Plus tard n'agit qu'une fois, et pas sur la série ou l'exercice qui prend la place.
   const [busy, run] = useInFlight(TAP_GUARD_MS)
+  // Terminer n'a pas de délai de garde (il quitte l'écran) : il ne doit pas être bloqué juste après la dernière série.
+  const [, runOnce] = useInFlight()
 
   const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
   const open = (e: WorkoutExercise) => e.sets.length < slots(e)
@@ -56,6 +58,8 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const best = ex && bestSet(ex.mode, past)
   const flags = ex ? recordFlags(ex.mode, past, ex.sets) : []
   const setIndex = ex ? (editing ?? ex.sets.length) : 0
+  // Séries en plus encore à faire (touchées par erreur, elles se retirent tout de suite).
+  const extra = ex ? slots(ex) - Math.max(ex.plannedSets, ex.sets.length) : 0
   // La saisie en cours appartient à un exercice précis : elle ne suit pas une autre carte qui prendrait sa place.
   const slotKey = `${ex?.exerciseId}:${current}:${setIndex}:${editing !== undefined}`
   const suggested = ex && (editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
@@ -86,7 +90,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
 
   const noSets = workout.exercises.every((e) => e.sets.length === 0)
   const finish = () =>
-    run(async () => {
+    runOnce(async () => {
       // Sans aucune série, il n'y a rien à garder : la séance ne compte pas et le cycle n'avance pas.
       if (noSets) {
         if (!window.confirm('Aucune série notée : la séance ne sera pas enregistrée. Quitter la séance ?')) return
@@ -127,7 +131,9 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
         </p>
       )}
       {ex && (
-        <section className="card exercise-card" aria-label={`Exercice en cours : ${ex.name}`}>
+        // Pendant le délai de garde, la carte entière ignore les touchers : après Valider elle s'allonge, et le second
+        // toucher d'un double toucher tomberait sinon sur « Répétitions : moins » ou dans un champ.
+        <section className="card exercise-card" aria-label={`Exercice en cours : ${ex.name}`} inert={busy}>
           <h2 className="exercise-title">{ex.name}</h2>
           <p className="muted small">
             {lastTime ? `La dernière fois : ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : 'Première fois : ta série servira de référence.'}
@@ -161,27 +167,27 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
               <span className="muted small">{hint}</span>
             </div>
             <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
-            <button type="button" className="primary wide" disabled={!values || busy} onClick={save}>
+            <button type="button" className="primary wide" disabled={!values} onClick={save}>
               {editing !== undefined ? `Enregistrer la série ${setIndex + 1}` : `Valider la série ${setIndex + 1}`}
             </button>
             {editing !== undefined && (
               <button type="button" className="link-button" onClick={() => setEditing(undefined)}>Annuler la correction</button>
             )}
           </div>
-          {editing === undefined && setIndex >= ex.plannedSets && (
+          {editing === undefined && extra > 0 && (
             <button
               type="button"
               className="link-button"
               onClick={() => setBonus({ ...bonus, [ex.exerciseId]: Math.max(0, ex.sets.length - ex.plannedSets) })}
             >
-              Retirer la série en plus
+              {extra > 1 ? 'Retirer les séries en plus' : 'Retirer la série en plus'}
             </button>
           )}
           {editing === undefined && (
             <div className="row workout-actions">
               <button type="button" onClick={() => setBonus({ ...bonus, [ex.exerciseId]: (bonus[ex.exerciseId] ?? 0) + 1 })}>+ Série en plus</button>
               {later.length > 0 && (
-                <button type="button" disabled={busy} onClick={postpone}>
+                <button type="button" onClick={postpone}>
                   Plus tard
                 </button>
               )}
@@ -235,7 +241,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
         </>
       )}
 
-      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} disabled={busy} onClick={finish}>Terminer la séance</button>
+      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} onClick={finish}>Terminer la séance</button>
       <button type="button" className="link-button danger abandon" onClick={abandon}>Abandonner</button>
     </main>
   )

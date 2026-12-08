@@ -21,9 +21,9 @@ async function start(session: ProgramSession) {
 
 /** Ce que la carte dit du bonus : il dépend de l'objectif en vigueur au moment de chaque séance, pas seulement de celui d'aujourd'hui. */
 function bonusLine(done: number, goal: number, earned: boolean): string {
-  if (earned) return 'Objectif de la semaine atteint : bonus de 100 XP gagné'
+  if (earned) return 'Bonus de la semaine gagné (+100 XP)'
   // Objectif baissé après coup : la prochaine séance comptée déclenchera le bonus.
-  if (done >= goal) return 'Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance'
+  if (done >= goal) return 'Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance complète (une par jour)'
   return `Encore ${plural(goal - done, 'séance')} pour le bonus de la semaine (+100 XP)`
 }
 

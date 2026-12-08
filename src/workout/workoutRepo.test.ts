@@ -104,3 +104,10 @@ test('« Plus tard » vérifie que l’exercice visé est toujours à cette plac
   await moveToEnd(id, 0, 'bench')
   expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench'])
 })
+
+test('une séance-modèle enregistrée avec un exercice en double ne le fait faire qu’une fois', async () => {
+  const s = await template()
+  const twice = { ...s, exercises: [...s.exercises, s.exercises[0]] }
+  await startWorkout(twice, t(18))
+  expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'dips'])
+})

@@ -23,9 +23,12 @@ async function begin(session: ProgramSession) {
   return id
 }
 const card = () => within(screen.getByRole('region', { name: /Exercice en cours/ }))
-/** Touche un bouton une fois qu'il est actif (après chaque action, les boutons restent bloqués 400 ms contre le double toucher). */
+/** Touche un bouton une fois qu'il est actif (après chaque action, la carte ignore les touchers 400 ms contre le double toucher). */
 async function tap(name: string | RegExp) {
-  await vi.waitFor(() => expect(screen.getByRole('button', { name })).toBeEnabled(), { timeout: 2000 })
+  await vi.waitFor(() => {
+    expect(document.querySelector('[inert]')).toBeNull()
+    expect(screen.getByRole('button', { name })).toBeEnabled()
+  }, { timeout: 2000 })
   await userEvent.click(screen.getByRole('button', { name }))
 }
 const validate = async (n: number) => {
@@ -236,7 +239,7 @@ describe('petits défauts', () => {
     render(<Routed />)
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
     await screen.findByRole('button', { name: 'Terminer la séance' })
-  await tap('Terminer la séance')
+    await tap('Terminer la séance')
     expect(confirm).toHaveBeenCalledWith('Aucune série notée : la séance ne sera pas enregistrée. Quitter la séance ?')
     expect(await screen.findByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
     expect(await db.workouts.count()).toBe(0)
@@ -254,5 +257,31 @@ describe('petits défauts', () => {
     await tap('Retirer la série en plus')
     expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
     expect((await currentWorkout())?.exercises.map((e) => e.sets.length)).toEqual([1, 0])
+  })
+})
+
+describe('relecture des petits défauts', () => {
+  test('une série en plus touchée par erreur se retire tout de suite', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+    render(<Routed />)
+    await screen.findByRole('region', { name: /Exercice en cours/ })
+    await tap('+ Série en plus')
+    await tap('+ Série en plus')
+    expect(card().getByText('Série 1 sur 5')).toBeInTheDocument()
+    await tap('Retirer les séries en plus')
+    expect(card().getByText('Série 1 sur 3')).toBeInTheDocument()
+    expect(card().queryByRole('button', { name: /Retirer/ })).toBeNull()
+  })
+
+  test('un second toucher sur « Valider » juste après la mise à jour de l’écran est ignoré', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+    render(<Routed />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Valider la série 1' }))
+    await screen.findByRole('button', { name: /Corriger la série 1/ })
+    // jsdom ne bloque pas les clics sur un élément inert (le navigateur, si : voir e2e) ; on vérifie l'état de la carte.
+    expect(screen.getByRole('region', { name: /Exercice en cours/ })).toHaveAttribute('inert')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider la série 2' }))
+    expect((await currentWorkout())?.exercises[0].sets).toHaveLength(1)
+    await vi.waitFor(() => expect(screen.getByRole('region', { name: /Exercice en cours/ })).not.toHaveAttribute('inert'), { timeout: 2000 })
   })
 })

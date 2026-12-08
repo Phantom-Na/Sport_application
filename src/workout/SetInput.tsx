@@ -29,7 +29,8 @@ export const formatNumber = (n: number) => n.toLocaleString('fr-FR', { maximumFr
 export function parseField(field: Field, raw: string | undefined): number | undefined {
   const spec = FIELD_SPECS[field]
   const text = (raw ?? '').trim().replace(',', '.')
-  if (!/^\d+(\.\d+)?$/.test(text) || (text.split('.')[1]?.length ?? 0) > spec.decimals) return undefined
+  // « 22, » (virgule finale, nombre en cours de frappe) vaut 22.
+  if (!/^\d+(\.\d*)?$/.test(text) || (text.split('.')[1]?.length ?? 0) > spec.decimals) return undefined
   const n = Number(text)
   return n >= spec.min && n <= spec.max ? n : undefined
 }
@@ -95,9 +96,14 @@ function Stepper({ field, value, errorId, showError, onChange, onFocus, onBlur }
 export function SetInput({ mode, raw, onChange }: { mode: LogMode; raw: RawSet; onChange: (raw: RawSet) => void }) {
   const id = useId()
   const fields = MODE_FIELDS[mode]
-  // Pas d'erreur pendant la frappe (« 22, » est un nombre en cours) : elle s'affiche une fois le champ quitté.
+  // Pendant la frappe, un champ vide ou un nombre trop petit peut encore devenir bon (« 4 » avant « 45 s ») : son
+  // erreur attend que le champ soit quitté. Le reste (lettres, trop grand, trop de décimales) se signale tout de suite.
   const [typing, setTyping] = useState<Field>()
-  const errors = fields.filter((f) => f !== typing && parseField(f, raw[f]) === undefined)
+  const pending = (f: Field) => {
+    const text = (raw[f] ?? '').trim()
+    return text === '' || (/^\d+$/.test(text) && Number(text) < FIELD_SPECS[f].min)
+  }
+  const errors = fields.filter((f) => parseField(f, raw[f]) === undefined && !(f === typing && pending(f)))
   return (
     <div className="set-input">
       <div className="set-steppers">

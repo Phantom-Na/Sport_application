@@ -19,7 +19,8 @@ export async function startWorkout(session: ProgramSession, now: Date): Promise<
       startedAt: now.toISOString(),
       status: 'en-cours',
       weeklyGoal: await getWeeklyGoal(),
-      exercises: session.exercises.map((e) => ({ exerciseId: e.exerciseId, name: e.name, mode: e.mode, plannedSets: e.sets, sets: [] })),
+      // Un modèle enregistré avant l'interdiction des doublons peut contenir deux fois le même exercice : on n'en garde qu'un.
+      exercises: session.exercises.filter((e, i, all) => all.findIndex((x) => x.exerciseId === e.exerciseId) === i).map((e) => ({ exerciseId: e.exerciseId, name: e.name, mode: e.mode, plannedSets: e.sets, sets: [] })),
     })
   })
   return id

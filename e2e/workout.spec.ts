@@ -92,3 +92,30 @@ test('sur iPhone, les petits boutons font au moins 44 px pour le doigt', async (
   await check('Voir la démonstration')
   expect(small).toEqual([])
 })
+
+test('double toucher sur « Valider » : le second toucher ne modifie pas la série suivante', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/programme/mon-programme')
+  await page.getByRole('link', { name: 'Crée ta première séance' }).click()
+  await page.getByLabel('Nom de la nouvelle séance').fill('Pecs')
+  await page.getByRole('button', { name: 'Créer' }).click()
+  await page.getByRole('link', { name: '+ Ajouter un exercice' }).click()
+  await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill('developpe couche')
+  await page.getByRole('button', { name: 'Ajouter Développé couché à la barre', exact: true }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  for (const n of [1, 2]) {
+    const valider = page.getByRole('button', { name: `Valider la série ${n}` })
+    const box = (await valider.boundingBox())!
+    await valider.click()
+    // L'écran s'est mis à jour (le bouton a glissé) : le second toucher tombe là où était « Valider ».
+    await page.getByRole('button', { name: `Valider la série ${n + 1}` }).waitFor()
+    // Côté gauche du bouton : c'est là qu'arrive « Répétitions : moins » une fois l'écran décalé.
+    await page.mouse.click(box.x + 30, box.y + box.height / 2)
+  }
+  await page.waitForTimeout(600)
+  await expect(page.getByRole('textbox', { name: 'Répétitions' })).toHaveValue('10')
+  await expect(page.getByRole('textbox', { name: 'Poids' })).toHaveValue('20')
+  await expect(page.getByRole('button', { name: /Corriger la série 3/ })).toHaveCount(0)
+})

@@ -60,15 +60,16 @@ function SessionEditor({ session }: { session: ProgramSession }) {
       {session.exercises.length === 0 ? (
         <p className="card muted">Aucun exercice pour l'instant : ajoutes-en au moins un.</p>
       ) : (
-        <ul className="card edit-list">
+        // Après ↑ ↓ ✕, la liste ignore les touchers un instant : la ligne suivante a pris la place de celle touchée.
+        <ul className="card edit-list" inert={busy}>
           {session.exercises.map((e, i) => (
             <li key={`${i}-${e.exerciseId}`} className="edit-ex">
               <span className="edit-ex-top">
                 <span className="edit-ex-name">{e.name}</span>
                 <span className="row-actions">
-                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0 || busy} onClick={() => run(() => moveExercise(id, i, -1, e.exerciseId))}>↑</button>
-                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last || busy} onClick={() => run(() => moveExercise(id, i, 1, e.exerciseId))}>↓</button>
-                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} disabled={busy} onClick={() => run(() => removeExercise(id, i, e.exerciseId))}>✕</button>
+                  <button type="button" className="square" aria-label={`Monter ${e.name}`} disabled={i === 0} onClick={() => run(() => moveExercise(id, i, -1, e.exerciseId))}>↑</button>
+                  <button type="button" className="square" aria-label={`Descendre ${e.name}`} disabled={i === last} onClick={() => run(() => moveExercise(id, i, 1, e.exerciseId))}>↓</button>
+                  <button type="button" className="square danger" aria-label={`Retirer ${e.name}`} onClick={() => run(() => removeExercise(id, i, e.exerciseId))}>✕</button>
                 </span>
               </span>
               <span className="edit-ex-controls">

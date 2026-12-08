@@ -126,7 +126,7 @@ describe('double toucher', () => {
     render(<Routed />)
     await userEvent.dblClick(await screen.findByRole('button', { name: 'Descendre Développé couché' }))
     await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench', 'row']))
-    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Retirer Dips' })).toBeEnabled(), { timeout: 2000 })
+    await vi.waitFor(() => expect(document.querySelector('[inert]')).toBeNull(), { timeout: 2000 })
     await userEvent.dblClick(screen.getByRole('button', { name: 'Retirer Dips' }))
     await vi.waitFor(async () => expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['bench', 'row']))
   })
