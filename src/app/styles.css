@@ -209,6 +209,14 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 /* Programme : bibliothèque d'exercices */
 .section-title { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 18px; font-weight: 800; margin: 0 0 10px; }
 .group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Accueil de Programme : cartes sombres, contour et titres dans le vert du thème (maquette B). */
+.hub { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.hub-card { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 20px 18px; border-radius: 18px; background: var(--surface); border: 2px solid var(--accent); color: var(--text); text-decoration: none; }
+.hub-text { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.hub-text strong { font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.hub-text span { font-size: 14px; color: var(--muted); }
+.hub-text .hub-soon { align-self: flex-start; margin-top: 2px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent); color: var(--accent-contrast); }
+.hub-chevron { font-size: 30px; font-weight: 700; line-height: 1; color: var(--accent); }
 .group-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; min-height: 64px; }
 .group-tile strong { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 18px; }
 .group-tile span { font-size: 13px; color: var(--accent); }

@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ROUTES } from '../app/router'
 import { ProgrammePage } from './ProgrammePage'
 
-const at = (query: string) => render(<ProgrammePage params={new URLSearchParams(query)} />)
+const at = (query: string, path: string = ROUTES.exercises) => render(<ProgrammePage path={path} params={new URLSearchParams(query)} />)
 /** Rôle de chaque zone d'un muscle sur la silhouette ; échoue si le muscle n'y est pas. */
 function roles(container: HTMLElement, zone: string): (string | null)[] {
   const zones = [...container.querySelectorAll(`[data-muscle-id="${zone}"]`)]
@@ -15,10 +16,57 @@ const section = (title: string) => {
   return within(s)
 }
 
-test('accueil : les 17 groupes, tous ouverts, avec leur nombre d’exercices', () => {
+describe('accueil de Programme', () => {
+  test('deux cartes, aucune bibliothèque ouverte d’office', () => {
+    at('', ROUTES.programme)
+    expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
+    const mine = screen.getByRole('link', { name: /Mon programme/ })
+    expect(mine).toHaveAttribute('href', '#/programme/mon-programme')
+    expect(mine).toHaveTextContent('Tes séances et ton échelon')
+    expect(mine).toHaveTextContent('Bientôt')
+    const library = screen.getByRole('link', { name: /Exercices/ })
+    expect(library).toHaveAttribute('href', '#/programme/exercices')
+    expect(library).toHaveTextContent('708 exercices · 16 groupes musculaires')
+    expect(screen.queryByRole('link', { name: /Pectoraux/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: '‹ Retour' })).toBeNull()
+  })
+
+  test('chemin inconnu sous Programme : l’accueil', () => {
+    at('', '/programme/xyz')
+    expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Exercices/ })).toBeInTheDocument()
+  })
+
+  test('Mon programme : page d’attente, avec retour vers l’accueil', () => {
+    at('', ROUTES.myProgramme)
+    expect(screen.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
+    expect(screen.getByText(/arrive bientôt/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  })
+
+  test('bibliothèque : titre Exercices, retour vers l’accueil de Programme', () => {
+    at('')
+    expect(screen.getByRole('heading', { level: 1, name: 'Exercices' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  })
+
+  test('groupe : retour vers la bibliothèque', () => {
+    at('groupe=pectoraux')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices')
+  })
+
+  test('ancien lien #/programme?groupe=…&exo=… : la fiche, avec les nouvelles adresses', () => {
+    at('groupe=pectoraux&exo=dips', ROUTES.programme)
+    expect(screen.getByRole('heading', { level: 1, name: 'Dips' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dips pectoraux' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux&exo=dips&v=dips')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
+  })
+})
+
+test('bibliothèque : les 17 groupes, tous ouverts, avec leur nombre d’exercices', () => {
   at('')
-  expect(screen.getByRole('heading', { name: 'Programme' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Pectoraux/ })).toHaveAttribute('href', '#/programme?groupe=pectoraux')
+  expect(screen.getByRole('heading', { name: 'Exercices' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Pectoraux/ })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
   expect(screen.getByRole('link', { name: /Pectoraux/ })).toHaveTextContent('81 exercices')
   expect(screen.getByRole('link', { name: /Fessiers/ })).toHaveTextContent('193 exercices')
   expect(screen.getByRole('link', { name: /Relaxation/ })).toHaveTextContent('1 exercice')
@@ -27,7 +75,7 @@ test('accueil : les 17 groupes, tous ouverts, avec leur nombre d’exercices', (
   expect(document.querySelector('[aria-disabled]')).toBeNull()
 })
 
-test('accueil : mention RepDB visible, avec son lien', () => {
+test('bibliothèque : mention RepDB visible, avec son lien', () => {
   at('')
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toHaveAttribute('href', 'https://repdb.co')
 })
@@ -36,7 +84,7 @@ test('groupe Pectoraux : une famille avec son nombre de variantes, un exercice s
   at('groupe=pectoraux')
   expect(screen.getByRole('heading', { name: 'Pectoraux' })).toBeInTheDocument()
   const bench = screen.getByRole('link', { name: /^Développé couché/ })
-  expect(bench).toHaveAttribute('href', '#/programme?groupe=pectoraux&exo=bench-press')
+  expect(bench).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux&exo=bench-press')
   expect(bench).toHaveTextContent('24 variantes')
   expect(screen.getByRole('link', { name: /Étirement des pectoraux à l'élastique/ })).toHaveTextContent('Étirement')
   expect(screen.getByRole('link', { name: 'Exercise data by RepDB (repdb.co)' })).toBeInTheDocument()
@@ -59,7 +107,7 @@ test('famille sans variante choisie : la principale, avec ses deux images ; plus
 test('choisir une variante dans le menu ouvre sa fiche', async () => {
   at('groupe=pectoraux&exo=bench-press')
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Variante' }), 'smith-machine-decline-bench-press')
-  expect(window.location.hash).toBe('#/programme?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
+  expect(window.location.hash).toBe('#/programme/exercices?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
 })
 
 test('famille de 12 variantes ou moins : une rangée de boutons, la variante affichée marquée', () => {
@@ -67,7 +115,7 @@ test('famille de 12 variantes ou moins : une rangée de boutons, la variante aff
   const chips = within(screen.getByRole('list', { name: 'Variantes' }))
   expect(chips.getAllByRole('link')).toHaveLength(6)
   expect(chips.getByRole('link', { name: 'Dips pectoraux' })).toHaveAttribute('aria-current', 'true')
-  expect(chips.getAllByRole('link')[1]).toHaveAttribute('href', expect.stringMatching(/^#\/programme\?groupe=pectoraux&exo=dips&v=/))
+  expect(chips.getAllByRole('link')[1]).toHaveAttribute('href', expect.stringMatching(/^#\/programme\/exercices\?groupe=pectoraux&exo=dips&v=/))
   expect(screen.queryByRole('combobox')).toBeNull()
 })
 
@@ -109,7 +157,7 @@ test('légende : muscle principal et muscles secondaires nommés en français', 
 test('changer de variante efface les anciens surlignages', () => {
   const { container, rerender } = at('groupe=pectoraux&exo=bench-press&v=single-arm-dumbbell-bench-press')
   expect(roles(container, 'serratus_anterior').every((r) => r === 'secondary')).toBe(true)
-  rerender(<ProgrammePage params={new URLSearchParams('groupe=pectoraux&exo=bench-press&v=bench-press')} />)
+  rerender(<ProgrammePage path={ROUTES.exercises} params={new URLSearchParams('groupe=pectoraux&exo=bench-press&v=bench-press')} />)
   expect(roles(container, 'serratus_anterior').every((r) => r === null)).toBe(true)
 })
 
@@ -146,14 +194,15 @@ test('variante inconnue, ou d’un autre groupe : la principale de la famille', 
 
 test('groupe ou famille inconnus : la liste qui va avec', () => {
   at('groupe=inconnu&exo=bench-press')
-  expect(screen.getByRole('heading', { name: 'Programme' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Exercices' })).toBeInTheDocument()
   at('groupe=pectoraux&exo=inconnu')
   expect(screen.getByRole('heading', { name: 'Pectoraux' })).toBeInTheDocument()
 })
 
 describe('position dans la page', () => {
   const setScrollY = (y: number) => Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
-  const go = (rerender: (ui: React.ReactElement) => void, query: string) => rerender(<ProgrammePage params={new URLSearchParams(query)} />)
+  const go = (rerender: (ui: React.ReactElement) => void, query: string, path: string = ROUTES.exercises) =>
+    rerender(<ProgrammePage path={path} params={new URLSearchParams(query)} />)
   let scrollTo: ReturnType<typeof vi.spyOn>
   beforeEach(() => {
     scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -189,6 +238,15 @@ describe('position dans la page', () => {
     scrollTo.mockClear()
     go(rerender, 'groupe=fessiers')
     expect(scrollTo).toHaveBeenLastCalledWith(0, 1500)
+  })
+
+  test('revenir à l’accueil depuis la liste des groupes défilée l’affiche en haut', () => {
+    const { rerender } = at('')
+    setScrollY(900)
+    scrollTo.mockClear()
+    go(rerender, '', ROUTES.programme)
+    expect(screen.getByRole('link', { name: /Mon programme/ })).toBeInTheDocument()
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
   })
 
   test('un autre groupe s’ouvre en haut', () => {

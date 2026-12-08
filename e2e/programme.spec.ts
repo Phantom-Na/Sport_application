@@ -11,21 +11,21 @@ test('programme : les illustrations se chargent, aussi hors ligne', async ({ pag
   if (!(await page.evaluate(() => navigator.serviceWorker.controller !== null))) await page.reload()
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
 
-  await page.goto('./#/programme?groupe=pectoraux&exo=bench-press&v=incline-db-press')
+  await page.goto('./#/programme/exercices?groupe=pectoraux&exo=bench-press&v=incline-db-press')
   await expect.poll(() => loaded(page, /Développé incliné aux haltères : position de départ/)).toBe(true)
 
   // Jamais affichées en ligne : l'onglet et ses images doivent venir du cache hors ligne.
   await context.setOffline(true)
-  await page.goto('./#/programme?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
+  await page.goto('./#/programme/exercices?groupe=pectoraux&exo=bench-press&v=smith-machine-decline-bench-press')
   await page.reload()
   await expect.poll(() => loaded(page, /Développé décliné à la Smith machine : position de départ/)).toBe(true)
-  await page.goto('./#/programme?groupe=relaxation&exo=savasana')
+  await page.goto('./#/programme/exercices?groupe=relaxation&exo=savasana')
   await expect.poll(() => loaded(page, /Posture du cadavre \(relaxation\) : illustration/)).toBe(true)
 })
 
 test('programme : sur un petit iPhone, chaque pastille montre le nom complet de sa variante', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('./#/programme?groupe=triceps&exo=overhead-tricep-extension')
+  await page.goto('./#/programme/exercices?groupe=triceps&exo=overhead-tricep-extension')
   const chips = page.locator('.variant-chips .chip-link')
   await expect(chips).toHaveCount(9)
   const sizes = await chips.evaluateAll((els) =>

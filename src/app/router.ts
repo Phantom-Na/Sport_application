@@ -5,6 +5,8 @@ export const ROUTES = {
   today: '/aujourdhui',
   week: '/aujourdhui/semaine',
   programme: '/programme',
+  exercises: '/programme/exercices',
+  myProgramme: '/programme/mon-programme',
   meals: '/repas',
   settings: '/reglages',
   profile: '/reglages/profil',

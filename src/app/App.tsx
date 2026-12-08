@@ -19,6 +19,9 @@ import { WeekPage } from '../week/WeekPage'
 // Les 708 exercices pèsent lourd : l'onglet Programme se charge à part, à la première visite (fichier mis en cache hors ligne).
 const ProgrammePage = lazy(() => import('../programme/ProgrammePage').then((m) => ({ default: m.ProgrammePage })))
 
+/** L'accueil de Programme et toutes ses pages (bibliothèque, Mon programme). */
+const onProgramme = (path: string) => path === ROUTES.programme || path.startsWith(ROUTES.programme + '/')
+
 export function App() {
   const { path, params } = useHashRoute()
   const backupOverdue = useBackupOverdue()
@@ -31,11 +34,11 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.meals) page = <SavedMealsPage />
-  else if (path === ROUTES.programme)
+  else if (onProgramme(path))
     page = (
       <LoadErrorBoundary>
         <Suspense fallback={<main className="page" aria-busy="true" />}>
-          <ProgrammePage params={params} />
+          <ProgrammePage path={path} params={params} />
         </Suspense>
       </LoadErrorBoundary>
     )
@@ -46,7 +49,7 @@ export function App() {
   }
   const query = params.toString()
   const here = path + (query ? `?${query}` : '')
-  const onMainScreen = onToday || path === ROUTES.meals || path === ROUTES.programme
+  const onMainScreen = onToday || path === ROUTES.meals || onProgramme(path)
   useEffect(() => {
     if (onMainScreen) noteMainScreen(here)
   }, [onMainScreen, here])

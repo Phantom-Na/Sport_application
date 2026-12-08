@@ -18,7 +18,12 @@ test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante",
   render(<App />)
   await userEvent.click(screen.getByRole('link', { name: 'Programme' }))
   expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Pectoraux/ })).toBeNull()
+  await userEvent.click(screen.getByRole('link', { name: /^Exercices/ }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Exercices' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: /Pectoraux/ }))
+  expect(location.hash).toBe('#/programme/exercices?groupe=pectoraux')
+  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
   await userEvent.click(await screen.findByRole('link', { name: /^Développé couché/ }))
   await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Variante' }), 'incline-db-press')
   expect(await screen.findByRole('heading', { level: 3, name: 'Développé incliné aux haltères' })).toBeInTheDocument()
@@ -101,6 +106,7 @@ describe('roue des réglages', () => {
 
   test.each([
     ['#/programme', '#/reglages?retour=%2Fprogramme'],
+    ['#/programme/exercices?groupe=pectoraux', '#/reglages?retour=%2Fprogramme%2Fexercices%3Fgroupe%3Dpectoraux'],
     ['#/repas', '#/reglages?retour=%2Frepas'],
   ])('la roue existe aussi sur %s', async (hash, href) => {
     location.hash = hash

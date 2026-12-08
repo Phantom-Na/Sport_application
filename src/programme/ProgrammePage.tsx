@@ -1,16 +1,66 @@
 import { useEffect, useRef } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
-import { CATEGORY_NAMES, GROUPS, exerciseImages, exercisesOf, familiesOf } from './exercises'
+import { CATEGORY_NAMES, EXERCISES, GROUPS, exerciseImages, exercisesOf, familiesOf } from './exercises'
 import { MuscleMap } from './MuscleMap'
 
-const href = (q: Record<string, string>) => `#${ROUTES.programme}?${new URLSearchParams(q)}`
+const href = (q: Record<string, string>) => `#${ROUTES.exercises}?${new URLSearchParams(q)}`
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 /** Au-delà, une rangée de boutons devient trop longue à faire défiler : menu déroulant natif (roue de l'iPhone). */
 const MAX_CHIPS = 12
 /** Position atteinte dans la liste de chaque groupe, pour y revenir avec « Retour ». */
 const listScroll = new Map<string, number>()
+/** Relaxation n'est pas un groupe musculaire. */
+const MUSCLE_GROUP_COUNT = GROUPS.filter((g) => g.muscles.length > 0).length
+
+type View = 'home' | 'waiting' | 'library'
+
+/** L'accueil s'ouvre seul : aucun sous-onglet d'office. Les anciens liens `#/programme?groupe=…` mènent toujours à la bibliothèque. */
+function viewOf(path: string, params: URLSearchParams): View {
+  if (path === ROUTES.exercises || (path === ROUTES.programme && params.has('groupe'))) return 'library'
+  if (path === ROUTES.myProgramme) return 'waiting'
+  return 'home'
+}
+
+function ProgrammeHome() {
+  return (
+    <main className="page">
+      <PageHeader title="Programme" from={ROUTES.programme} />
+      <div className="hub">
+        <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
+          <span className="hub-text">
+            <strong>Mon programme</strong>
+            <span>Tes séances et ton échelon</span>
+            <span className="hub-soon">Bientôt</span>
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+        <a className="hub-card" href={`#${ROUTES.exercises}`}>
+          <span className="hub-text">
+            <strong>Exercices</strong>
+            <span>
+              {EXERCISES.length} exercices · {MUSCLE_GROUP_COUNT} groupes musculaires
+            </span>
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+      </div>
+    </main>
+  )
+}
+
+function MyProgrammeWaiting() {
+  return (
+    <main className="page">
+      <BackLink to={ROUTES.programme} />
+      <PageHeader title="Mon programme" from={ROUTES.myProgramme} />
+      <div className="card">
+        <p>Ton programme arrive bientôt : tes séances, avec l'expérience et les échelons.</p>
+      </div>
+    </main>
+  )
+}
 
 /** Mention exigée par la licence gratuite de RepDB, visible partout où ses données apparaissent. */
 function RepdbCredit() {
@@ -21,15 +71,16 @@ function RepdbCredit() {
   )
 }
 
-/** Onglet Programme : groupes musculaires, familles d'exercices, puis variantes avec démonstration, muscles et exécution. */
-export function ProgrammePage({ params = new URLSearchParams() }: { params?: URLSearchParams }) {
+/** Onglet Programme : accueil, puis la bibliothèque (groupes musculaires, familles, variantes avec démonstration, muscles et exécution). */
+export function ProgrammePage({ path, params = new URLSearchParams() }: { path: string; params?: URLSearchParams }) {
   const chipsRef = useRef<HTMLUListElement>(null)
-  const group = GROUPS.find((g) => g.id === params.get('groupe'))
+  const view = viewOf(path, params)
+  const group = view === 'library' ? GROUPS.find((g) => g.id === params.get('groupe')) : undefined
   const families = group ? familiesOf(group) : []
   const family = families.find((f) => f.id === params.get('exo'))
   const variant = family && (family.variants.find((v) => v.id === params.get('v')) ?? family.variants[0])
   const query = params.toString()
-  const here = ROUTES.programme + (query ? `?${query}` : '')
+  const here = ROUTES.exercises + (query ? `?${query}` : '')
   const groupId = group?.id
   const familyId = family?.id
   useEffect(() => {
@@ -41,18 +92,21 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
     const remember = () => listScroll.set(groupId, window.scrollY)
     window.addEventListener('scroll', remember, { passive: true })
     return () => window.removeEventListener('scroll', remember)
-  }, [groupId, familyId])
+  }, [view, groupId, familyId])
   useEffect(() => {
     // Garde la variante choisie visible dans la rangée défilante (absent de certains navigateurs de test).
     chipsRef.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' })
   }, [variant?.id])
+
+  if (view === 'home') return <ProgrammeHome />
+  if (view === 'waiting') return <MyProgrammeWaiting />
 
   if (group && family && variant) {
     const several = family.variants.length > 1
     const [first, second] = exerciseImages(variant)
     return (
       <main className="page">
-        <BackLink to={`${ROUTES.programme}?groupe=${group.id}`} />
+        <BackLink to={`${ROUTES.exercises}?groupe=${group.id}`} />
         <PageHeader title={family.title} from={here} />
         {several && (
           <>
@@ -119,7 +173,7 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
   if (group) {
     return (
       <main className="page">
-        <BackLink to={ROUTES.programme} />
+        <BackLink to={ROUTES.exercises} />
         <PageHeader title={group.name} from={here} />
         <ul className="list settings-list">
           {families.map((f) => (
@@ -137,8 +191,9 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
 
   return (
     <main className="page">
-      <PageHeader title="Programme" from={here} />
-      <h2 className="section-title">Exercices par muscle</h2>
+      <BackLink to={ROUTES.programme} />
+      <PageHeader title="Exercices" from={here} />
+      <h2 className="section-title">Par muscle</h2>
       <div className="group-grid">
         {GROUPS.map((g) => (
           <a key={g.id} className="group-tile" href={href({ groupe: g.id })}>
