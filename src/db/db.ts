@@ -8,8 +8,11 @@ import type {
   MetaRow,
   Portion,
   Profile,
+  ProgramSession,
+  ProgramSetting,
   SavedMeal,
   WeighIn,
+  Workout,
 } from './types'
 
 export class SportDb extends Dexie {
@@ -23,6 +26,9 @@ export class SportDb extends Dexie {
   expenditures!: EntityTable<Expenditure, 'date'>
   weighIns!: EntityTable<WeighIn, 'id'>
   meta!: EntityTable<MetaRow, 'key'>
+  programSessions!: EntityTable<ProgramSession, 'id'>
+  workouts!: EntityTable<Workout, 'id'>
+  programSettings!: EntityTable<ProgramSetting, 'key'>
 
   constructor() {
     super('sport')
@@ -37,6 +43,11 @@ export class SportDb extends Dexie {
       expenditures: 'date',
       weighIns: 'id, date',
       meta: 'key',
+    })
+    this.version(2).stores({
+      programSessions: 'id, order',
+      workouts: 'id, status, startedAt',
+      programSettings: 'key',
     })
   }
 }
@@ -54,6 +65,9 @@ export const DATA_TABLES: Table[] = [
   db.savedMeals,
   db.expenditures,
   db.weighIns,
+  db.programSessions,
+  db.workouts,
+  db.programSettings,
 ]
 
 export async function requestPersistentStorage(): Promise<boolean> {

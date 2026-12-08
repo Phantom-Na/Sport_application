@@ -80,3 +80,48 @@ export interface MetaRow {
   key: 'firstUseAt' | 'lastBackupAt'
   value: string
 }
+
+/** Programme et séances */
+export type LogMode = 'poids' | 'reps' | 'duree'
+export interface ProgramExercise {
+  exerciseId: string
+  name: string
+  sets: number
+  mode: LogMode
+}
+/** Séance-modèle du programme (cycle ordonné par `order`). */
+export interface ProgramSession {
+  id: string
+  name: string
+  order: number
+  exercises: ProgramExercise[]
+}
+export interface WorkoutSet {
+  weight?: number
+  reps?: number
+  seconds?: number
+  at: string
+}
+export interface WorkoutExercise {
+  exerciseId: string
+  name: string
+  mode: LogMode
+  plannedSets: number
+  sets: WorkoutSet[]
+}
+export type WorkoutStatus = 'en-cours' | 'terminee' | 'incomplete'
+/** Séance réalisée : copie figée du modèle au démarrage. */
+export interface Workout {
+  id: string
+  templateId: string
+  name: string
+  startedAt: string
+  endedAt?: string
+  status: WorkoutStatus
+  weeklyGoal: number
+  exercises: WorkoutExercise[]
+}
+export interface ProgramSetting {
+  key: 'weeklyGoal'
+  value: number
+}

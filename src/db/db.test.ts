@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { DATA_TABLES, db, ensureFirstUse, requestPersistentStorage } from './db'
 import { resetDb } from '../test/resetDb'
 
@@ -13,3 +14,23 @@ test('DATA_TABLES exclut meta', () => expect(DATA_TABLES.map((t) => t.name)).not
 
 test('requestPersistentStorage renvoie false si l’API manque', async () =>
   expect(await requestPersistentStorage()).toBe(false))
+
+test('DATA_TABLES contient les tables du programme', () =>
+  expect(DATA_TABLES.map((t) => t.name)).toEqual(expect.arrayContaining(['programSessions', 'workouts', 'programSettings'])))
+
+test('une base v1 existante passe en v2 sans perdre ses repas', async () => {
+  db.close()
+  await db.delete()
+  const v1 = new Dexie('sport')
+  v1.version(1).stores({
+    profile: 'id', customFoods: 'id', portions: 'id, foodRef', favorites: 'foodRef', meals: 'id, date',
+    entries: 'id, mealId, createdAt', savedMeals: 'id', expenditures: 'date', weighIns: 'id, date', meta: 'key',
+  })
+  await v1.open()
+  await v1.table('meals').add({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
+  v1.close()
+  await db.open()
+  expect(db.verno).toBe(2)
+  expect(await db.meals.get('m1')).toEqual({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
+  expect(await db.workouts.count()).toBe(0)
+})

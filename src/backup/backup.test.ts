@@ -1,4 +1,5 @@
 import { db } from '../db/db'
+import type { ProgramSession, Workout } from '../db/types'
 import { resetDb } from '../test/resetDb'
 import { backupFileName, exportAll, importReplaceAll, isBackupOverdue, parseBackup, type BackupFile } from './backup'
 
@@ -75,3 +76,31 @@ test('rappel : dernière sauvegarde il y a plus de 7 j → oui', () =>
   expect(isBackupOverdue({ lastBackupAt: '2026-11-25T00:00:00Z', firstUseAt: '2026-01-01T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(true))
 test('rappel : dernière sauvegarde il y a 2 j → non', () =>
   expect(isBackupOverdue({ lastBackupAt: '2026-12-01T00:00:00Z', firstUseAt: '2026-01-01T00:00:00Z' }, new Date('2026-12-03T00:00:00Z'))).toBe(false))
+
+const session: ProgramSession = { id: 's1', name: 'Pecs / Triceps', order: 0, exercises: [{ exerciseId: 'bench-press', name: 'Développé couché à la barre', sets: 3, mode: 'poids' }] }
+const workout: Workout = {
+  id: 'w1', templateId: 's1', name: 'Pecs / Triceps', startedAt: '2026-12-07T17:00:00.000Z', endedAt: '2026-12-07T18:00:00.000Z',
+  status: 'terminee', weeklyGoal: 3,
+  exercises: [{ exerciseId: 'bench-press', name: 'Développé couché à la barre', mode: 'poids', plannedSets: 1, sets: [{ weight: 60, reps: 10, at: '2026-12-07T17:10:00.000Z' }] }],
+}
+
+test('la sauvegarde contient séances-modèles, séances et objectif', async () => {
+  await db.programSessions.add(session)
+  await db.workouts.add(workout)
+  await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  expect(b.schemaVersion).toBe(2)
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.programSessions.toArray()).toEqual([session])
+  expect(await db.workouts.toArray()).toEqual([workout])
+  expect(await db.programSettings.get('weeklyGoal')).toEqual({ key: 'weeklyGoal', value: 4 })
+})
+
+test('une sauvegarde de version 1 se restaure avec un programme vide', async () => {
+  await db.programSessions.add(session)
+  const v1 = { format: 'sport-backup', schemaVersion: 1, exportedAt: '2026-12-01T10:00:00.000Z', data: { meals: [{ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' }] } }
+  await importReplaceAll(parseBackup(JSON.stringify(v1)))
+  expect(await db.programSessions.count()).toBe(0)
+  expect(await db.meals.count()).toBe(1)
+})
