@@ -31,6 +31,15 @@ test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante",
   expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
 })
 
+test("l'accueil Programme mène à Mon programme, onglet allumé", async () => {
+  location.hash = '#/programme'
+  render(<App />)
+  await userEvent.click(await screen.findByRole('link', { name: /Mon programme/ }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
+  expect(location.hash).toBe('#/programme/mon-programme')
+  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
+})
+
 test("l'onglet Repas affiche les repas enregistrés", async () => {
   render(<App />)
   await userEvent.click(screen.getByRole('link', { name: 'Repas' }))

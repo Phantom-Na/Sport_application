@@ -1,9 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ROUTES } from '../app/router'
 import { ProgrammePage } from './ProgrammePage'
 
-const at = (query: string, path: string = ROUTES.exercises) => render(<ProgrammePage path={path} params={new URLSearchParams(query)} />)
+const at = (query: string) => render(<ProgrammePage params={new URLSearchParams(query)} />)
 /** Rôle de chaque zone d'un muscle sur la silhouette ; échoue si le muscle n'y est pas. */
 function roles(container: HTMLElement, zone: string): (string | null)[] {
   const zones = [...container.querySelectorAll(`[data-muscle-id="${zone}"]`)]
@@ -16,32 +15,24 @@ const section = (title: string) => {
   return within(s)
 }
 
-describe('accueil de Programme', () => {
-  test('deux cartes, aucune bibliothèque ouverte d’office', () => {
-    at('', ROUTES.programme)
-    expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
-    const mine = screen.getByRole('link', { name: /Mon programme/ })
-    expect(mine).toHaveAttribute('href', '#/programme/mon-programme')
-    expect(mine).toHaveTextContent('Tes séances et ton échelon')
-    expect(mine).toHaveTextContent('Bientôt')
-    const library = screen.getByRole('link', { name: /Exercices/ })
-    expect(library).toHaveAttribute('href', '#/programme/exercices')
-    expect(library).toHaveTextContent('708 exercices · 16 groupes musculaires')
-    expect(screen.queryByRole('link', { name: /Pectoraux/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: '‹ Retour' })).toBeNull()
+describe('bibliothèque', () => {
+  test('?exercice=<id> ouvre la fiche de cet exercice, retour vers son groupe', () => {
+    at('exercice=bench-press')
+    expect(screen.getByRole('heading', { level: 1, name: 'Développé couché' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Développé couché à la barre' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
   })
 
-  test('chemin inconnu sous Programme : l’accueil', () => {
-    at('', '/programme/xyz')
-    expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Exercices/ })).toBeInTheDocument()
+  test('?exercice=<id>&retour=/programme/seance : retour vers la séance', () => {
+    at('exercice=bench-press&retour=%2Fprogramme%2Fseance')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/seance')
   })
 
-  test('Mon programme : page d’attente, avec retour vers l’accueil', () => {
-    at('', ROUTES.myProgramme)
-    expect(screen.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
-    expect(screen.getByText(/arrive bientôt/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  test('retour hors de Programme ignoré, exercice inconnu : la liste des groupes', () => {
+    at('exercice=bench-press&retour=https%3A%2F%2Fexemple.com')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
+    at('exercice=inconnu')
+    expect(screen.getAllByRole('heading', { level: 1, name: 'Exercices' }).length).toBeGreaterThan(0)
   })
 
   test('bibliothèque : titre Exercices, retour vers l’accueil de Programme', () => {
@@ -56,7 +47,7 @@ describe('accueil de Programme', () => {
   })
 
   test('ancien lien #/programme?groupe=…&exo=… : la fiche, avec les nouvelles adresses', () => {
-    at('groupe=pectoraux&exo=dips', ROUTES.programme)
+    at('groupe=pectoraux&exo=dips')
     expect(screen.getByRole('heading', { level: 1, name: 'Dips' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Dips pectoraux' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux&exo=dips&v=dips')
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
@@ -157,7 +148,7 @@ test('légende : muscle principal et muscles secondaires nommés en français', 
 test('changer de variante efface les anciens surlignages', () => {
   const { container, rerender } = at('groupe=pectoraux&exo=bench-press&v=single-arm-dumbbell-bench-press')
   expect(roles(container, 'serratus_anterior').every((r) => r === 'secondary')).toBe(true)
-  rerender(<ProgrammePage path={ROUTES.exercises} params={new URLSearchParams('groupe=pectoraux&exo=bench-press&v=bench-press')} />)
+  rerender(<ProgrammePage params={new URLSearchParams('groupe=pectoraux&exo=bench-press&v=bench-press')} />)
   expect(roles(container, 'serratus_anterior').every((r) => r === null)).toBe(true)
 })
 
@@ -201,8 +192,7 @@ test('groupe ou famille inconnus : la liste qui va avec', () => {
 
 describe('position dans la page', () => {
   const setScrollY = (y: number) => Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
-  const go = (rerender: (ui: React.ReactElement) => void, query: string, path: string = ROUTES.exercises) =>
-    rerender(<ProgrammePage path={path} params={new URLSearchParams(query)} />)
+  const go = (rerender: (ui: React.ReactElement) => void, query: string) => rerender(<ProgrammePage params={new URLSearchParams(query)} />)
   let scrollTo: ReturnType<typeof vi.spyOn>
   beforeEach(() => {
     scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -238,15 +228,6 @@ describe('position dans la page', () => {
     scrollTo.mockClear()
     go(rerender, 'groupe=fessiers')
     expect(scrollTo).toHaveBeenLastCalledWith(0, 1500)
-  })
-
-  test('revenir à l’accueil depuis la liste des groupes défilée l’affiche en haut', () => {
-    const { rerender } = at('')
-    setScrollY(900)
-    scrollTo.mockClear()
-    go(rerender, '', ROUTES.programme)
-    expect(screen.getByRole('link', { name: /Mon programme/ })).toBeInTheDocument()
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
   })
 
   test('un autre groupe s’ouvre en haut', () => {

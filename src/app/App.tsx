@@ -16,11 +16,23 @@ import { MyFoodsPage } from '../foods/MyFoodsPage'
 import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
 import { WeekPage } from '../week/WeekPage'
 
-// Les 708 exercices pèsent lourd : l'onglet Programme se charge à part, à la première visite (fichier mis en cache hors ligne).
+// Les 708 exercices pèsent lourd : la bibliothèque se charge à part, à la première visite (fichier mis en cache hors ligne).
 const ProgrammePage = lazy(() => import('../programme/ProgrammePage').then((m) => ({ default: m.ProgrammePage })))
+// Accueil de Programme, Mon programme et séances : un fichier léger, sans la bibliothèque.
+const WorkoutModule = lazy(() => import('../workout/WorkoutModule').then((m) => ({ default: m.WorkoutModule })))
 
-/** L'accueil de Programme et toutes ses pages (bibliothèque, Mon programme). */
+/** L'accueil de Programme et toutes ses pages (bibliothèque, Mon programme, séance). */
 const onProgramme = (path: string) => path === ROUTES.programme || path.startsWith(ROUTES.programme + '/')
+/** La bibliothèque, y compris les anciens liens `#/programme?groupe=…`. */
+const onLibrary = (path: string, params: URLSearchParams) => path === ROUTES.exercises || (path === ROUTES.programme && params.has('groupe'))
+
+function Lazy({ children }: { children: ReactNode }) {
+  return (
+    <LoadErrorBoundary>
+      <Suspense fallback={<main className="page" aria-busy="true" />}>{children}</Suspense>
+    </LoadErrorBoundary>
+  )
+}
 
 export function App() {
   const { path, params } = useHashRoute()
@@ -34,13 +46,17 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.meals) page = <SavedMealsPage />
+  else if (onLibrary(path, params))
+    page = (
+      <Lazy>
+        <ProgrammePage params={params} />
+      </Lazy>
+    )
   else if (onProgramme(path))
     page = (
-      <LoadErrorBoundary>
-        <Suspense fallback={<main className="page" aria-busy="true" />}>
-          <ProgrammePage path={path} params={params} />
-        </Suspense>
-      </LoadErrorBoundary>
+      <Lazy>
+        <WorkoutModule path={path} params={params} />
+      </Lazy>
     )
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
   else {

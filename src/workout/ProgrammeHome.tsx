@@ -1,0 +1,39 @@
+import { PageHeader } from '../app/nav'
+import { ROUTES } from '../app/router'
+import { EXERCISE_COUNT, MUSCLE_GROUP_COUNT } from '../programme/libraryStats'
+import { Planet } from './Planet'
+import { PLANETS, computeProgress, weekSessions } from './progress'
+import { useProgramData } from './useProgramData'
+
+export const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
+
+/** Accueil de l'onglet Programme : aucun sous-onglet ne s'ouvre d'office. */
+export function ProgrammeHome() {
+  const data = useProgramData()
+  const planet = PLANETS[data ? computeProgress(data.workouts).rank : 0]
+  return (
+    <main className="page">
+      <PageHeader title="Programme" from={ROUTES.programme} />
+      <div className="hub">
+        <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
+          <Planet name={planet} size={52} />
+          <span className="hub-text">
+            <strong>Mon programme</strong>
+            <span>Échelon {planet}</span>
+            {data && <span>{data.sessions.length === 0 ? 'Crée ton programme' : weekLine(weekSessions(data.workouts, new Date()), data.goal)}</span>}
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+        <a className="hub-card" href={`#${ROUTES.exercises}`}>
+          <span className="hub-text">
+            <strong>Exercices</strong>
+            <span>
+              {EXERCISE_COUNT} exercices · {MUSCLE_GROUP_COUNT} groupes musculaires
+            </span>
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+      </div>
+    </main>
+  )
+}

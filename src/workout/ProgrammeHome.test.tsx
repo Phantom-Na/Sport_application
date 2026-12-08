@@ -1,0 +1,54 @@
+import { render, screen } from '@testing-library/react'
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import { ROUTES } from '../app/router'
+import { WorkoutModule } from './WorkoutModule'
+import { kg, w } from './testWorkouts'
+
+beforeEach(async () => {
+  await resetDb()
+  vi.useFakeTimers({ now: new Date(2026, 11, 10, 12), toFake: ['Date'] })
+})
+afterEach(() => vi.useRealTimers())
+
+const home = (path: string = ROUTES.programme) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
+
+test('base vide : Mon programme invite à créer son programme, Cérès, plus de « Bientôt »', async () => {
+  const { container } = home()
+  expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
+  const mine = screen.getByRole('link', { name: /Mon programme/ })
+  expect(mine).toHaveAttribute('href', '#/programme/mon-programme')
+  expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
+  expect(mine).toHaveTextContent('Cérès')
+  expect(container.querySelector('[data-planet="Cérès"]')).not.toBeNull()
+  expect(mine).not.toHaveTextContent('Bientôt')
+  const library = screen.getByRole('link', { name: /Exercices/ })
+  expect(library).toHaveAttribute('href', '#/programme/exercices')
+  expect(library).toHaveTextContent('708 exercices · 16 groupes musculaires')
+  expect(screen.queryByRole('link', { name: '‹ Retour' })).toBeNull()
+})
+
+test('base remplie : échelon atteint et « 2 / 3 séances cette semaine »', async () => {
+  await db.programSessions.add({ id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' }] })
+  // Semaine précédente : 3 séances + bonus = 400 XP → Pluton ; cette semaine : 2 séances.
+  await db.workouts.bulkAdd([w(1, 'terminee'), w(2, 'terminee'), w(3, 'terminee'), w(8, 'terminee', [['bench', [kg(50, 10)]]]), w(9, 'terminee')])
+  const { container } = home()
+  const mine = screen.getByRole('link', { name: /Mon programme/ })
+  expect(await screen.findByText('2 / 3 séances cette semaine')).toBeInTheDocument()
+  expect(mine).toHaveTextContent('Pluton')
+  expect(container.querySelector('[data-planet="Pluton"]')).not.toBeNull()
+})
+
+test('chemin inconnu sous Programme : l’accueil', () => {
+  home('/programme/xyz')
+  expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
+})
+
+test('les pages de Programme s’ouvrent en haut', () => {
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const { rerender } = home()
+  rerender(<WorkoutModule path={ROUTES.myProgramme} params={new URLSearchParams()} />)
+  expect(scrollTo).toHaveBeenCalledTimes(2)
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  scrollTo.mockRestore()
+})
