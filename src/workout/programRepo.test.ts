@@ -1,0 +1,68 @@
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import {
+  addExercise, createSession, deleteSession, getWeeklyGoal, listSessions, moveExercise, moveSession,
+  removeExercise, renameSession, setMode, setSets, setWeeklyGoal,
+} from './programRepo'
+
+beforeEach(resetDb)
+
+const bench = { exerciseId: 'bench', name: 'Développé couché', category: 'strength' }
+const names = async () => (await listSessions()).map((s) => s.name)
+
+test('les séances se créent en fin de cycle, se renomment et se déplacent', async () => {
+  const a = await createSession('Pecs / Triceps')
+  const b = await createSession('  Dos / Biceps ')
+  const c = await createSession('Jambes')
+  expect(await names()).toEqual(['Pecs / Triceps', 'Dos / Biceps', 'Jambes'])
+  await moveSession(c, -1)
+  expect(await names()).toEqual(['Pecs / Triceps', 'Jambes', 'Dos / Biceps'])
+  await moveSession(a, -1)
+  await moveSession(b, 1)
+  expect(await names()).toEqual(['Pecs / Triceps', 'Jambes', 'Dos / Biceps'])
+  await renameSession(b, ' Dos ')
+  await deleteSession(a)
+  expect(await names()).toEqual(['Jambes', 'Dos'])
+  expect((await listSessions()).map((s) => s.order)).toEqual([0, 1])
+  expect((await listSessions())[0].exercises).toEqual([])
+})
+
+test('un exercice ajouté a 3 séries et un mode selon sa catégorie', async () => {
+  const id = await createSession('A')
+  await addExercise(id, bench)
+  await addExercise(id, { exerciseId: 'hamstring-stretch', name: 'Étirement', category: 'stretching' })
+  await addExercise(id, { exerciseId: 'rowing', name: 'Rameur', category: 'cardio' })
+  const [s] = await listSessions()
+  expect(s.exercises).toEqual([
+    { exerciseId: 'bench', name: 'Développé couché', sets: 3, mode: 'poids' },
+    { exerciseId: 'hamstring-stretch', name: 'Étirement', sets: 3, mode: 'duree' },
+    { exerciseId: 'rowing', name: 'Rameur', sets: 3, mode: 'duree' },
+  ])
+})
+
+test('exercices : déplacer, retirer, séries bornées de 1 à 10, changer de mode', async () => {
+  const id = await createSession('A')
+  await addExercise(id, bench)
+  await addExercise(id, { ...bench, exerciseId: 'dips', name: 'Dips' })
+  await moveExercise(id, 1, -1)
+  await moveExercise(id, 0, -1)
+  expect((await listSessions())[0].exercises.map((e) => e.exerciseId)).toEqual(['dips', 'bench'])
+  await setSets(id, 0, 12)
+  await setSets(id, 1, 0)
+  await setMode(id, 0, 'reps')
+  let ex = (await listSessions())[0].exercises
+  expect(ex.map((e) => [e.sets, e.mode])).toEqual([[10, 'reps'], [1, 'poids']])
+  await removeExercise(id, 0)
+  ex = (await listSessions())[0].exercises
+  expect(ex.map((e) => e.exerciseId)).toEqual(['bench'])
+})
+
+test('objectif de la semaine : 3 par défaut, borné de 1 à 7, dans la base', async () => {
+  expect(await getWeeklyGoal()).toBe(3)
+  await setWeeklyGoal(9)
+  expect(await getWeeklyGoal()).toBe(7)
+  await setWeeklyGoal(0)
+  expect(await getWeeklyGoal()).toBe(1)
+  await setWeeklyGoal(4)
+  expect(await db.programSettings.get('weeklyGoal')).toEqual({ key: 'weeklyGoal', value: 4 })
+})
