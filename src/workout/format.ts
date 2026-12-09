@@ -12,6 +12,13 @@ export function shortDate(iso: string, now: Date): string {
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) })
 }
 
+/** « 1er décembre », « 9 décembre », avec l'année si ce n'est pas celle de `now`. */
+export function longDate(iso: string, now: Date): string {
+  const d = new Date(iso)
+  const day = d.getDate() === 1 ? '1er' : String(d.getDate())
+  return `${day} ${d.toLocaleDateString('fr-FR', { month: 'long' })}${d.getFullYear() === now.getFullYear() ? '' : ` ${d.getFullYear()}`}`
+}
+
 /** 90 → « 1 min 30 s », 45 → « 45 s » */
 export function formatSeconds(total: number): string {
   if (total < 60) return `${total} s`

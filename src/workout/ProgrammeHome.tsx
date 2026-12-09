@@ -2,11 +2,22 @@ import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { EXERCISE_COUNT, MUSCLE_GROUP_COUNT } from '../programme/libraryStats'
 import { Planet } from './Planet'
-import { fmt } from './format'
+import type { Workout } from '../db/types'
+import { fmt, plural } from './format'
+import { bestGain, exerciseProgressList, formatDelta } from './loadProgress'
 import { PLANETS, computeProgress, weekSessions } from './progress'
 import { useProgramData } from './useProgramData'
 
 export const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
+
+/** Carte Progression : la meilleure progression, sinon le nombre d'exercices suivis, sinon une invitation. */
+function progressionLine(workouts: Workout[]): string {
+  const list = exerciseProgressList(workouts)
+  const best = bestGain(list)
+  if (best) return `Meilleure progression : ${best.name} ${formatDelta(best.mode, best.delta)}`
+  if (list.length > 0) return plural(list.length, 'exercice suivi', 'exercices suivis')
+  return 'Termine une séance pour suivre tes charges'
+}
 
 /** Accueil de l'onglet Programme : aucun sous-onglet ne s'ouvre d'office. */
 export function ProgrammeHome() {
@@ -36,6 +47,13 @@ export function ProgrammeHome() {
           <span className="hub-text">
             <strong>Mon programme</strong>
             {data && <span>{data.sessions.length === 0 ? 'Crée ton programme' : weekLine(weekSessions(data.workouts, new Date()), data.goal)}</span>}
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+        <a className="hub-card" href={`#${ROUTES.progression}`}>
+          <span className="hub-text">
+            <strong>Progression</strong>
+            {data && <span>{progressionLine(data.workouts)}</span>}
           </span>
           <span className="hub-chevron" aria-hidden="true">›</span>
         </a>

@@ -10,6 +10,8 @@ export const ROUTES = {
   myProgrammeEdit: '/programme/mon-programme/modifier',
   pickExercise: '/programme/mon-programme/choisir',
   rank: '/programme/echelon',
+  progression: '/programme/progression',
+  progressionExercise: '/programme/progression/exercice',
   workout: '/programme/seance',
   meals: '/repas',
   settings: '/reglages',

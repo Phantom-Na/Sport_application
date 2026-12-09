@@ -1,0 +1,113 @@
+import { render, screen, within } from '@testing-library/react'
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import { ROUTES } from '../app/router'
+import { WorkoutModule } from './WorkoutModule'
+import { kg, w } from './testWorkouts'
+
+beforeEach(async () => {
+  await resetDb()
+  vi.useFakeTimers({ now: new Date(2026, 11, 10, 12), toFake: ['Date'] })
+})
+afterEach(() => vi.useRealTimers())
+
+const list = () => render(<WorkoutModule path={ROUTES.progression} params={new URLSearchParams()} />)
+const detail = (query: string) => render(<WorkoutModule path={ROUTES.progressionExercise} params={new URLSearchParams(query)} />)
+
+const threeSessions = () =>
+  db.workouts.bulkAdd([
+    w(1, 'terminee', [['bench', [kg(10, 10)]]]),
+    w(3, 'terminee', [['bench', [kg(15, 10)]], ['squat', [kg(40, 10)]]]),
+    w(5, 'terminee', [['bench', [kg(20, 10)]]]),
+  ])
+
+test('aucune séance finie : invitation vers Mon programme', async () => {
+  await db.workouts.add(w(9, 'en-cours', [['bench', [kg(10, 10)]]]))
+  list()
+  expect(screen.getByRole('heading', { level: 1, name: 'Progression' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  expect(await screen.findByText("Aucune séance terminée pour l'instant.")).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Mon programme' })).toHaveAttribute('href', '#/programme/mon-programme')
+})
+
+test('liste : départ → maintenant et écart', async () => {
+  await threeSessions()
+  list()
+  const rows = within(await screen.findByRole('list', { name: 'Exercices suivis' })).getAllByRole('link')
+  expect(rows).toHaveLength(2)
+  expect(rows[0]).toHaveTextContent('bench')
+  expect(rows[0]).toHaveTextContent('10 kg → 20 kg')
+  expect(rows[0]).toHaveTextContent('+10 kg ▲')
+  expect(rows[0]).toHaveAttribute('href', '#/programme/progression/exercice?id=bench&mode=poids')
+  expect(rows[1]).toHaveTextContent('squat')
+  expect(rows[1]).toHaveTextContent('40 kg · première séance')
+})
+
+test('liste : baisse et stable', async () => {
+  await db.workouts.bulkAdd([
+    w(1, 'terminee', [['bench', [kg(22.5, 10)]], ['row', [kg(30, 10)]]]),
+    w(2, 'terminee', [['bench', [kg(20, 10)]], ['row', [kg(30, 8)]]]),
+  ])
+  list()
+  const rows = within(await screen.findByRole('list', { name: 'Exercices suivis' })).getAllByRole('link')
+  expect(rows[0]).toHaveTextContent('−2,5 kg ▼')
+  expect(rows[1]).toHaveTextContent('30 kg → 30 kg')
+  expect(rows[1]).toHaveTextContent('Stable')
+  expect(rows[1]).not.toHaveTextContent(/[▲▼]/)
+})
+
+test('détail : phrases, courbe, record et séances', async () => {
+  await threeSessions()
+  detail('id=bench&mode=poids')
+  expect(await screen.findByText('Tu as commencé à 10 kg le 1er décembre.')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'bench' })).toBeInTheDocument()
+  expect(screen.getByText('Tu es maintenant à 20 kg : +10 kg (+100 %).')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'De 10 kg à 20 kg en 3 séances' })).toBeInTheDocument()
+  expect(screen.getByText('Record : 20 kg × 10')).toBeInTheDocument()
+  const sessions = within(screen.getByRole('list', { name: 'Séances' })).getAllByRole('listitem')
+  expect(sessions.map((li) => li.textContent)).toEqual([
+    expect.stringContaining('5 déc.'),
+    expect.stringContaining('3 déc.'),
+    expect.stringContaining('1 déc.'),
+  ])
+  expect(sessions[0]).toHaveTextContent('20 kg × 10')
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/progression')
+})
+
+test('détail d’une seule séance : pas de courbe, invitation à refaire', async () => {
+  await threeSessions()
+  detail('id=squat&mode=poids')
+  expect(await screen.findByText('Tu as commencé à 40 kg le 3 décembre.')).toBeInTheDocument()
+  expect(screen.getByText('Refais-le une fois pour voir ta progression.')).toBeInTheDocument()
+  expect(screen.queryByRole('img')).toBeNull()
+})
+
+test('courbe plate et départ à 0 kg : ni NaN ni Infinity', async () => {
+  await db.workouts.bulkAdd([1, 2, 3].map((d) => w(d, 'terminee', [['dips', [kg(0, 8)]]])))
+  const { container } = detail('id=dips&mode=poids')
+  expect(await screen.findByText('Tu es maintenant à 0 kg : stable.')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'De 0 kg à 0 kg en 3 séances' })).toBeInTheDocument()
+  expect(container.textContent).not.toContain('%')
+  expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
+})
+
+test('150 séances : un seul tracé', async () => {
+  await db.workouts.bulkAdd(Array.from({ length: 150 }, (_, i) => w(i - 140, 'terminee', [['bench', [kg(5 + i * 0.5, 5)]]])))
+  const { container } = detail('id=bench&mode=poids')
+  expect(await screen.findByRole('img', { name: 'De 5 kg à 79,5 kg en 150 séances' })).toBeInTheDocument()
+  const lines = container.querySelectorAll('polyline')
+  expect(lines).toHaveLength(1)
+  expect(lines[0].getAttribute('points')!.split(' ')).toHaveLength(150)
+  expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
+  expect(within(screen.getByRole('list', { name: 'Séances' })).getAllByRole('listitem')).toHaveLength(150)
+})
+
+test('adresse inconnue : message et retour', async () => {
+  await threeSessions()
+  const { unmount } = detail('id=inconnu&mode=poids')
+  expect(await screen.findByText('Pas de séance enregistrée pour cet exercice.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/progression')
+  unmount()
+  detail('id=bench')
+  expect(await screen.findByText('Pas de séance enregistrée pour cet exercice.')).toBeInTheDocument()
+})

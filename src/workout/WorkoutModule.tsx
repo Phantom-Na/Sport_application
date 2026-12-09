@@ -3,9 +3,11 @@ import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
 import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
+import { ExerciseProgressPage } from './ExerciseProgressPage'
 import { JourneyPage } from './JourneyPage'
 import { MyProgrammePage } from './MyProgrammePage'
 import { ProgrammeHome } from './ProgrammeHome'
+import { ProgressionPage } from './ProgressionPage'
 import { WorkoutPage } from './WorkoutPage'
 import { WorkoutSummary } from './WorkoutSummary'
 
@@ -25,6 +27,8 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   }, [path, query])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
   if (path === ROUTES.rank) return <JourneyPage />
+  if (path === ROUTES.progression) return <ProgressionPage />
+  if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />
   if (path === ROUTES.workout) {
     const finished = params.get('fin')
     return finished ? <WorkoutSummary id={finished} /> : <WorkoutPage />

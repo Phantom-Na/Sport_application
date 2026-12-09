@@ -18,7 +18,10 @@ const cardTitles = (container: HTMLElement) => [...container.querySelectorAll('.
 test('base vide : Échelon à Cérès, Mon programme invite à créer son programme', async () => {
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
-  expect(cardTitles(container)).toEqual(['Échelon', 'Mon programme', 'Exercices'])
+  expect(cardTitles(container)).toEqual(['Échelon', 'Mon programme', 'Progression', 'Exercices'])
+  const progression = screen.getByRole('link', { name: /^Progression/ })
+  expect(progression).toHaveAttribute('href', '#/programme/progression')
+  expect(await within(progression).findByText('Termine une séance pour suivre tes charges')).toBeInTheDocument()
   const rank = screen.getByRole('link', { name: /^Échelon/ })
   expect(rank).toHaveAttribute('href', '#/programme/echelon')
   expect(await within(rank).findByText(/Cérès · 1 sur 12 · 0\sXP/)).toBeInTheDocument()
@@ -46,6 +49,14 @@ test('base remplie : échelon atteint et « 2 / 3 séances cette semaine »', as
   const rank = screen.getByRole('link', { name: /^Échelon/ })
   expect(within(rank).getByText(/Pluton · 2 sur 12 · 600\sXP/)).toBeInTheDocument()
   expect(rank.querySelector('[data-planet="Pluton"]')).not.toBeNull()
+  // Toujours 60 kg au développé couché (50 kg le 8) : pas d'écart positif.
+  expect(within(screen.getByRole('link', { name: /^Progression/ })).getByText('1 exercice suivi')).toBeInTheDocument()
+})
+
+test('Progression : la meilleure progression sur la carte', async () => {
+  await db.workouts.bulkAdd([w(1, 'terminee', [['bench', [kg(10, 10)]], ['row', [kg(30, 10)]]]), w(3, 'terminee', [['bench', [kg(20, 10)]], ['row', [kg(32.5, 10)]]])])
+  home()
+  expect(await screen.findByText('Meilleure progression : bench +10 kg')).toBeInTheDocument()
 })
 
 test('chemin inconnu sous Programme : l’accueil', () => {

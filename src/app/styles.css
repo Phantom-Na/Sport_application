@@ -292,6 +292,22 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .totals { display: flex; justify-content: space-around; text-align: center; }
 .totals > span { display: flex; flex-direction: column; }
 .totals strong { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; }
+/* Progression des charges */
+.progress-list, .session-history { list-style: none; padding: 4px 16px; }
+.progress-list > li + li, .session-history > li + li { border-top: 1px solid var(--border); }
+.progress-list a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 0; color: var(--text); text-decoration: none; }
+.progress-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.progress-delta { font-weight: 700; white-space: nowrap; flex: none; }
+.progress-delta.up { color: var(--accent); }
+.progress-delta.down { color: var(--danger); }
+.progress-delta.flat { color: var(--muted); font-weight: 600; }
+.progress-chevron { font-size: 24px; font-weight: 700; color: var(--accent); flex: none; }
+.session-history > li { display: flex; gap: 12px; padding: 10px 0; }
+.session-history > li > span:first-child { width: 72px; flex: none; }
+.load-chart { width: 100%; height: auto; display: block; }
+.load-chart .axis { font-size: 11px; fill: var(--muted); }
+.load-chart .grid { stroke: var(--border); stroke-dasharray: 3 4; }
+
 .journey { list-style: none; padding: 4px 16px; }
 .journey > li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .journey > li:first-child { border-top: 0; }
