@@ -99,7 +99,7 @@ export function WorkoutSummary({ id }: { id: string }) {
           </div>
         )}
       </section>
-      <RankCard xp={progress.totalXp} />
+      <RankCard xp={progress.totalXp} link />
       <button type="button" className="primary wide" onClick={() => navigate(ROUTES.myProgramme)}>Terminer</button>
       {after > before && !closed && <NewRank rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
     </main>

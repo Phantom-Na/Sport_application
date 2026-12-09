@@ -4,18 +4,18 @@ import { ROUTES } from '../app/router'
 import { fmt, plural, shortDate } from './format'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, computeProgress } from './progress'
-import { XpBar, rankShare } from './RankCard'
+import { RankCard, XpBar, rankShare } from './RankCard'
 import { useProgramData } from './useProgramData'
 
 const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
 
-/** Parcours des 12 échelons (maquette 5). */
+/** Sous-onglet Échelon : l'échelon actuel, les totaux et le parcours des 12 planètes (maquette 5). */
 export function JourneyPage() {
   const data = useProgramData()
   return (
     <main className="page" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.myProgramme} />
-      <PageHeader title="Ton parcours" from={ROUTES.journey} />
+      <BackLink to={ROUTES.programme} />
+      <PageHeader title="Échelon" from={ROUTES.rank} />
       {data && <Journey workouts={data.workouts} />}
     </main>
   )
@@ -27,6 +27,7 @@ function Journey({ workouts }: { workouts: Workout[] }) {
   const last = PLANETS.length - 1
   return (
     <>
+      <RankCard xp={totalXp} />
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
         <span><strong>{sessions}</strong><span className="muted small">{plural(sessions, 'séance').replace(/^\d+ /, '')}</span></span>

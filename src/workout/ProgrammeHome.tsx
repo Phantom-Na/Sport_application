@@ -2,6 +2,7 @@ import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { EXERCISE_COUNT, MUSCLE_GROUP_COUNT } from '../programme/libraryStats'
 import { Planet } from './Planet'
+import { fmt } from './format'
 import { PLANETS, computeProgress, weekSessions } from './progress'
 import { useProgramData } from './useProgramData'
 
@@ -10,7 +11,9 @@ export const weekLine = (done: number, goal: number) => `${done} / ${goal} séan
 /** Accueil de l'onglet Programme : aucun sous-onglet ne s'ouvre d'office. */
 export function ProgrammeHome() {
   const data = useProgramData()
-  const planet = PLANETS[data ? computeProgress(data.workouts).rank : 0]
+  const progress = data ? computeProgress(data.workouts) : undefined
+  const rank = progress?.rank ?? 0
+  const planet = PLANETS[rank]
   const running = data?.workouts.find((w) => w.status === 'en-cours')
   return (
     <main className="page">
@@ -21,11 +24,17 @@ export function ProgrammeHome() {
         </a>
       )}
       <div className="hub">
-        <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
+        <a className="hub-card" href={`#${ROUTES.rank}`}>
           <Planet name={planet} size={52} />
           <span className="hub-text">
+            <strong>Échelon</strong>
+            {progress && <span>{`${planet} · ${rank + 1} sur ${PLANETS.length} · ${fmt(progress.totalXp)} XP`}</span>}
+          </span>
+          <span className="hub-chevron" aria-hidden="true">›</span>
+        </a>
+        <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
+          <span className="hub-text">
             <strong>Mon programme</strong>
-            <span>Échelon {planet}</span>
             {data && <span>{data.sessions.length === 0 ? 'Crée ton programme' : weekLine(weekSessions(data.workouts, new Date()), data.goal)}</span>}
           </span>
           <span className="hub-chevron" aria-hidden="true">›</span>

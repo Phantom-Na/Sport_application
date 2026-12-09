@@ -54,6 +54,7 @@ test('séance de 1 exercice × 3 séries validées → « Terminer » → +100 X
   expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
   expect(screen.getByText('+100 XP')).toBeInTheDocument()
   expect(screen.getByText('Pecs · 3 séries sur 3 · 0 min')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Voir tous les échelons/ })).toHaveAttribute('href', '#/programme/echelon')
   expect(screen.queryByRole('dialog')).toBeNull()
   await tap('Terminer')
   expect(location.hash).toBe('#/programme/mon-programme')

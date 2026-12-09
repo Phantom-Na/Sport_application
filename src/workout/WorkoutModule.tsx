@@ -24,7 +24,7 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
     window.scrollTo(0, 0)
   }, [path, query])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
-  if (path === ROUTES.journey) return <JourneyPage />
+  if (path === ROUTES.rank) return <JourneyPage />
   if (path === ROUTES.workout) {
     const finished = params.get('fin')
     return finished ? <WorkoutSummary id={finished} /> : <WorkoutPage />

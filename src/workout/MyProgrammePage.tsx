@@ -5,8 +5,7 @@ import type { ProgramSession } from '../db/types'
 import { lastDoneLabel, nextSession } from './cycle'
 import { plural, sessionSummary } from './format'
 import { setWeeklyGoal } from './programRepo'
-import { computeProgress, weekBonusEarned, weekSessions } from './progress'
-import { RankCard } from './RankCard'
+import { weekBonusEarned, weekSessions } from './progress'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { startWorkout } from './workoutRepo'
 
@@ -66,24 +65,19 @@ export function MyProgrammePage() {
 function MyProgrammeBody({ data }: { data: ProgramData }) {
   const [chosen, setChosen] = useState<string>()
   const now = new Date()
-  const progress = computeProgress(data.workouts)
   const running = data.workouts.find((w) => w.status === 'en-cours')
   const next = nextSession(data.sessions, data.workouts)
 
   if (data.sessions.length === 0)
     return (
-      <>
-        <RankCard xp={progress.totalXp} link />
-        <section className="card">
-          <p>Ton programme est la suite de séances que tu enchaînes, dans l'ordre, à ton rythme. Chaque séance terminée te rapporte de l'expérience.</p>
-          <a className="button-link primary" href={`#${ROUTES.myProgrammeEdit}`}>Crée ta première séance</a>
-        </section>
-      </>
+      <section className="card">
+        <p>Ton programme est la suite de séances que tu enchaînes, dans l'ordre, à ton rythme. Chaque séance terminée te rapporte de l'expérience.</p>
+        <a className="button-link primary" href={`#${ROUTES.myProgrammeEdit}`}>Crée ta première séance</a>
+      </section>
     )
 
   return (
     <>
-      <RankCard xp={progress.totalXp} link />
       <WeekCard done={weekSessions(data.workouts, now)} goal={data.goal} earned={weekBonusEarned(data.workouts, now)} />
       {running ? (
         <section className="card" aria-labelledby="running-title">

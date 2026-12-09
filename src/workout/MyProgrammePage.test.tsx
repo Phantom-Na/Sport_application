@@ -21,15 +21,13 @@ afterEach(() => vi.useRealTimers())
 
 const open = (path: string = ROUTES.myProgramme) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
 
-test('base vide : Cérès à 0 XP et « Crée ta première séance »', async () => {
+test('base vide : « Crée ta première séance », sans échelon', async () => {
   open()
   expect(screen.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
   expect(await screen.findByRole('link', { name: 'Crée ta première séance' })).toHaveAttribute('href', '#/programme/mon-programme/modifier')
-  const rank = screen.getByRole('link', { name: /Voir ton parcours/ })
-  expect(rank).toHaveAttribute('href', '#/programme/mon-programme/parcours')
-  expect(rank).toHaveTextContent('Cérès')
-  expect(rank).toHaveTextContent(/0 XP · encore 400 XP avant Pluton/)
+  expect(screen.queryByText(/Ton échelon/)).toBeNull()
+  expect(screen.queryByText(/Cérès/)).toBeNull()
   expect(screen.queryByRole('button', { name: 'Commencer' })).toBeNull()
 })
 
@@ -40,6 +38,8 @@ test('prochaine séance, puis « Commencer » crée la séance en cours et ouvre
   const next = (await screen.findByRole('heading', { name: 'Prochaine séance' })).closest('section')!
   expect(within(next).getByText('Dos / Biceps')).toBeInTheDocument()
   expect(within(next).getByText('1 exercice · 3 séries')).toBeInTheDocument()
+  expect(screen.queryByText(/Ton échelon/)).toBeNull()
+  expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('Cette semaine')
   const cycle = screen.getByRole('list', { name: 'Ton cycle' })
   expect(within(cycle).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
     expect.stringContaining('Faite hier'),

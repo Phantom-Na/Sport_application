@@ -9,7 +9,7 @@ export const ROUTES = {
   myProgramme: '/programme/mon-programme',
   myProgrammeEdit: '/programme/mon-programme/modifier',
   pickExercise: '/programme/mon-programme/choisir',
-  journey: '/programme/mon-programme/parcours',
+  rank: '/programme/echelon',
   workout: '/programme/seance',
   meals: '/repas',
   settings: '/reglages',

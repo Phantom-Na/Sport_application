@@ -11,10 +11,10 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-const open = () => render(<WorkoutModule path={ROUTES.journey} params={new URLSearchParams()} />)
+const open = () => render(<WorkoutModule path={ROUTES.rank} params={new URLSearchParams()} />)
 const row = (name: string) => within(screen.getByRole('listitem', { name: new RegExp(name) }))
 
-test('parcours : totaux, dates d’atteinte, échelon actuel et seuils suivants', async () => {
+test('Échelon : carte de l’échelon, totaux, dates d’atteinte, échelon actuel et seuils suivants', async () => {
   // 3 séances + bonus la semaine du 30 nov. (400 XP le 2 déc.), puis un record le 8 déc.
   await db.workouts.bulkAdd([
     w(-0, 'terminee', [['bench', [kg(60, 10)]]]),
@@ -23,9 +23,12 @@ test('parcours : totaux, dates d’atteinte, échelon actuel et seuils suivants'
     w(8, 'terminee', [['bench', [kg(65, 10)]]]),
   ])
   open()
-  expect(screen.getByRole('heading', { level: 1, name: 'Ton parcours' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/mon-programme')
+  expect(screen.getByRole('heading', { level: 1, name: 'Échelon' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
   const totals = await screen.findByRole('group', { name: 'Totaux' })
+  expect(screen.getByText('Ton échelon · 2 sur 12')).toBeInTheDocument()
+  expect(screen.getByText(/510 XP · encore 490 XP avant Lune/)).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Voir tous les échelons/ })).toBeNull()
   expect(totals).toHaveTextContent('510XP au total')
   expect(totals).toHaveTextContent('4séances')
   expect(totals).toHaveTextContent('1record')

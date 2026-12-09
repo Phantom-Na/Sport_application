@@ -25,7 +25,7 @@ export function rankProgressText(xp: number): string {
   return `${fmt(xp)} XP · encore ${fmt(RANK_XP[rank + 1] - xp)} XP avant ${PLANETS[rank + 1]}`
 }
 
-/** Carte « Ton échelon » (maquettes 1 et 3) ; avec `link`, elle ouvre le parcours. */
+/** Carte « Ton échelon » (maquettes 1 et 3) ; avec `link`, elle ouvre le sous-onglet Échelon. */
 export function RankCard({ xp, link = false }: { xp: number; link?: boolean }) {
   const rank = rankOf(xp)
   const content = (
@@ -39,11 +39,11 @@ export function RankCard({ xp, link = false }: { xp: number; link?: boolean }) {
           <span className="muted small">{rankProgressText(xp)}</span>
         </span>
       </span>
-      {link && <span className="rank-link">Voir ton parcours ›</span>}
+      {link && <span className="rank-link">Voir tous les échelons ›</span>}
     </>
   )
   return link ? (
-    <a className="card highlight rank-card" href={`#${ROUTES.journey}`}>
+    <a className="card highlight rank-card" href={`#${ROUTES.rank}`}>
       {content}
     </a>
   ) : (

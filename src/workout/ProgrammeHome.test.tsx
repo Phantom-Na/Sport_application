@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
@@ -13,15 +13,21 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers())
 
 const home = (path: string = ROUTES.programme) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
+const cardTitles = (container: HTMLElement) => [...container.querySelectorAll('.hub-card strong')].map((s) => s.textContent)
 
-test('base vide : Mon programme invite à créer son programme, Cérès, plus de « Bientôt »', async () => {
+test('base vide : Échelon à Cérès, Mon programme invite à créer son programme', async () => {
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Programme' })).toBeInTheDocument()
+  expect(cardTitles(container)).toEqual(['Échelon', 'Mon programme', 'Exercices'])
+  const rank = screen.getByRole('link', { name: /^Échelon/ })
+  expect(rank).toHaveAttribute('href', '#/programme/echelon')
+  expect(await within(rank).findByText(/Cérès · 1 sur 12 · 0\sXP/)).toBeInTheDocument()
+  expect(rank.querySelector('[data-planet="Cérès"]')).not.toBeNull()
   const mine = screen.getByRole('link', { name: /Mon programme/ })
   expect(mine).toHaveAttribute('href', '#/programme/mon-programme')
   expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
-  expect(mine).toHaveTextContent('Cérès')
-  expect(container.querySelector('[data-planet="Cérès"]')).not.toBeNull()
+  expect(mine.querySelector('[data-planet]')).toBeNull()
+  expect(mine).not.toHaveTextContent('Échelon')
   expect(mine).not.toHaveTextContent('Bientôt')
   const library = screen.getByRole('link', { name: /Exercices/ })
   expect(library).toHaveAttribute('href', '#/programme/exercices')
@@ -33,11 +39,13 @@ test('base remplie : échelon atteint et « 2 / 3 séances cette semaine »', as
   await db.programSessions.add({ id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' }] })
   // Semaine précédente : 3 séances + bonus = 400 XP → Pluton ; cette semaine : 2 séances.
   await db.workouts.bulkAdd([w(1, 'terminee'), w(2, 'terminee'), w(3, 'terminee'), w(8, 'terminee', [['bench', [kg(50, 10)]]]), w(9, 'terminee')])
-  const { container } = home()
+  home()
   const mine = screen.getByRole('link', { name: /Mon programme/ })
   expect(await screen.findByText('2 / 3 séances cette semaine')).toBeInTheDocument()
-  expect(mine).toHaveTextContent('Pluton')
-  expect(container.querySelector('[data-planet="Pluton"]')).not.toBeNull()
+  expect(mine).not.toHaveTextContent('Pluton')
+  const rank = screen.getByRole('link', { name: /^Échelon/ })
+  expect(within(rank).getByText(/Pluton · 2 sur 12 · 600\sXP/)).toBeInTheDocument()
+  expect(rank.querySelector('[data-planet="Pluton"]')).not.toBeNull()
 })
 
 test('chemin inconnu sous Programme : l’accueil', () => {
