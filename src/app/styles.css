@@ -55,6 +55,12 @@ input, select {
 input::placeholder { color: #6b7280; }
 input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9rem; }
+/* Étiquette d'un sélecteur de fichier masqué, au style d'un bouton. */
+label.file-button {
+  display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 24px 0 0; padding: 0 16px;
+  border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 1rem; cursor: pointer;
+}
+.sr-only:focus-visible + label.file-button { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card { background: var(--surface); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
 .muted { color: var(--muted); }
 .row { display: flex; gap: 8px; align-items: center; }
@@ -107,7 +113,10 @@ a.back {
 
 /* Poids */
 .weight-chart { width: 100%; height: auto; display: block; }
-.weight-chart .axis { font-size: 10px; fill: var(--muted); }
+.weight-chart .axis { font-size: 11px; fill: var(--muted); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+.legend-line { display: inline-block; width: 16px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--accent); }
+.legend-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: var(--text); }
 .advice { font-weight: 600; margin: 8px 0 0; }
 
 /* Journal de bord : en-tête = la date complète */
@@ -155,7 +164,7 @@ button.square { width: 44px; min-width: 44px; padding: 0; display: flex; align-i
 .stat-label { display: inline; margin: 0; font-family: var(--display); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .stat-value { font-family: var(--display); font-weight: 800; font-size: 22px; }
 input.stat-input {
-  width: 86px; min-height: 36px; padding: 0 2px; border: 0; border-bottom: 1px dashed var(--border-strong); border-radius: 0;
+  width: 86px; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px dashed var(--border-strong); border-radius: 0;
   background: transparent; text-align: center; font-family: var(--display); font-weight: 800; font-size: 22px;
 }
 input.stat-input::placeholder { font-size: 16px; font-weight: 600; text-transform: uppercase; }
@@ -182,10 +191,18 @@ button.icon { min-width: 44px; padding: 0; border: none; background: transparent
 }
 button.entry {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
-  width: 100%; min-height: 40px; border: none; background: none; padding: 0; text-align: left; font-size: 14px; border-radius: 0;
+  width: 100%; min-height: 44px; border: none; background: none; padding: 0; text-align: left; font-size: 14px; border-radius: 0;
 }
 .entry-name { flex: 1; overflow-wrap: anywhere; }
 .entry-edit input { width: 90px; flex: none; }
+/* Ligne en modification : le nom sur toute la largeur, la quantité et les boutons dessous (sinon le nom se tasse lettre par lettre). */
+.list > li.entry-edit { flex-wrap: wrap; justify-content: flex-start; padding: 6px 0; }
+.entry-edit .entry-name { flex: 1 1 100%; }
+.entry-edit button.danger { margin-left: auto; }
+/* Ligne nom + boutons : les boutons passent dessous quand la place manque. */
+.list > li.entry-row { flex-wrap: wrap; padding: 6px 0; }
+.entry-main { flex: 1 1 12em; min-width: 0; display: flex; flex-direction: column; }
+.entry-actions { display: flex; gap: 8px; margin-left: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 button.chip { border-radius: 999px; }
 button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }

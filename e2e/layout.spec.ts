@@ -1,0 +1,75 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// Petit iPhone (SE) : c'est là que les mises en page se tassent.
+test.use({ viewport: { width: 320, height: 640 } })
+
+const per100 = { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }
+const LONG = 'Barre protéinée chocolat noisette'
+
+async function seed(page: Page) {
+  await page.goto('./')
+  await page.evaluate(
+    async ({ per100, LONG }) => {
+      const d = new Date()
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const db: IDBDatabase = await new Promise((ok, ko) => {
+        const r = indexedDB.open('sport')
+        r.onsuccess = () => ok(r.result)
+        r.onerror = () => ko(r.error)
+      })
+      await new Promise<void>((ok, ko) => {
+        const tx = db.transaction(['customFoods', 'meals', 'entries', 'expenditures'], 'readwrite')
+        tx.objectStore('customFoods').put({ id: 'c1', name: LONG, per100 })
+        tx.objectStore('customFoods').put({ id: 'c2', name: 'Shaker whey maison', per100 })
+        tx.objectStore('meals').put({ id: 'm1', date: today, name: 'Déjeuner', time: '12:30' })
+        tx.objectStore('entries').put({ id: 'e1', mealId: 'm1', foodRef: 'ciqual:1', foodName: 'Poulet, filet, cuit', grams: 180, per100, createdAt: Date.now() })
+        tx.objectStore('expenditures').put({ date: today, kcal: 2900 })
+        tx.oncomplete = () => ok()
+        tx.onerror = () => ko(tx.error)
+      })
+      db.close()
+    },
+    { per100, LONG },
+  )
+  await page.reload()
+}
+
+const width = async (page: Page, selector: string, name: string) =>
+  (await page.locator(selector, { hasText: name }).first().boundingBox())?.width ?? 0
+
+test('Mes aliments : les noms longs restent lisibles, pas une lettre par ligne', async ({ page }) => {
+  await seed(page)
+  await page.goto('./#/reglages/aliments')
+  await expect(page.getByText(LONG)).toBeVisible()
+  expect(await width(page, '.entry-name', LONG)).toBeGreaterThan(120)
+  expect(await width(page, '.entry-name', 'Shaker whey maison')).toBeGreaterThan(120)
+})
+
+test('Journal : modifier les grammes garde le nom lisible et les boutons dans l’écran', async ({ page }) => {
+  await seed(page)
+  await page.getByRole('button', { name: 'Modifier Poulet, filet, cuit' }).click()
+  expect(await width(page, '.entry-edit .entry-name', 'Poulet, filet, cuit')).toBeGreaterThan(120)
+  const del = await page.locator('.entry-edit').getByRole('button', { name: 'Supprimer' }).boundingBox()
+  expect(del && del.x + del.width).toBeLessThanOrEqual(320)
+})
+
+test('Journal : la dépense et les lignes d’aliments font au moins 44 px de haut', async ({ page }) => {
+  await seed(page)
+  const input = await page.getByLabel('Dépense totale du jour (kcal)').boundingBox()
+  expect(input?.height).toBeGreaterThanOrEqual(44)
+  const row = await page.getByRole('button', { name: 'Modifier Poulet, filet, cuit' }).boundingBox()
+  expect(row?.height).toBeGreaterThanOrEqual(44)
+})
+
+test('Sauvegarde : « Restaurer une sauvegarde » est un vrai bouton qui ouvre le choix du fichier', async ({ page }) => {
+  await page.goto('./#/reglages/sauvegarde')
+  const button = page.getByText('Restaurer une sauvegarde', { exact: true })
+  const box = await button.boundingBox()
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+  expect(box?.width).toBeGreaterThan(200)
+  // Le sélecteur natif (« Choisir un fichier ») n'est plus visible…
+  expect((await page.locator('#restore-input').boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
+  // …mais toucher le bouton ouvre toujours le choix du fichier.
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button.click()])
+  expect(chooser.isMultiple()).toBe(false)
+})

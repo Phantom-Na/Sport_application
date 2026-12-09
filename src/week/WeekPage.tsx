@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { fmtInt } from '../journal/format'
-import { addDays, weekdayMondayFirst } from '../lib/dates'
+import { addDays, toLocalDateKey, weekdayMondayFirst } from '../lib/dates'
 import { useTargets } from '../profile/profileRepo'
 import { loadWeek } from './weekSummary'
 
@@ -25,7 +26,8 @@ export function WeekPage({ endDate }: { endDate: string }) {
 
   return (
     <main className="page">
-      <h1>7 derniers jours</h1>
+      <BackLink to={endDate === toLocalDateKey(new Date()) ? ROUTES.today : `${ROUTES.today}?d=${endDate}`} />
+      <PageHeader title="7 derniers jours" from={`${ROUTES.week}?d=${endDate}`} />
       <p className="muted">
         Du {dayLabel(addDays(endDate, -6))} au {dayLabel(endDate)} · {loggedCount}/7 jours notés
       </p>

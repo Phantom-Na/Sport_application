@@ -31,7 +31,15 @@ test('surplus affiché', async () => {
   await addEntry(mealId, { ref: 'ciqual:1', name: 'Gros plat', per100: { kcal: 2150, protein: 100, carbs: 200, fat: 50 }, source: 'ciqual' }, 100)
   await setExpenditure('2026-11-20', 3050)
   render(<TodayPage />)
-  expect(await screen.findByText('Surplus du jour : −900 kcal')).toBeInTheDocument()
+  expect(await screen.findByText('Déficit du jour : 900 kcal')).toBeInTheDocument()
+})
+
+test('surplus positif affiché avec son signe', async () => {
+  const mealId = await createMeal('2026-11-20', 'Déjeuner', '12:45')
+  await addEntry(mealId, { ref: 'ciqual:1', name: 'Gros plat', per100: { kcal: 3350, protein: 100, carbs: 200, fat: 50 }, source: 'ciqual' }, 100)
+  await setExpenditure('2026-11-20', 3050)
+  render(<TodayPage />)
+  expect(await screen.findByText('Surplus du jour : +300 kcal')).toBeInTheDocument()
 })
 
 test('saisie de la dépense', async () => {

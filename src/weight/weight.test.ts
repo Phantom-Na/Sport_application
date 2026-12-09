@@ -22,7 +22,7 @@ test('trop rapide', () => expect(rhythmAdvice(weeks([75, 75.5, 76]))?.kind).toBe
 test('perte de poids → trop lent', () => expect(rhythmAdvice(weeks([75, 74.8, 74.6]))?.kind).toBe('too_slow'))
 test('pourcentage calculé', () => expect(rhythmAdvice(weeks([75, 75.3, 75.6]))?.pctPerWeek).toBeCloseTo(0.4))
 test('messages', () => {
-  expect(RHYTHM_MESSAGES.too_slow).toBe('Prise trop lente : envisage +100 à 150 kcal')
-  expect(RHYTHM_MESSAGES.too_fast).toBe('Prise trop rapide : envisage −100 à 150 kcal')
+  expect(RHYTHM_MESSAGES.too_slow).toBe('Prise trop lente : mange 100 à 150 kcal de plus par jour')
+  expect(RHYTHM_MESSAGES.too_fast).toBe('Prise trop rapide : mange 100 à 150 kcal de moins par jour')
   expect(RHYTHM_MESSAGES.on_track).toBe('Rythme dans la cible (+0,25 % à +0,5 % par semaine)')
 })

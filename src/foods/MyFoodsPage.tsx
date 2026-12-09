@@ -34,15 +34,19 @@ export function MyFoodsPage() {
       ) : (
         <ul className="list">
           {foods.map((f) => (
-            <li key={f.id}>
-              <span className="entry-name">{f.name}</span>
-              <span className="muted small">{Math.round(f.per100.kcal)} kcal / 100 g</span>
-              <button aria-label={`Modifier ${f.name}`} onClick={() => setEditing(f)}>
-                Modifier
-              </button>
-              <button className="danger" aria-label={`Supprimer ${f.name}`} onClick={() => onDelete(f)}>
-                Supprimer
-              </button>
+            <li key={f.id} className="entry-row">
+              <span className="entry-main">
+                <span className="entry-name">{f.name}</span>
+                <span className="muted small">{Math.round(f.per100.kcal)} kcal / 100 g</span>
+              </span>
+              <span className="entry-actions">
+                <button aria-label={`Modifier ${f.name}`} onClick={() => setEditing(f)}>
+                  Modifier
+                </button>
+                <button className="danger" aria-label={`Supprimer ${f.name}`} onClick={() => onDelete(f)}>
+                  Supprimer
+                </button>
+              </span>
             </li>
           ))}
         </ul>

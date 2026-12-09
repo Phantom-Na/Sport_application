@@ -30,3 +30,12 @@ test('avec cibles : kcal et protéines rapportées à la cible', async () => {
   await vi.waitFor(() => expect(monday).toHaveTextContent('260 / 3 000 kcal'))
   expect(monday).toHaveTextContent('P 5 / 150 g')
 })
+
+test('retour vers le jour affiché et roue des réglages', async () => {
+  render(<WeekPage endDate="2026-12-03" />)
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/aujourdhui?d=2026-12-03')
+  expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute(
+    'href',
+    `#/reglages?retour=${encodeURIComponent('/aujourdhui/semaine?d=2026-12-03')}`,
+  )
+})

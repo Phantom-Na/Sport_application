@@ -4,8 +4,8 @@ import { addDays, daysBetween, weekdayMondayFirst } from '../lib/dates'
 export type RhythmKind = 'too_slow' | 'on_track' | 'too_fast'
 
 export const RHYTHM_MESSAGES: Record<RhythmKind, string> = {
-  too_slow: 'Prise trop lente : envisage +100 à 150 kcal',
-  too_fast: 'Prise trop rapide : envisage −100 à 150 kcal',
+  too_slow: 'Prise trop lente : mange 100 à 150 kcal de plus par jour',
+  too_fast: 'Prise trop rapide : mange 100 à 150 kcal de moins par jour',
   on_track: 'Rythme dans la cible (+0,25 % à +0,5 % par semaine)',
 }
 

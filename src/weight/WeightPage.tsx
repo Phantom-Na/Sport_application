@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { RHYTHM_MESSAGES, rhythmAdvice, weeklyAverages } from './weight'
+import type { WeighIn } from '../db/types'
 import { addWeighIn, deleteWeighIn, listWeighIns } from './weightRepo'
 import { WeightChart } from './WeightChart'
 
@@ -18,6 +19,11 @@ export function WeightPage() {
   const kg = parseDecimal(kgText)
   const averages = weeklyAverages(weighIns)
   const advice = rhythmAdvice(averages)
+
+  const onDelete = async (w: WeighIn) => {
+    if (!window.confirm(`Supprimer la pesée du ${fmtDate(w.date)} (${fmtKg(w.kg)}) ?`)) return
+    await deleteWeighIn(w.id)
+  }
 
   const onAdd = async () => {
     if (kg === null || !date) return
@@ -58,7 +64,7 @@ export function WeightPage() {
             <li key={w.id}>
               <span>{fmtDate(w.date)}</span>
               <strong>{fmtKg(w.kg)}</strong>
-              <button className="danger" aria-label={`Supprimer la pesée du ${fmtDate(w.date)}`} onClick={() => deleteWeighIn(w.id)}>
+              <button className="danger" aria-label={`Supprimer la pesée du ${fmtDate(w.date)}`} onClick={() => onDelete(w)}>
                 Supprimer
               </button>
             </li>

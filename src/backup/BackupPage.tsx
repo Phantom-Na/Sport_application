@@ -62,10 +62,11 @@ export function BackupPage() {
       <button className="primary" onClick={onExport} disabled={busy}>
         Exporter mes données
       </button>
-      <label htmlFor="restore-input" style={{ marginTop: 24 }}>
+      {/* Le sélecteur natif (« Choisir un fichier ») reste dans la page pour VoiceOver, mais c'est l'étiquette, au style d'un bouton, qu'on touche. */}
+      <input id="restore-input" className="sr-only" type="file" accept="application/json,.json" onChange={onRestore} />
+      <label htmlFor="restore-input" className="file-button">
         Restaurer une sauvegarde
       </label>
-      <input id="restore-input" type="file" accept="application/json,.json" onChange={onRestore} />
       {message && (
         <p role="status" className="card">
           {message}

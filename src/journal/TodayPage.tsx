@@ -69,9 +69,14 @@ function SummaryStats({ date, eaten, targetKcal }: { date: string; eaten: number
           />
         </div>
       </div>
-      {stored != null && <p className="surplus">Surplus du jour : {fmtSigned(eaten - stored)} kcal</p>}
+      {stored != null && <Balance diff={Math.round(eaten - stored)} />}
     </>
   )
+}
+
+/** Écart entre ce que tu as mangé et ta dépense : « Déficit » tant que tu n'as pas couvert ta dépense, plutôt qu'un surplus négatif. */
+function Balance({ diff }: { diff: number }) {
+  return <p className="surplus">{diff < 0 ? `Déficit du jour : ${fmtInt(-diff)} kcal` : `Surplus du jour : ${fmtSigned(diff)} kcal`}</p>
 }
 
 export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
