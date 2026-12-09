@@ -119,3 +119,53 @@ test('double toucher sur « Valider » : le second toucher ne modifie pas la sé
   await expect(page.getByRole('textbox', { name: 'Poids' })).toHaveValue('20')
   await expect(page.getByRole('button', { name: /Corriger la série 3/ })).toHaveCount(0)
 })
+
+test('progression : deux séances à 20 puis 22,5 kg, la courbe et l’écart apparaissent', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  await page.goto('./#/programme/mon-programme')
+  await page.getByRole('link', { name: 'Crée ta première séance' }).click()
+  await page.getByLabel('Nom de la nouvelle séance').fill('Pecs')
+  await page.getByRole('button', { name: 'Créer' }).click()
+  await page.getByRole('link', { name: '+ Ajouter un exercice' }).click()
+  await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill('developpe couche')
+  await page.getByRole('button', { name: 'Ajouter Développé couché à la barre', exact: true }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+
+  const session = async (weight?: string) => {
+    await page.getByRole('button', { name: 'Commencer' }).click()
+    for (const n of [1, 2, 3]) {
+      await expect(page.locator('[inert]')).toHaveCount(0)
+      if (weight) await page.getByRole('textbox', { name: 'Poids' }).fill(weight)
+      await page.getByRole('button', { name: `Valider la série ${n}` }).click()
+      if (n < 3) await expect(page.getByRole('button', { name: new RegExp(`Corriger la série ${n} :`) })).toBeVisible()
+    }
+    await expect(page.getByText('Toutes les séries sont faites')).toBeVisible()
+    await page.getByRole('button', { name: 'Terminer la séance' }).click()
+    await expect(page.getByRole('heading', { name: 'Séance terminée' })).toBeVisible()
+    await page.getByRole('button', { name: 'Terminer' }).click()
+  }
+  await session()
+  await session('22,5')
+
+  await page.goto('./#/programme')
+  await expect(page.locator('.hub-card strong')).toHaveText(['Échelon', 'Mon programme', 'Progression', 'Exercices'])
+  await expect(page.getByRole('link', { name: /^Progression/ })).toContainText('Meilleure progression : Développé couché à la barre +2,5 kg')
+  expect(await noOverflow()).toBe(true)
+
+  await page.getByRole('link', { name: /^Échelon/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Échelon' })).toBeVisible()
+  await page.getByRole('link', { name: '‹ Retour' }).click()
+
+  await page.getByRole('link', { name: /^Progression/ }).click()
+  const row = page.getByRole('list', { name: 'Exercices suivis' }).getByRole('link').first()
+  await expect(row).toContainText('Développé couché à la barre')
+  await expect(row).toContainText('20 kg → 22,5 kg')
+  await expect(row).toContainText('+2,5 kg')
+  expect(await noOverflow()).toBe(true)
+  await row.click()
+  await expect(page.getByRole('img', { name: /De 20 kg à 22,5 kg en 2 séances/ })).toBeVisible()
+  await expect(page.getByText('Tu es maintenant à 22,5 kg : +2,5 kg (+13 %).')).toBeVisible()
+  expect(await noOverflow()).toBe(true)
+})
