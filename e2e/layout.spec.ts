@@ -18,7 +18,11 @@ async function seed(page: Page) {
         r.onerror = () => ko(r.error)
       })
       await new Promise<void>((ok, ko) => {
-        const tx = db.transaction(['customFoods', 'meals', 'entries', 'expenditures'], 'readwrite')
+        const tx = db.transaction(['profile', 'customFoods', 'meals', 'entries', 'expenditures'], 'readwrite')
+        tx.objectStore('profile').put({
+          id: 'me', sex: 'male', birthDate: '1995-05-10', heightCm: 180, activity: 'moderate', surplusKcal: 300, proteinGPerKg: 2, fatPct: 25,
+          targets: { kcal: 3100, protein: 150, carbs: 400, fat: 86 }, manualTargets: false,
+        })
         tx.objectStore('customFoods').put({ id: 'c1', name: LONG, per100 })
         tx.objectStore('customFoods').put({ id: 'c2', name: 'Shaker whey maison', per100 })
         tx.objectStore('meals').put({ id: 'm1', date: today, name: 'Déjeuner', time: '12:30' })
@@ -59,6 +63,14 @@ test('Journal : la dépense et les lignes d’aliments font au moins 44 px de ha
   expect(input?.height).toBeGreaterThanOrEqual(44)
   const row = await page.getByRole('button', { name: 'Modifier Poulet, filet, cuit' }).boundingBox()
   expect(row?.height).toBeGreaterThanOrEqual(44)
+})
+
+test('Journal : « Reste » et la dépense sont alignés à la même hauteur', async ({ page }) => {
+  await seed(page)
+  const reste = await page.locator('.stat-value').first().boundingBox()
+  const depense = await page.getByLabel('Dépense totale du jour (kcal)').boundingBox()
+  const centre = (b: { y: number; height: number } | null) => (b ? b.y + b.height / 2 : 0)
+  expect(Math.abs(centre(reste) - centre(depense))).toBeLessThanOrEqual(3)
 })
 
 test('Sauvegarde : « Restaurer une sauvegarde » est un vrai bouton qui ouvre le choix du fichier', async ({ page }) => {

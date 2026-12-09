@@ -158,7 +158,7 @@ button.square { width: 44px; min-width: 44px; padding: 0; display: flex; align-i
 .summary-kcal { margin: 0; font-family: var(--display); font-weight: 600; font-size: 20px; text-transform: uppercase; color: var(--muted); }
 .summary-kcal strong { font-size: 52px; font-weight: 800; color: var(--accent); }
 .summary .small { margin: 0; text-align: center; }
-.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--border); padding-top: 10px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; border-top: 1px solid var(--border); padding-top: 10px; }
 .stat { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
 .stat + .stat { border-left: 1px solid var(--border); }
 .stat-label { display: inline; margin: 0; font-family: var(--display); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }

@@ -33,7 +33,8 @@ export function WeightChart({ weighIns, averages }: { weighIns: WeighIn[]; avera
         <text x={0} y={y(hi)} dominantBaseline="middle" className="axis">
           {fmtKg(hi)}
         </text>
-        {lo !== hi && (
+        {/* Graduation basse seulement si elle se lit à part : pas de doublon « 72,3 kg » ni de textes superposés. */}
+        {fmtKg(lo) !== fmtKg(hi) && y(lo) - y(hi) >= 12 && (
           <text x={0} y={y(lo)} dominantBaseline="middle" className="axis">
             {fmtKg(lo)}
           </text>

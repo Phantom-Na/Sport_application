@@ -56,3 +56,13 @@ test('courbe : graduations en vrais kilos avec virgule, dates aux extrémités, 
   expect(screen.getByText('Chaque pesée')).toBeInTheDocument()
   expect(screen.getByText('Moyenne de la semaine')).toBeInTheDocument()
 })
+
+test('courbe : deux pesées presque égales → une seule graduation, pas de textes superposés', async () => {
+  await db.weighIns.bulkAdd([
+    { id: 'a', date: '2026-11-30', kg: 72.25 },
+    { id: 'b', date: '2026-12-01', kg: 72.3 },
+  ])
+  render(<WeightPage />)
+  const chart = await screen.findByRole('img', { name: /^Courbe de poids/ })
+  expect(within(chart).getAllByText(/kg$/)).toHaveLength(1)
+})
