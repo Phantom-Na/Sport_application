@@ -1,7 +1,7 @@
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import type { Workout } from '../db/types'
-import { exerciseProgressList, formatDelta, formatValue, type ExerciseProgress } from './loadProgress'
+import { exerciseProgressList, formatDelta, formatValue, spokenDelta, spokenValue, type ExerciseProgress } from './loadProgress'
 import { useProgramData } from './useProgramData'
 
 const progressionHref = (p: Pick<ExerciseProgress, 'exerciseId' | 'mode'>) =>
@@ -42,8 +42,8 @@ function ProgressionList({ workouts }: { workouts: Workout[] }) {
               ) : (
                 <>
                   <span className="muted small" aria-hidden="true">{`${formatValue(p.mode, p.start)} → ${formatValue(p.mode, p.current)}`}</span>
-                  {/* Espaces autour : le nom lu par VoiceOver ne colle pas les mots voisins. */}
-                  <span className="sr-only">{` de ${formatValue(p.mode, p.start)} à ${formatValue(p.mode, p.current)} `}</span>
+                  {/* Ce que lit VoiceOver, unités en toutes lettres ; espaces autour pour ne pas coller les mots voisins. */}
+                  <span className="sr-only">{` de ${spokenValue(p.mode, p.start)} à ${spokenValue(p.mode, p.current)}, ${spokenDelta(p.mode, p.delta)} `}</span>
                 </>
               )}
             </span>
@@ -59,9 +59,9 @@ function ProgressionList({ workouts }: { workouts: Workout[] }) {
 function Delta({ progress: p }: { progress: ExerciseProgress }) {
   const trend = p.delta > 0 ? 'up' : p.delta < 0 ? 'down' : 'flat'
   return (
-    <span className={`progress-delta ${trend}`}>
+    <span className={`progress-delta ${trend}`} aria-hidden="true">
       {formatDelta(p.mode, p.delta)}
-      {trend !== 'flat' && <span aria-hidden="true">{trend === 'up' ? ' ▲' : ' ▼'}</span>}
+      {trend !== 'flat' && (trend === 'up' ? ' ▲' : ' ▼')}
     </span>
   )
 }

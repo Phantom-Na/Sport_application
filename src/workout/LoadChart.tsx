@@ -1,10 +1,13 @@
 import { plural, shortDate } from './format'
-import { formatValue, type ExerciseProgress } from './loadProgress'
+import { formatValue, spokenValue, type ExerciseProgress } from './loadProgress'
 
 const W = 320
 const H = 180
-/** Place des graduations, ancrées au bord gauche : « 1 min 30 s » ou « 142,25 kg » tiennent sans être coupés. */
-const LEFT = 66
+/** Place minimale des graduations, ancrées au bord gauche : « 1 min 30 s » ou « 142,25 kg » tiennent sans être coupés. */
+const MIN_LEFT = 66
+/** Largeur d'un caractère des graduations (police de 11 unités), arrondie au-dessus, et écart avant la courbe. */
+const CHAR_WIDTH = 6
+const LABEL_GAP = 8
 const RIGHT = 10
 const TOP = 12
 const BOTTOM = 26
@@ -20,18 +23,20 @@ export function LoadChart({ progress }: { progress: ExerciseProgress }) {
   // Courbe plate : on élargit l'échelle d'une unité de chaque côté pour la placer au milieu.
   const min = low === high ? low - 1 : low
   const max = low === high ? high + 1 : high
+  const levels = low === high ? [low] : [high, low]
+  // Une graduation plus longue (« 100 min 30 s ») pousse la courbe à droite au lieu de la chevaucher.
+  const LEFT = Math.max(MIN_LEFT, ...levels.map((v) => formatValue(mode, v).length * CHAR_WIDTH + LABEL_GAP))
   const last = points.length - 1
   const x = (i: number) => LEFT + (last === 0 ? 0 : i / last) * (W - LEFT - RIGHT)
   const y = (v: number) => TOP + (1 - (v - min) / (max - min)) * (H - TOP - BOTTOM)
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
   const now = new Date()
-  const levels = low === high ? [low] : [high, low]
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       className="load-chart"
       role="img"
-      aria-label={`De ${formatValue(mode, start)} à ${formatValue(mode, current)} en ${plural(points.length, 'séance')}`}
+      aria-label={`De ${spokenValue(mode, start)} à ${spokenValue(mode, current)} en ${plural(points.length, 'séance')}`}
     >
       {levels.map((v) => (
         <g key={v}>

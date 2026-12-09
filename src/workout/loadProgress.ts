@@ -1,5 +1,5 @@
 import type { LogMode, Workout, WorkoutSet } from '../db/types'
-import { formatSeconds } from './format'
+import { formatSeconds, plural } from './format'
 import { bestSet, finishedInOrder, historyKey } from './progress'
 
 /** Une séance finie pour un exercice : sa charge (poids, répétitions ou durée max) et ses séries. */
@@ -101,4 +101,25 @@ export function formatPercent(start: number, delta: number): string | undefined 
   const pct = Math.round(Math.abs((delta / start) * 100))
   if (pct === 0) return undefined
   return `${delta > 0 ? '+' : '−'}${pct} %`
+}
+
+/** « 1 minute 30 secondes » : la durée telle que VoiceOver doit la lire. */
+function spokenSeconds(total: number): string {
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  if (m === 0) return plural(s, 'seconde')
+  return s ? `${plural(m, 'minute')} ${plural(s, 'seconde')}` : plural(m, 'minute')
+}
+
+/** Valeur lue par VoiceOver, sans abréviation : « 9 répétitions », « 1 minute 30 secondes », « 22,5 kg ». */
+export function spokenValue(mode: LogMode, value: number): string {
+  if (mode === 'reps') return plural(value, 'répétition')
+  if (mode === 'duree') return spokenSeconds(value)
+  return formatValue(mode, value)
+}
+
+/** Écart lu par VoiceOver : « +5 répétitions », « stable ». */
+export function spokenDelta(mode: LogMode, delta: number): string {
+  if (delta === 0) return 'stable'
+  return `${delta > 0 ? '+' : '−'}${spokenValue(mode, Math.abs(delta))}`
 }

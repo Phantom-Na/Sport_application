@@ -119,7 +119,7 @@ test('adresse inconnue : message et retour', async () => {
 test('axe gauche : libellés longs ancrés au bord, la courbe commence après eux', async () => {
   await db.workouts.bulkAdd([w(1, 'terminee', [['plank', [{ seconds: 45, at: '' }], 'duree']]), w(2, 'terminee', [['plank', [{ seconds: 90, at: '' }], 'duree']])])
   const { container } = detail('id=plank&mode=duree')
-  await screen.findByRole('img', { name: 'De 45 s à 1 min 30 s en 2 séances' })
+  await screen.findByRole('img', { name: 'De 45 secondes à 1 minute 30 secondes en 2 séances' })
   const labels = [...container.querySelectorAll('text.axis.level')]
   expect(labels.map((t) => t.textContent)).toEqual(['1 min 30 s', '45 s'])
   for (const t of labels) {
@@ -135,4 +135,26 @@ test('détail en répétitions sans pourcentage : un seul point final', async ()
   await db.workouts.bulkAdd([w(1, 'terminee', [['pullup', [{ at: '' }], 'reps']]), w(2, 'terminee', [['pullup', [{ reps: 4, at: '' }], 'reps']])])
   detail('id=pullup&mode=reps')
   expect(await screen.findByText('Tu es maintenant à 4 rép. : +4 rép.')).toBeInTheDocument()
+})
+
+test('VoiceOver : répétitions en toutes lettres dans la liste et la courbe', async () => {
+  await db.workouts.bulkAdd([w(1, 'terminee', [['pullup', [{ reps: 4, at: '' }], 'reps']]), w(2, 'terminee', [['pullup', [{ reps: 9, at: '' }], 'reps']])])
+  const { unmount } = list()
+  const [row] = within(await screen.findByRole('list', { name: 'Exercices suivis' })).getAllByRole('link')
+  expect(row).toHaveAccessibleName(expect.stringContaining('de 4 répétitions à 9 répétitions'))
+  expect(row).toHaveAccessibleName(expect.stringContaining('+5 répétitions'))
+  expect(row).not.toHaveAccessibleName(expect.stringContaining('rép.'))
+  unmount()
+  detail('id=pullup&mode=reps')
+  expect(await screen.findByRole('img', { name: 'De 4 répétitions à 9 répétitions en 2 séances' })).toBeInTheDocument()
+})
+
+test('axe gauche : une durée de plus de 100 minutes ne chevauche pas la courbe', async () => {
+  await db.workouts.bulkAdd([w(1, 'terminee', [['plank', [{ seconds: 45, at: '' }], 'duree']]), w(2, 'terminee', [['plank', [{ seconds: 6030, at: '' }], 'duree']])])
+  const { container } = detail('id=plank&mode=duree')
+  await screen.findByRole('img')
+  expect(container.querySelector('text.axis.level')!.textContent).toBe('100 min 30 s')
+  // 12 caractères à environ 6 unités chacun, plus un écart avant le premier point.
+  const firstX = Number(container.querySelector('polyline')!.getAttribute('points')!.split(',')[0])
+  expect(firstX).toBeGreaterThanOrEqual(80)
 })

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bestGain, exerciseProgressList, formatDelta, formatPercent, formatValue, sessionValue } from './loadProgress'
+import { bestGain, exerciseProgressList, formatDelta, formatPercent, formatValue, sessionValue, spokenDelta, spokenValue } from './loadProgress'
 import { kg, w } from './testWorkouts'
 
 test('une progression par exercice et mode, du plus récemment fait au plus ancien', () => {
@@ -70,4 +70,16 @@ test('pourcentage : rien quand il s’arrondit à 0, arrondi symétrique', () =>
   expect(formatPercent(140, -0.5)).toBeUndefined()
   expect(formatPercent(20, 2.5)).toBe('+13 %')
   expect(formatPercent(20, -2.5)).toBe('−13 %')
+})
+
+test('textes lus par VoiceOver : unités en toutes lettres', () => {
+  expect(spokenValue('poids', 22.5)).toBe('22,5 kg')
+  expect(spokenValue('reps', 9)).toBe('9 répétitions')
+  expect(spokenValue('reps', 1)).toBe('1 répétition')
+  expect(spokenValue('duree', 90)).toBe('1 minute 30 secondes')
+  expect(spokenValue('duree', 120)).toBe('2 minutes')
+  expect(spokenValue('duree', 45)).toBe('45 secondes')
+  expect(spokenDelta('reps', 5)).toBe('+5 répétitions')
+  expect(spokenDelta('duree', -75)).toBe('−1 minute 15 secondes')
+  expect(spokenDelta('poids', 0)).toBe('stable')
 })
