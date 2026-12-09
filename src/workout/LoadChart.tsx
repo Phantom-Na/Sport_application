@@ -3,7 +3,8 @@ import { formatValue, type ExerciseProgress } from './loadProgress'
 
 const W = 320
 const H = 180
-const LEFT = 48
+/** Place des graduations, ancrées au bord gauche : « 1 min 30 s » ou « 142,25 kg » tiennent sans être coupés. */
+const LEFT = 66
 const RIGHT = 10
 const TOP = 12
 const BOTTOM = 26
@@ -35,7 +36,7 @@ export function LoadChart({ progress }: { progress: ExerciseProgress }) {
       {levels.map((v) => (
         <g key={v}>
           <line x1={LEFT} x2={W - RIGHT} y1={y(v)} y2={y(v)} className="grid" />
-          <text x={LEFT - 6} y={y(v) + 4} textAnchor="end" className="axis">
+          <text x={0} y={y(v) + 4} textAnchor="start" className="axis level">
             {formatValue(mode, v)}
           </text>
         </g>

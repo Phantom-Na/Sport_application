@@ -111,3 +111,17 @@ test('adresse inconnue : message et retour', async () => {
   detail('id=bench')
   expect(await screen.findByText('Pas de séance enregistrée pour cet exercice.')).toBeInTheDocument()
 })
+
+test('axe gauche : libellés longs ancrés au bord, la courbe commence après eux', async () => {
+  await db.workouts.bulkAdd([w(1, 'terminee', [['plank', [{ seconds: 45, at: '' }], 'duree']]), w(2, 'terminee', [['plank', [{ seconds: 90, at: '' }], 'duree']])])
+  const { container } = detail('id=plank&mode=duree')
+  await screen.findByRole('img', { name: 'De 45 s à 1 min 30 s en 2 séances' })
+  const labels = [...container.querySelectorAll('text.axis.level')]
+  expect(labels.map((t) => t.textContent)).toEqual(['1 min 30 s', '45 s'])
+  for (const t of labels) {
+    expect(t.getAttribute('x')).toBe('0')
+    expect(t.getAttribute('text-anchor')).toBe('start')
+  }
+  const firstX = Number(container.querySelector('polyline')!.getAttribute('points')!.split(',')[0])
+  expect(firstX).toBeGreaterThanOrEqual(64)
+})
