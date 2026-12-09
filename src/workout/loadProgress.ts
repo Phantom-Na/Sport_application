@@ -94,9 +94,11 @@ export function formatDelta(mode: LogMode, delta: number): string {
   return `${delta > 0 ? '+' : '−'}${formatValue(mode, Math.abs(delta))}`
 }
 
-/** « +100 % », « −11 % » ; rien si le départ vaut 0. */
+/** « +100 % », « −11 % » ; rien si le départ vaut 0 ou si l'écart s'arrondit à 0 %. */
 export function formatPercent(start: number, delta: number): string | undefined {
   if (start === 0) return undefined
-  const pct = Math.round((delta / start) * 100)
-  return `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)} %`
+  // Arrondi de la valeur absolue : +12,5 % et −12,5 % donnent tous deux 13 %.
+  const pct = Math.round(Math.abs((delta / start) * 100))
+  if (pct === 0) return undefined
+  return `${delta > 0 ? '+' : '−'}${pct} %`
 }

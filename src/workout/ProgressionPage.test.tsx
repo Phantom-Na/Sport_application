@@ -39,6 +39,10 @@ test('liste : départ → maintenant et écart', async () => {
   expect(rows[0]).toHaveTextContent('10 kg → 20 kg')
   expect(rows[0]).toHaveTextContent('+10 kg ▲')
   expect(rows[0]).toHaveAttribute('href', '#/programme/progression/exercice?id=bench&mode=poids')
+  // VoiceOver : « de 10 kg à 20 kg », sans lire la flèche.
+  // (jsdom colle les morceaux du nom sans espace ; le navigateur les sépare : on ne vérifie que le contenu.)
+  expect(rows[0]).toHaveAccessibleName(expect.stringContaining('de 10 kg à 20 kg'))
+  expect(rows[0]).not.toHaveAccessibleName(expect.stringContaining('→'))
   expect(rows[1]).toHaveTextContent('squat')
   expect(rows[1]).toHaveTextContent('40 kg · première séance')
 })
@@ -124,4 +128,11 @@ test('axe gauche : libellés longs ancrés au bord, la courbe commence après eu
   }
   const firstX = Number(container.querySelector('polyline')!.getAttribute('points')!.split(',')[0])
   expect(firstX).toBeGreaterThanOrEqual(64)
+})
+
+test('détail en répétitions sans pourcentage : un seul point final', async () => {
+  // Anciennes séries sans répétitions notées : départ à 0.
+  await db.workouts.bulkAdd([w(1, 'terminee', [['pullup', [{ at: '' }], 'reps']]), w(2, 'terminee', [['pullup', [{ reps: 4, at: '' }], 'reps']])])
+  detail('id=pullup&mode=reps')
+  expect(await screen.findByText('Tu es maintenant à 4 rép. : +4 rép.')).toBeInTheDocument()
 })

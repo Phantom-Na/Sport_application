@@ -4,7 +4,7 @@ import type { Workout } from '../db/types'
 import { exerciseProgressList, formatDelta, formatValue, type ExerciseProgress } from './loadProgress'
 import { useProgramData } from './useProgramData'
 
-export const progressionHref = (p: Pick<ExerciseProgress, 'exerciseId' | 'mode'>) =>
+const progressionHref = (p: Pick<ExerciseProgress, 'exerciseId' | 'mode'>) =>
   `#${ROUTES.progressionExercise}?id=${encodeURIComponent(p.exerciseId)}&mode=${p.mode}`
 
 /** Sous-onglet Progression : la charge de départ et la charge actuelle de chaque exercice déjà fait. */
@@ -37,11 +37,15 @@ function ProgressionList({ workouts }: { workouts: Workout[] }) {
           <a href={progressionHref(p)}>
             <span className="progress-text">
               <strong>{p.name}</strong>
-              <span className="muted small">
-                {p.points.length === 1
-                  ? `${formatValue(p.mode, p.current)} · première séance`
-                  : `${formatValue(p.mode, p.start)} → ${formatValue(p.mode, p.current)}`}
-              </span>
+              {p.points.length === 1 ? (
+                <span className="muted small">{`${formatValue(p.mode, p.current)} · première séance`}</span>
+              ) : (
+                <>
+                  <span className="muted small" aria-hidden="true">{`${formatValue(p.mode, p.start)} → ${formatValue(p.mode, p.current)}`}</span>
+                  {/* Espaces autour : le nom lu par VoiceOver ne colle pas les mots voisins. */}
+                  <span className="sr-only">{` de ${formatValue(p.mode, p.start)} à ${formatValue(p.mode, p.current)} `}</span>
+                </>
+              )}
             </span>
             {p.points.length > 1 && <Delta progress={p} />}
             <span className="progress-chevron" aria-hidden="true">›</span>
@@ -52,7 +56,7 @@ function ProgressionList({ workouts }: { workouts: Workout[] }) {
   )
 }
 
-export function Delta({ progress: p }: { progress: ExerciseProgress }) {
+function Delta({ progress: p }: { progress: ExerciseProgress }) {
   const trend = p.delta > 0 ? 'up' : p.delta < 0 ? 'down' : 'flat'
   return (
     <span className={`progress-delta ${trend}`}>

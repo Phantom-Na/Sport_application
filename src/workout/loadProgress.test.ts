@@ -64,3 +64,10 @@ test('formats : valeur, écart signé, pourcentage', () => {
   expect(formatPercent(22.5, -2.5)).toBe('−11 %')
   expect(formatPercent(0, 5)).toBeUndefined()
 })
+
+test('pourcentage : rien quand il s’arrondit à 0, arrondi symétrique', () => {
+  expect(formatPercent(140, 0.5)).toBeUndefined()
+  expect(formatPercent(140, -0.5)).toBeUndefined()
+  expect(formatPercent(20, 2.5)).toBe('+13 %')
+  expect(formatPercent(20, -2.5)).toBe('−13 %')
+})

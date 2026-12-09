@@ -5,6 +5,9 @@ import { LoadChart } from './LoadChart'
 import { exerciseProgressList, formatDelta, formatPercent, formatValue, type ExerciseProgress } from './loadProgress'
 import { useProgramData } from './useProgramData'
 
+/** Termine la phrase par un point, sans doubler celui de « rép. ». */
+const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
+
 /** Détail de la progression d'un exercice dans un mode : phrases, courbe, record et séances. */
 export function ExerciseProgressPage({ id, mode }: { id: string; mode: string | null }) {
   const data = useProgramData()
@@ -35,7 +38,7 @@ function Detail({ progress: p }: { progress: ExerciseProgress }) {
         {p.points.length === 1 ? (
           <p className="muted">Refais-le une fois pour voir ta progression.</p>
         ) : (
-          <p>{`Tu es maintenant à ${value(p.current)} : ${change}.`}</p>
+          <p>{sentence(`Tu es maintenant à ${value(p.current)} : ${change}`)}</p>
         )}
       </section>
       {p.points.length > 1 && (
