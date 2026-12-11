@@ -86,8 +86,8 @@ Repos entre exercices      −  2 min  +
 ```
 
   « Repos avant la série 3 » quand on reste sur l'exercice, « Repos avant l'exercice suivant » quand on change ; en
-  dessous, en petit, le nom de l'exercice qui vient. Compte à rebours en grands chiffres (police des titres), barre qui
-  se remplit en bleu (`--ring-carbs`), boutons « +30 s » et « Passer » à droite.
+  dessous, en petit, le nom de l'exercice qui vient. Compte à rebours en grands chiffres (police des titres), barre bleue qui
+  se vide au fil du repos (`--ring-carbs`), boutons « +30 s » et « Passer » à droite.
 - **+30 s :** allonge ce repos-ci seulement (pas le programme). **Passer :** cache le bandeau jusqu'à la série suivante.
   Ces deux gestes ne sont pas gardés si l'appli se recharge pendant le repos (le bandeau revient avec le temps réel).
 - **Fin :** le bandeau passe au vert de l'appli (`--accent`), « Repos terminé, c'est reparti ! » avec en petit
