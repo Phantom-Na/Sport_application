@@ -6,11 +6,10 @@ import { db } from '../db/db'
 import { CATEGORY_NAMES, EXERCISES, GROUPS, familiesOf, type Exercise } from '../programme/exercises'
 import { RepdbCredit } from '../programme/RepdbCredit'
 import { useInFlight } from '../lib/useInFlight'
+import { foldName as fold } from './customExercisesRepo'
 import { addExercise } from './programRepo'
 
 export const MAX_RESULTS = 30
-/** Sans accents, sans majuscules, apostrophes unifiées. */
-const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/’/g, "'").toLowerCase()
 const INDEX = EXERCISES.map((e) => ({ e, key: fold(e.name) }))
 
 /** Exercices dont le nom contient la recherche ; ceux qui commencent par elle d'abord. */

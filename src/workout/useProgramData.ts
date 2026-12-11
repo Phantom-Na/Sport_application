@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import type { ProgramSession, Workout } from '../db/types'
+import type { CustomExercise, ProgramSession, Workout } from '../db/types'
 import { getWeeklyGoal, listSessions } from './programRepo'
 
 export interface ProgramData {
   sessions: ProgramSession[]
   workouts: Workout[]
   goal: number
+  customExercises: CustomExercise[]
 }
 
 /** Programme, séances et objectif, tenus à jour ; `undefined` pendant le chargement. */
@@ -15,6 +16,7 @@ export function useProgramData(): ProgramData | undefined {
     const sessions = await listSessions()
     const workouts = await db.workouts.toArray()
     const goal = await getWeeklyGoal()
-    return { sessions, workouts, goal }
+    const customExercises = await db.customExercises.toArray()
+    return { sessions, workouts, goal, customExercises }
   }, [])
 }

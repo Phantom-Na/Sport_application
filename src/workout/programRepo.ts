@@ -57,10 +57,11 @@ async function editExercises(sessionId: string, change: (list: ProgramExercise[]
   })
 }
 
-export async function addExercise(sessionId: string, ex: { exerciseId: string; name: string; category: string }): Promise<void> {
+/** Saisie : `mode` s'il est donné (exercice perso), sinon selon la catégorie de la bibliothèque. */
+export async function addExercise(sessionId: string, ex: { exerciseId: string; name: string; category?: string; mode?: LogMode }): Promise<void> {
   // Un exercice n'apparaît qu'une fois par séance : séries en plus, records et reprise s'y retrouvent par son identifiant.
   await editExercises(sessionId, (list) =>
-    list.some((e) => e.exerciseId === ex.exerciseId) ? list : [...list, { exerciseId: ex.exerciseId, name: ex.name, sets: DEFAULT_SETS, mode: defaultMode(ex.category) }],
+    list.some((e) => e.exerciseId === ex.exerciseId) ? list : [...list, { exerciseId: ex.exerciseId, name: ex.name, sets: DEFAULT_SETS, mode: ex.mode ?? defaultMode(ex.category ?? '') }],
   )
 }
 

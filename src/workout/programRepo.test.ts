@@ -27,6 +27,12 @@ test('les séances se créent en fin de cycle, se renomment et se déplacent', a
   expect((await listSessions())[0].exercises).toEqual([])
 })
 
+test('addExercise avec un mode le garde', async () => {
+  const id = await createSession('A')
+  await addExercise(id, { exerciseId: 'perso:x', name: 'X', mode: 'duree' })
+  expect((await listSessions())[0].exercises).toEqual([{ exerciseId: 'perso:x', name: 'X', sets: 3, mode: 'duree' }])
+})
+
 test('un exercice ajouté a 3 séries et un mode selon sa catégorie', async () => {
   const id = await createSession('A')
   await addExercise(id, bench)

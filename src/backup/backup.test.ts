@@ -89,7 +89,7 @@ test('la sauvegarde contient séances-modèles, séances et objectif', async () 
   await db.workouts.add(workout)
   await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(3)
+  expect(b.schemaVersion).toBe(4)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.programSessions.toArray()).toEqual([session])
@@ -131,6 +131,23 @@ test('une sauvegarde de version 2 se restaure sans compléments', async () => {
   await importReplaceAll(parseBackup(JSON.stringify(v2)))
   expect(await db.supplements.count()).toBe(0)
   expect(await db.supplementIntakes.count()).toBe(0)
+  expect(await db.meals.count()).toBe(1)
+})
+
+test('la sauvegarde emporte les exercices perso', async () => {
+  const mine = { id: 'perso:p1', name: 'Presse Technogym', group: 'quadriceps', mode: 'poids' as const, notes: 'Siège cran 4' }
+  await db.customExercises.add(mine)
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.customExercises.toArray()).toEqual([mine])
+})
+
+test('une sauvegarde de version 3 se restaure sans exercices perso', async () => {
+  await db.customExercises.add({ id: 'perso:p1', name: 'Presse', mode: 'poids' })
+  const v3 = { format: 'sport-backup', schemaVersion: 3, exportedAt: '2026-12-10T10:00:00.000Z', data: { meals: [{ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' }] } }
+  await importReplaceAll(parseBackup(JSON.stringify(v3)))
+  expect(await db.customExercises.count()).toBe(0)
   expect(await db.meals.count()).toBe(1)
 })
 

@@ -160,3 +160,13 @@ export interface ProgramSetting {
   key: 'weeklyGoal'
   value: number
 }
+/** Exercice créé par l'utilisateur (identifiant `perso:<uuid>`). */
+export interface CustomExercise {
+  id: string
+  name: string
+  /** Identifiant d'un groupe de `GROUPS` ; absent : aucun groupe. */
+  group?: string
+  /** Saisie proposée quand on l'ajoute à une séance. */
+  mode: LogMode
+  notes?: string
+}
