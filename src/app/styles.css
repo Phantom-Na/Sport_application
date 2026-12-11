@@ -248,6 +248,14 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .subtabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 6px 8px; border-radius: 22px; border: 1px solid var(--border-strong, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; text-align: center; }
 .subtabs a.active { background: var(--accent); color: var(--accent-contrast, #0b0b0c); border-color: var(--accent); }
 .subtabs ~ section + section > h2:first-child { margin-top: 28px; }
+.list.supp-list > li { justify-content: flex-start; padding: 2px 0; }
+.supp-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 0; border: none; background: transparent; color: var(--text); text-align: left; font-size: 1rem; }
+.supp-open .chev { color: var(--muted); font-size: 1.4rem; flex: none; }
+.supp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.supp-main .muted { font-size: 13px; }
+.supp-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.supp-link { background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-top: 6px; }
+.supp-link p { margin: 0 0 8px; }
 .variant-picker { position: relative; }
 .variant-picker select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--surface); font-weight: 600; text-overflow: ellipsis; }
 .variant-picker::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }

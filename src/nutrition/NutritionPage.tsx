@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
-import type { CustomFood } from '../db/types'
+import type { CustomFood, Supplement } from '../db/types'
 import { FoodEditor, MyFoodsSection } from '../foods/MyFoods'
 import { SavedMealsSection } from '../savedMeals/SavedMealsSection'
+import { SupplementEditor } from '../supplements/SupplementEditor'
+import { SupplementsSection } from '../supplements/SupplementsSection'
 
 export type NutritionTab = 'repas' | 'complements'
 
@@ -12,7 +14,7 @@ const TABS: { tab: NutritionTab; label: string; path: string }[] = [
   { tab: 'complements', label: 'Compléments', path: ROUTES.supplements },
 ]
 
-type Editing = { kind: 'food'; food: CustomFood | 'new' }
+type Editing = { kind: 'food'; food: CustomFood | 'new' } | { kind: 'supplement'; supplement: Supplement | 'new' }
 
 /** Onglet Nutrition : sélecteur Repas | Compléments ; un formulaire ouvert prend toute la page. */
 export function NutritionPage({ tab }: { tab: NutritionTab }) {
@@ -20,6 +22,7 @@ export function NutritionPage({ tab }: { tab: NutritionTab }) {
   const done = () => setEditing(null)
 
   if (editing?.kind === 'food') return <FoodEditor food={editing.food} onDone={done} />
+  if (editing?.kind === 'supplement') return <SupplementEditor supplement={editing.supplement} onDone={done} />
 
   const here = TABS.find((t) => t.tab === tab)!.path
   return (
@@ -38,6 +41,7 @@ export function NutritionPage({ tab }: { tab: NutritionTab }) {
           <MyFoodsSection onEdit={(food) => setEditing({ kind: 'food', food })} />
         </>
       )}
+      {tab === 'complements' && <SupplementsSection onEdit={(supplement) => setEditing({ kind: 'supplement', supplement })} />}
     </main>
   )
 }
