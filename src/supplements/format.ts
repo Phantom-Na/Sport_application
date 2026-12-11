@@ -7,7 +7,15 @@ export function supplementNutrients(food: { grams: number; per100: Nutrients }):
   return scaleNutrients(food.per100, food.grams)
 }
 
-/** « 117 kcal · 24 g prot. » ; sans protéines connues : « 117 kcal ». */
+const NBSP = '\u00a0'
+
+/** « 117 kcal · 24 g prot. » ; sans protéines connues : « 117 kcal ». Un nombre ne se sépare pas de son unité. */
 export function kcalProt(n: Nutrients): string {
-  return n.protein === null ? `${fmtInt(n.kcal)} kcal` : `${fmtInt(n.kcal)} kcal · ${fmtInt(n.protein)} g prot.`
+  const kcal = `${fmtInt(n.kcal)}${NBSP}kcal`
+  return n.protein === null ? kcal : `${kcal} · ${fmtInt(n.protein)}${NBSP}g prot.`
+}
+
+/** « · 2 gélules » à coller au nom : le point reste avec le nom, chaque nombre avec le mot qui suit. */
+export function doseText(dose: string): string {
+  return `${NBSP}· ${dose.replace(/(\d)\s+(?=\S)/g, `$1${NBSP}`)}`
 }

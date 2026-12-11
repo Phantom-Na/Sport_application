@@ -260,12 +260,15 @@ button.star { font-size: 1.3rem; color: var(--accent); }
 .supp-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .supp-day-head h2 { margin: 6px 0 2px; font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 18px; }
 .supp-count { font-family: var(--display); font-weight: 700; color: var(--muted); font-size: 18px; flex: none; }
-.supp-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; box-sizing: border-box; border-top: 1px solid var(--border); cursor: pointer; }
+.supp-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 48px; padding: 4px 0; box-sizing: border-box; border-top: 1px solid var(--border); cursor: pointer; }
 .supp-day-head + .supp-row { border-top: none; }
-.supp-row input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; }
-.supp-row .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.supp-row input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); }
+.supp-row .name { min-width: 0; overflow-wrap: anywhere; }
 .supp-row .name .muted { font-size: 14px; }
-.supp-row .kcal { flex: none; max-width: 45%; font-size: 13px; color: var(--muted); text-align: right; }
+.supp-row.taken .name { color: var(--text); }
+.supp-row .kcal { white-space: nowrap; font-size: 13px; color: var(--muted); text-align: right; }
+/* Petit écran : les calories passent sous le nom plutôt que de l'écraser. */
+@media (max-width: 359px) { .supp-row .kcal { grid-column: 2; text-align: left; } }
 .variant-picker { position: relative; }
 .variant-picker select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--surface); font-weight: 600; text-overflow: ellipsis; }
 .variant-picker::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }

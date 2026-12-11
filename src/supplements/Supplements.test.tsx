@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { resetCiqualCache, saveCustomFood } from '../foods/foodsRepo'
 import { NutritionPage } from '../nutrition/NutritionPage'
 import { resetDb } from '../test/resetDb'
-import { kcalProt } from './format'
+import { doseText, kcalProt } from './format'
 import { listSupplements, saveSupplement } from './supplementsRepo'
 
 const WHEY = { kcal: 390, protein: 80, carbs: 6, fat: 5 }
@@ -112,7 +112,12 @@ test('supprimer avec confirmation', async () => {
   expect(await listSupplements()).toEqual([])
 })
 
-test('aliment aux protéines inconnues : pas de « prot. »', () => {
-  expect(kcalProt({ kcal: 117.4, protein: null, carbs: null, fat: null })).toBe('117 kcal')
-  expect(kcalProt({ kcal: 117.4, protein: 23.6, carbs: 1, fat: 1 })).toBe('117 kcal · 24 g prot.')
+test('aliment aux protéines inconnues : pas de « prot. » ; nombre et unité ne se séparent pas', () => {
+  expect(kcalProt({ kcal: 117.4, protein: null, carbs: null, fat: null })).toBe('117\u00a0kcal')
+  expect(kcalProt({ kcal: 117.4, protein: 23.6, carbs: 1, fat: 1 })).toBe('117\u00a0kcal · 24\u00a0g prot.')
+})
+
+test('la dose reste attachée au nom et à son unité', () => {
+  expect(doseText('2 gélules')).toBe('\u00a0· 2\u00a0gélules')
+  expect(doseText('1 dosette de 30 g')).toBe('\u00a0· 1\u00a0dosette de 30\u00a0g')
 })

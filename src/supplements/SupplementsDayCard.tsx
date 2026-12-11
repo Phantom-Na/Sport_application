@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Nutrients, Supplement, SupplementIntake } from '../db/types'
 import { useInFlight } from '../lib/useInFlight'
-import { kcalProt, supplementNutrients } from './format'
+import { doseText, kcalProt, supplementNutrients } from './format'
 import { listSupplements, takeSupplement, untakeSupplement } from './supplementsRepo'
 
 interface Row {
@@ -44,7 +44,7 @@ export function SupplementsDayCard({ date, intakes }: { date: string; intakes: S
           <input type="checkbox" aria-label={`${r.shown.name} pris`} checked={r.taken} disabled={busy} onChange={() => toggle(r)} />
           <span className="name">
             {r.shown.name}
-            {r.shown.dose && <span className="muted">{` · ${r.shown.dose}`}</span>}
+            {r.shown.dose && <span className="muted">{doseText(r.shown.dose)}</span>}
           </span>
           {r.shown.food && <span className="kcal">{`+${kcalProt(supplementNutrients(r.shown.food))}`}</span>}
         </label>

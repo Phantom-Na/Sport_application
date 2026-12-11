@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { Supplement } from '../db/types'
 import { fmtGrams } from '../journal/format'
 import { useInFlight } from '../lib/useInFlight'
-import { kcalProt, supplementNutrients } from './format'
+import { doseText, kcalProt, supplementNutrients } from './format'
 import { listSupplements, moveSupplement } from './supplementsRepo'
 
 /** Sous-onglet Nutrition › Compléments : la liste, dans l'ordre choisi. Toucher une ligne ouvre son formulaire (`onEdit`). */
@@ -25,7 +25,7 @@ export function SupplementsSection({ onEdit }: { onEdit: (s: Supplement | 'new')
                 <span className="supp-main">
                   <span>
                     {s.name}
-                    {s.dose && <span className="muted">{` · ${s.dose}`}</span>}
+                    {s.dose && <span className="muted">{doseText(s.dose)}</span>}
                   </span>
                   {s.food && <span className="muted small">{`${s.food.foodName} ${fmtGrams(s.food.grams)} · ${kcalProt(supplementNutrients(s.food))}`}</span>}
                 </span>
