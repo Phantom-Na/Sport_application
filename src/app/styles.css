@@ -477,3 +477,12 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .scan-hint { text-align: center; margin: 12px 0 4px; }
 .scan-actions { display: flex; gap: 8px; margin-top: 12px; }
 .scan-actions button { flex: 1; min-height: 44px; }
+
+/* Formulaire après un scan : code, « Réessayer », champ à compléter, case de portion, mention ODbL. */
+.scan-code-line { margin: 0 0 4px; }
+.retry-row { display: flex; gap: 8px; margin: -4px 0 8px; }
+.retry-row button { min-height: 44px; }
+.todo { color: var(--warn, #f5c451); }
+.check-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; min-height: 44px; color: var(--text); font-size: 1rem; }
+.check-row input { width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--accent); }
+.off-note { margin-top: 12px; }
