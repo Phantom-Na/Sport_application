@@ -53,8 +53,11 @@ Calcul du minuteur (mon choix) :
 
 ### Réglage dans « Modifier la séance »
 
-- Chaque exercice reçoit une troisième commande, sous le mode de saisie et les séries : « Repos » avec − et +.
-- Sous la liste des exercices (au-dessus de « + Ajouter un exercice ») : « Repos entre exercices » avec − et +.
+- Chaque exercice reçoit une troisième ligne, sous le mode de saisie et les séries : « Repos » (en dessous, en petit,
+  « entre les séries ») avec − et +, de la même forme que le réglage des séries.
+- Sous la liste des exercices (au-dessus de « + Ajouter un exercice ») : titre « Repos entre exercices », puis une carte
+  « Avant l'exercice suivant » (en petit : « Après la dernière série d'un exercice ») avec − et +.
+- Maquette montrée à l'utilisateur le 11 décembre (captures sur l'appli réelle, éléments ajoutés par-dessus).
 - Pas de 15 s, de **0 à 5 min**. 0 s s'affiche « Aucun » et ne lance pas de minuteur (utile pour enchaîner deux
   exercices). Affichage « 1 min 30 s », « 45 s », « 2 min » (format déjà utilisé pour les durées).
 
@@ -82,10 +85,13 @@ Repos entre exercices      −  2 min  +
 └──────────────────────────────────────┘
 ```
 
-  « Repos avant la série 3 » quand on reste sur l'exercice, « Repos avant Curl biceps » quand on change.
+  « Repos avant la série 3 » quand on reste sur l'exercice, « Repos avant l'exercice suivant » quand on change ; en
+  dessous, en petit, le nom de l'exercice qui vient. Compte à rebours en grands chiffres (police des titres), barre qui
+  se remplit en bleu (`--ring-carbs`), boutons « +30 s » et « Passer » à droite.
 - **+30 s :** allonge ce repos-ci seulement (pas le programme). **Passer :** cache le bandeau jusqu'à la série suivante.
   Ces deux gestes ne sont pas gardés si l'appli se recharge pendant le repos (le bandeau revient avec le temps réel).
-- **Fin :** le bandeau passe en vert, « Repos terminé — c'est reparti ! », et reste jusqu'à la série suivante ; un bip
+- **Fin :** le bandeau passe au vert de l'appli (`--accent`), « Repos terminé, c'est reparti ! » avec en petit
+  « Série 3 · Développé couché à la barre », sans boutons, et reste jusqu'à la série suivante ; un bip
   court si l'appli est ouverte à ce moment-là. Pas de compteur de dépassement.
 - **Retour dans l'appli** après un verrouillage ou une autre appli : le bandeau montre aussitôt le temps restant juste,
   ou « Repos terminé » (sans bip rattrapé).
