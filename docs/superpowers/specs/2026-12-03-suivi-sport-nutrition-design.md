@@ -2,6 +2,7 @@
 
 - **Date** : 2026-12-03
 - **Statut** : validé par l'utilisateur le 2026-12-03, avec une correction : repas séparés, plusieurs fois par jour (§7.3)
+- **Modifié le 11 décembre** : scan de code-barres, une seule requête réseau permise (Open Food Facts) — voir `2026-12-11-scan-code-barres-design.md`
 - **Dépôt** : `Phantom-Na/Sport_application` (public). Le dépôt privé `Phantom-Na/Sport` n'est **pas** utilisé.
 
 Légende : **[Utilisateur]** = décidé par l'utilisateur. **[Claude]** = choix de Claude, que l'utilisateur peut corriger.

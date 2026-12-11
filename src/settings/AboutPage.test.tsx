@@ -28,3 +28,15 @@ test('table non chargée', async () => {
   render(<AboutPage />)
   expect(await screen.findByText(/\(table d'aliments non chargée\)/)).toBeInTheDocument()
 })
+
+test('scan : Open Food Facts et zxing mentionnés, seule exception réseau dite', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+  render(<AboutPage />)
+  expect(
+    screen.getByText("Tes données restent sur ce téléphone. Seul le scan d'un produit inconnu envoie son code-barres à Open Food Facts."),
+  ).toBeInTheDocument()
+  expect(screen.queryByText(/L'app n'envoie rien sur internet/)).toBeNull()
+  expect(screen.getByText('Produits scannés : Open Food Facts, licence ODbL.')).toBeInTheDocument()
+  expect(screen.getByText('Lecture des codes-barres : zxing-cpp (licence Apache 2.0), via zxing-wasm (licence MIT).')).toBeInTheDocument()
+  await screen.findByText(/\(table d'aliments non chargée\)/)
+})
