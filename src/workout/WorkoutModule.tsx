@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
+import { CustomExercisePage } from './CustomExercisePage'
 import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
 import { ExerciseProgressPage } from './ExerciseProgressPage'
@@ -26,6 +27,7 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
     window.scrollTo(0, 0)
   }, [path, query])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
+  if (path === ROUTES.customExercise) return <CustomExercisePage params={params} />
   if (path === ROUTES.rank) return <JourneyPage />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />

@@ -53,6 +53,14 @@ input, select {
   background: var(--field); width: 100%; font-size: 16px;
 }
 input::placeholder { color: #6b7280; }
+textarea.notes-field {
+  display: block; width: 100%; min-height: 88px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--field); font: inherit; font-size: 16px; color: inherit; resize: vertical;
+}
+textarea.notes-field::placeholder { color: #6b7280; }
+.field-error { margin: 6px 0 0; color: var(--danger); font-size: 0.9rem; }
+.form-actions { margin-top: 20px; }
+button.delete-wide { width: 100%; margin-top: 28px; }
 input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9rem; }
 /* Étiquette d'un sélecteur de fichier masqué, au style d'un bouton. */

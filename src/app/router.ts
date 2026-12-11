@@ -6,6 +6,7 @@ export const ROUTES = {
   week: '/aujourdhui/semaine',
   programme: '/programme',
   exercises: '/programme/exercices',
+  customExercise: '/programme/exercices/perso',
   myProgramme: '/programme/mon-programme',
   myProgrammeEdit: '/programme/mon-programme/modifier',
   pickExercise: '/programme/mon-programme/choisir',
