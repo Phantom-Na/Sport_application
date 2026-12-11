@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import type { CustomFood } from '../db/types'
 import { CustomFoodForm } from './CustomFoodForm'
-import { deleteCustomFood } from './foodsRepo'
+import { deleteCustomFood, removeBarcode } from './foodsRepo'
 
 /** Section « Mes aliments » du sous-onglet Nutrition › Repas. Modifier ou créer passe la main au formulaire (`onEdit`). */
 export function MyFoodsSection({ onEdit }: { onEdit: (f: CustomFood | 'new') => void }) {
@@ -47,9 +47,17 @@ export function MyFoodsSection({ onEdit }: { onEdit: (f: CustomFood | 'new') => 
 
 /** Formulaire d'un aliment perso, à la place de la page. */
 export function FoodEditor({ food, onDone }: { food: CustomFood | 'new'; onDone: () => void }) {
+  // Lu en direct : « Retirer le code » fait disparaître la ligne sans quitter le formulaire.
+  const barcode = useLiveQuery(async () => (food === 'new' ? undefined : (await db.customFoods.get(food.id))?.barcode), [food])
   return (
     <main className="page">
       <h1>{food === 'new' ? 'Nouvel aliment' : "Modifier l'aliment"}</h1>
+      {food !== 'new' && barcode && (
+        <div className="barcode-row">
+          <p className="muted small">{`Code-barres ${barcode}`}</p>
+          <button onClick={() => removeBarcode(food.id)}>Retirer le code</button>
+        </div>
+      )}
       <CustomFoodForm initial={food === 'new' ? undefined : food} onSaved={onDone} onCancel={onDone} />
     </main>
   )

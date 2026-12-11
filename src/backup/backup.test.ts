@@ -133,3 +133,12 @@ test('une sauvegarde de version 2 se restaure sans compléments', async () => {
   expect(await db.supplementIntakes.count()).toBe(0)
   expect(await db.meals.count()).toBe(1)
 })
+
+test('un aliment à code-barres garde son code après sauvegarde et restauration', async () => {
+  const food = { id: 'f1', name: 'Skyr', per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2 }, barcode: '3017620422003' }
+  await db.customFoods.add(food)
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.customFoods.get('f1')).toEqual(food)
+})

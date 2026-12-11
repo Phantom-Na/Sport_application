@@ -37,3 +37,31 @@ test('supprimer un aliment déjà noté ne change pas le journal', async () => {
   const [entry] = await db.entries.toArray()
   expect(entry).toMatchObject({ foodName: 'Whey', per100: { kcal: 380 } })
 })
+
+test('Mes aliments : le code-barres reste à la modification et peut être retiré', async () => {
+  const ref = await saveCustomFood({ name: 'Skyr', per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2 }, barcode: '3017620422003' })
+  const id = ref.slice('custom:'.length)
+  render(<NutritionPage tab="repas" />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Modifier Skyr' }))
+  expect(screen.getByText('Code-barres 3017620422003')).toBeInTheDocument()
+  await userEvent.clear(screen.getByLabelText('Nom'))
+  await userEvent.type(screen.getByLabelText('Nom'), 'Skyr nature')
+  await userEvent.click(screen.getByRole('button', { name: "Enregistrer l'aliment" }))
+  await vi.waitFor(async () => expect((await db.customFoods.get(id))?.name).toBe('Skyr nature'))
+  expect((await db.customFoods.get(id))?.barcode).toBe('3017620422003')
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Modifier Skyr nature' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer le code' }))
+  await vi.waitFor(async () => expect((await db.customFoods.get(id))?.barcode).toBeUndefined())
+  await vi.waitFor(() => expect(screen.queryByText(/Code-barres/)).toBeNull())
+  expect(screen.queryByRole('button', { name: 'Retirer le code' })).toBeNull()
+  expect(screen.getByLabelText('Nom')).toHaveValue('Skyr nature')
+})
+
+test('Mes aliments : un aliment sans code ne montre ni code ni « Retirer le code »', async () => {
+  await saveCustomFood({ name: 'Whey', per100: { kcal: 380, protein: 78, carbs: 6, fat: 5 } })
+  render(<NutritionPage tab="repas" />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Modifier Whey' }))
+  expect(screen.queryByText(/Code-barres/)).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Retirer le code' })).toBeNull()
+})

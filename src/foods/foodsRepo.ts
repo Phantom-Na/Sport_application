@@ -45,14 +45,60 @@ export async function listCustomFoods(): Promise<Food[]> {
   return rows.map(customToFood).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
+/** Retire `code` de tout aliment perso autre que `keepId` (à appeler dans une transaction sur customFoods). */
+async function releaseBarcode(code: string, keepId: string): Promise<void> {
+  const holders = await db.customFoods.filter((f) => f.barcode === code && f.id !== keepId).toArray()
+  for (const { barcode: _gone, ...rest } of holders) await db.customFoods.put(rest)
+}
+
+/**
+ * Crée ou modifie un aliment perso. `barcode` donné : posé sur cet aliment et retiré de tout autre ;
+ * absent : l'aliment garde le code qu'il avait.
+ */
 export async function saveCustomFood(input: {
   id?: string
   name: string
   per100: { kcal: number; protein: number; carbs: number; fat: number }
+  barcode?: string
 }): Promise<FoodRef> {
   const id = input.id ?? crypto.randomUUID()
-  await db.customFoods.put({ id, name: input.name.trim(), per100: { ...input.per100 } })
+  await db.transaction('rw', db.customFoods, async () => {
+    const barcode = input.barcode ?? (input.id ? (await db.customFoods.get(id))?.barcode : undefined)
+    if (input.barcode) await releaseBarcode(input.barcode, id)
+    const food: CustomFood = { id, name: input.name.trim(), per100: { ...input.per100 } }
+    if (barcode) food.barcode = barcode
+    await db.customFoods.put(food)
+  })
   return `custom:${id}`
+}
+
+export async function findCustomFoodByBarcode(code: string): Promise<CustomFood | undefined> {
+  return db.customFoods.filter((f) => f.barcode === code).first()
+}
+
+/** Donne `code` à l'aliment `id` (ses valeurs ne changent pas) et le retire de tout autre. */
+export async function attachBarcode(id: string, code: string): Promise<void> {
+  await db.transaction('rw', db.customFoods, async () => {
+    const food = await db.customFoods.get(id)
+    if (!food) return
+    await releaseBarcode(code, id)
+    await db.customFoods.put({ ...food, barcode: code })
+  })
+}
+
+export async function removeBarcode(id: string): Promise<void> {
+  await db.transaction('rw', db.customFoods, async () => {
+    const food = await db.customFoods.get(id)
+    if (!food) return
+    const { barcode: _gone, ...rest } = food
+    await db.customFoods.put(rest)
+  })
+}
+
+/** Aliments perso sans code-barres, par ordre alphabétique. */
+export async function listCustomFoodsWithoutBarcode(): Promise<CustomFood[]> {
+  const rows = await db.customFoods.filter((f) => !f.barcode).toArray()
+  return rows.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
 export async function deleteCustomFood(id: string): Promise<void> {

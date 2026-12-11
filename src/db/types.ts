@@ -29,6 +29,8 @@ export interface CustomFood {
   id: string
   name: string
   per100: Nutrients
+  /** Code-barres du produit, sous sa forme enregistrée (voir scan/barcode.ts). Un code n'appartient qu'à un aliment. */
+  barcode?: string
 }
 export interface Portion {
   id: string

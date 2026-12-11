@@ -3,12 +3,16 @@ import { resetDb } from '../test/resetDb'
 import {
   CiqualUnavailableError,
   addPortion,
+  attachBarcode,
   deleteCustomFood,
+  findCustomFoodByBarcode,
   listCustomFoods,
+  listCustomFoodsWithoutBarcode,
   listFavorites,
   listPortions,
   loadCiqual,
   recentFoodRefs,
+  removeBarcode,
   resetCiqualCache,
   rowToFood,
   saveCustomFood,
@@ -85,4 +89,43 @@ test('loadCiqual réussi et mémorisé', async () => {
   expect((await loadCiqual()).version).toBe('2020')
   await loadCiqual()
   expect(fetchMock).toHaveBeenCalledTimes(1)
+})
+
+describe('code-barres des aliments perso', () => {
+  const V = { kcal: 63, protein: 11, carbs: 4, fat: 0.2 }
+  const idOf = (ref: string) => ref.slice('custom:'.length)
+
+  test('modifier un aliment garde son code', async () => {
+    const id = idOf(await saveCustomFood({ name: 'Skyr', per100: V, barcode: '3017620422003' }))
+    await saveCustomFood({ id, name: 'Skyr nature', per100: { ...V, kcal: 64 } })
+    expect(await db.customFoods.get(id)).toEqual({ id, name: 'Skyr nature', per100: { ...V, kcal: 64 }, barcode: '3017620422003' })
+  })
+
+  test('un code donné à un aliment quitte l’autre', async () => {
+    const a = idOf(await saveCustomFood({ name: 'A', per100: V, barcode: '3017620422003' }))
+    const b = idOf(await saveCustomFood({ name: 'B', per100: V, barcode: '3017620422003' }))
+    expect((await db.customFoods.get(a))?.barcode).toBeUndefined()
+    expect((await db.customFoods.get(b))?.barcode).toBe('3017620422003')
+    await attachBarcode(a, '3017620422003')
+    expect((await db.customFoods.get(a))?.barcode).toBe('3017620422003')
+    expect((await db.customFoods.get(b))?.barcode).toBeUndefined()
+    expect(await db.customFoods.count()).toBe(2)
+  })
+
+  test('retrouver un aliment par son code, retirer le code', async () => {
+    const id = idOf(await saveCustomFood({ name: 'Skyr', per100: V, barcode: '3017620422003' }))
+    expect((await findCustomFoodByBarcode('3017620422003'))?.id).toBe(id)
+    expect(await findCustomFoodByBarcode('96385074')).toBeUndefined()
+    await removeBarcode(id)
+    expect(await db.customFoods.get(id)).toEqual({ id, name: 'Skyr', per100: V })
+    expect(await findCustomFoodByBarcode('3017620422003')).toBeUndefined()
+  })
+
+  test('aliments sans code, par ordre alphabétique', async () => {
+    await saveCustomFood({ name: 'Whey', per100: V })
+    await saveCustomFood({ name: 'Barre', per100: V, barcode: '96385074' })
+    await saveCustomFood({ name: 'Éclair', per100: V })
+    await saveCustomFood({ name: 'avoine', per100: V })
+    expect((await listCustomFoodsWithoutBarcode()).map((f) => f.name)).toEqual(['avoine', 'Éclair', 'Whey'])
+  })
 })
