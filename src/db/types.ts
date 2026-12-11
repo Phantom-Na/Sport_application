@@ -88,6 +88,8 @@ export interface ProgramExercise {
   name: string
   sets: number
   mode: LogMode
+  /** Repos entre deux séries de cet exercice, en secondes (absent : 90 s). */
+  rest?: number
 }
 /** Séance-modèle du programme (cycle ordonné par `order`). */
 export interface ProgramSession {
@@ -95,6 +97,8 @@ export interface ProgramSession {
   name: string
   order: number
   exercises: ProgramExercise[]
+  /** Repos entre deux exercices de cette séance, en secondes (absent : 120 s). */
+  restBetween?: number
 }
 export interface WorkoutSet {
   weight?: number
@@ -108,6 +112,8 @@ export interface WorkoutExercise {
   mode: LogMode
   plannedSets: number
   sets: WorkoutSet[]
+  /** Copie du repos entre séries du modèle au démarrage. */
+  rest?: number
 }
 export type WorkoutStatus = 'en-cours' | 'terminee' | 'incomplete'
 /** Séance réalisée : copie figée du modèle au démarrage. */
@@ -120,6 +126,8 @@ export interface Workout {
   status: WorkoutStatus
   weeklyGoal: number
   exercises: WorkoutExercise[]
+  /** Copie du repos entre exercices du modèle au démarrage. */
+  restBetween?: number
 }
 export interface ProgramSetting {
   key: 'weeklyGoal'

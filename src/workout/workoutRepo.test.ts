@@ -1,6 +1,6 @@
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
-import { addExercise, createSession, listSessions, removeExercise, renameSession, setWeeklyGoal } from './programRepo'
+import { addExercise, createSession, listSessions, removeExercise, renameSession, setRest, setRestBetween, setWeeklyGoal } from './programRepo'
 import { abandonWorkout, currentWorkout, editSet, finishWorkout, listFinished, moveToEnd, startWorkout, validateSet } from './workoutRepo'
 
 beforeEach(resetDb)
@@ -27,6 +27,17 @@ test('startWorkout copie nom, exercices et objectif courant, puis refuse une 2e 
   })
   await expect(startWorkout(s, t(19))).rejects.toThrow()
   expect(await db.workouts.count()).toBe(1)
+})
+
+test('startWorkout copie aussi les temps de repos, figés comme le reste', async () => {
+  const s = await template()
+  await setRest(s.id, 0, 150)
+  await setRestBetween(s.id, 60)
+  const id = await startWorkout((await listSessions())[0], t(18))
+  await setRest(s.id, 0, 30)
+  const w = await db.workouts.get(id)
+  expect(w?.exercises.map((e) => e.rest)).toEqual([150, undefined])
+  expect(w?.restBetween).toBe(60)
 })
 
 test('modifier le modèle après le départ ne change pas la séance', async () => {

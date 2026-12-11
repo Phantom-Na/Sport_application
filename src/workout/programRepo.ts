@@ -1,5 +1,6 @@
 import { db } from '../db/db'
 import type { LogMode, ProgramExercise, ProgramSession } from '../db/types'
+import { REST_MAX, REST_STEP } from './rest'
 
 export const DEFAULT_WEEKLY_GOAL = 3
 export const DEFAULT_SETS = 3
@@ -83,6 +84,17 @@ export async function setSets(sessionId: string, index: number, sets: number): P
 
 export async function setMode(sessionId: string, index: number, mode: LogMode): Promise<void> {
   await editExercises(sessionId, (list) => list.map((e, i) => (i === index ? { ...e, mode } : e)))
+}
+
+/** Repos arrondi au pas de 15 s, de 0 à 5 min. */
+const restValue = (seconds: number) => clamp(Math.round(seconds / REST_STEP) * REST_STEP, 0, REST_MAX)
+
+export async function setRest(sessionId: string, index: number, seconds: number): Promise<void> {
+  await editExercises(sessionId, (list) => list.map((e, i) => (i === index ? { ...e, rest: restValue(seconds) } : e)))
+}
+
+export async function setRestBetween(sessionId: string, seconds: number): Promise<void> {
+  await db.programSessions.update(sessionId, { restBetween: restValue(seconds) })
 }
 
 export async function getWeeklyGoal(): Promise<number> {

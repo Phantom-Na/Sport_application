@@ -2,7 +2,7 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import {
   addExercise, createSession, deleteSession, getWeeklyGoal, listSessions, moveExercise, moveSession,
-  removeExercise, renameSession, setMode, setSets, setWeeklyGoal,
+  removeExercise, renameSession, setMode, setRest, setRestBetween, setSets, setWeeklyGoal,
 } from './programRepo'
 
 beforeEach(resetDb)
@@ -55,6 +55,22 @@ test('exercices : déplacer, retirer, séries bornées de 1 à 10, changer de mo
   await removeExercise(id, 0, 'dips')
   ex = (await listSessions())[0].exercises
   expect(ex.map((e) => e.exerciseId)).toEqual(['bench'])
+})
+
+test('repos : par pas de 15 s, de 0 à 5 min, par exercice et pour la séance', async () => {
+  const id = await createSession('A')
+  await addExercise(id, bench)
+  const rest = async () => (await listSessions())[0].exercises[0].rest
+  await setRest(id, 0, 140)
+  expect(await rest()).toBe(135)
+  await setRest(id, 0, 400)
+  expect(await rest()).toBe(300)
+  await setRest(id, 0, -5)
+  expect(await rest()).toBe(0)
+  await setRestBetween(id, 50)
+  expect((await listSessions())[0].restBetween).toBe(45)
+  await setRestBetween(id, 999)
+  expect((await listSessions())[0].restBetween).toBe(300)
 })
 
 test('objectif de la semaine : 3 par défaut, borné de 1 à 7, dans la base', async () => {
