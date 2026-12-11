@@ -7,10 +7,12 @@ import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useTargets } from '../profile/profileRepo'
 import { fmtDayParts, fmtInt, fmtSigned } from './format'
-import { entriesTotals, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
+import { dayTotalsOf, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
 import { MealCard } from './MealCard'
 import { NewMealForm } from './NewMealForm'
 import { Ring } from './Ring'
+import { SupplementsDayCard } from '../supplements/SupplementsDayCard'
+import { listIntakes } from '../supplements/supplementsRepo'
 
 export interface TodayExtensions {
   mealActions?: (meal: Meal) => ReactNode
@@ -85,7 +87,9 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const date = dateParam(params)
   const meals = useLiveQuery(() => listMealsWithEntries(date), [date]) ?? []
   const targets = useTargets()
-  const totals = entriesTotals(meals.flatMap((m) => m.entries))
+  const intakes = useLiveQuery(() => listIntakes(date), [date])
+  // Le total du jour : les repas plus les compléments cochés reliés à un aliment.
+  const totals = dayTotalsOf(meals.flatMap((m) => m.entries), intakes ?? [])
   const [adding, setAdding] = useState(false)
   const defaultTime = date === today ? nowTimeHHMM(new Date()) : '12:00'
   const day = fmtDayParts(date)
@@ -156,6 +160,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
         {totals.incomplete && <p className="muted small">* certaines valeurs non renseignées sont comptées 0</p>}
         <SummaryStats key={date} date={date} eaten={totals.kcal} targetKcal={targets?.kcal ?? null} />
       </section>
+      {intakes && <SupplementsDayCard date={date} intakes={intakes} />}
       {meals.map(({ meal, entries }) => (
         <MealCard key={meal.id} meal={meal} entries={entries} actions={ext.mealActions?.(meal)} menuExtra={ext.mealMenuExtra?.(meal)} />
       ))}

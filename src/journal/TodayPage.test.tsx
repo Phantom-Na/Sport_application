@@ -4,6 +4,7 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { addEntry, createMeal, setExpenditure } from './journalRepo'
 import { TodayPage } from './TodayPage'
+import { deleteSupplement, listSupplements, saveSupplement, takeSupplement } from '../supplements/supplementsRepo'
 
 beforeEach(async () => {
   await resetDb()
@@ -134,4 +135,70 @@ test("la dépense tapée un jour ne s'affiche pas sur le jour suivant", async ()
   await vi.waitFor(async () => expect((await db.expenditures.get('2026-11-20'))?.kcal).toBe(3000))
   await vi.waitFor(() => expect(screen.getByLabelText('Dépense totale du jour (kcal)')).toHaveValue(''))
   expect(await db.expenditures.get('2026-11-21')).toBeUndefined()
+})
+
+describe('carte Compléments du jour', () => {
+  const wheyFood = { foodRef: 'custom:w' as const, foodName: 'Whey (Marque)', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } }
+  const checkboxNames = () => screen.getAllByRole('checkbox').map((c) => c.getAttribute('aria-label'))
+
+  test('cocher la whey fait bouger les anneaux et le Reste, sur un jour passé', async () => {
+    await db.profile.put(fullProfile)
+    await saveSupplement({ name: 'Whey', dose: '1 shaker', food: wheyFood })
+    await saveSupplement({ name: 'Créatine', dose: '5 g' })
+    render(<TodayPage />)
+    expect(await screen.findByRole('heading', { level: 2, name: 'Compléments du jour' })).toBeInTheDocument()
+    expect(screen.getByText('0 / 2')).toBeInTheDocument()
+    expect(checkboxNames()).toEqual(['Whey pris', 'Créatine pris'])
+    expect(screen.getByText(/^3\s050$/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Whey pris' }))
+    expect(await screen.findByText('1 / 2')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Whey pris' })).toBeChecked()
+    expect(screen.getByText('+117 kcal · 24 g prot.')).toBeInTheDocument()
+    expect(await screen.findByText(/^2\s933$/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Protéines : 16 %' })).toBeInTheDocument()
+    expect((await db.supplementIntakes.toArray()).map((i) => i.date)).toEqual(['2026-11-20'])
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Whey pris' }))
+    expect(await screen.findByText('0 / 2')).toBeInTheDocument()
+    expect(await screen.findByText(/^3\s050$/)).toBeInTheDocument()
+    expect(await db.supplementIntakes.count()).toBe(0)
+  })
+
+  test('ligne cochée figée : renommer après la coche ne change pas la ligne', async () => {
+    const id = await saveSupplement({ name: 'Whey', food: wheyFood })
+    await takeSupplement('2026-11-20', (await listSupplements())[0])
+    await saveSupplement({ id, name: 'Whey isolat', food: { ...wheyFood, grams: 50 } })
+    render(<TodayPage />)
+    expect(await screen.findByRole('checkbox', { name: 'Whey pris' })).toBeChecked()
+    expect(screen.getByText('+117 kcal · 24 g prot.')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Whey isolat pris' })).toBeNull()
+  })
+
+  test('complément supprimé : sa ligne reste cochée à la fin, décocher la fait disparaître', async () => {
+    const wheyId = await saveSupplement({ name: 'Whey', food: wheyFood })
+    await saveSupplement({ name: 'Créatine', dose: '5 g' })
+    await takeSupplement('2026-11-20', (await listSupplements())[0])
+    await deleteSupplement(wheyId)
+    render(<TodayPage />)
+    expect(await screen.findByText('1 / 2')).toBeInTheDocument()
+    expect(checkboxNames()).toEqual(['Créatine pris', 'Whey pris'])
+    expect(screen.getByRole('checkbox', { name: 'Whey pris' })).toBeChecked()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Whey pris' }))
+    expect(await screen.findByText('0 / 1')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Whey pris' })).toBeNull()
+  })
+
+  test('aucun complément et aucune prise : pas de carte', async () => {
+    render(<TodayPage />)
+    await screen.findByRole('button', { name: '+ Nouveau repas' })
+    await db.meals.count()
+    expect(screen.queryByRole('heading', { name: 'Compléments du jour' })).toBeNull()
+  })
+
+  test('prise reliée aux protéines inconnues : astérisque affiché', async () => {
+    await saveSupplement({ name: 'Gainer', food: { foodRef: 'custom:g', foodName: 'Gainer maison', grams: 100, per100: { kcal: 300, protein: null, carbs: null, fat: null } } })
+    render(<TodayPage />)
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Gainer pris' }))
+    expect(await screen.findByText('+300 kcal')).toBeInTheDocument()
+    expect(await screen.findByText('* certaines valeurs non renseignées sont comptées 0')).toBeInTheDocument()
+  })
 })
