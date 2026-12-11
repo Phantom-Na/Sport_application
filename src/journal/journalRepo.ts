@@ -1,7 +1,8 @@
 import { db } from '../db/db'
-import type { Entry, Meal } from '../db/types'
+import type { Entry, Meal, SupplementIntake } from '../db/types'
 import type { Food } from '../foods/types'
 import { scaleNutrients, sumNutrients, type NutrientTotals } from '../nutrition/nutrients'
+import { listIntakes } from '../supplements/supplementsRepo'
 
 export const MEAL_NAME_SUGGESTIONS = ['Petit-déjeuner', 'Collation', 'Déjeuner', 'Goûter', 'Dîner', 'Collation du soir']
 
@@ -62,9 +63,17 @@ export function entriesTotals(entries: Entry[]): NutrientTotals {
   return sumNutrients(entries.map((e) => scaleNutrients(e.per100, e.grams)))
 }
 
+/** Total d'un jour : les lignes de repas plus les prises de compléments reliées à un aliment. */
+export function dayTotalsOf(entries: Entry[], intakes: SupplementIntake[]): NutrientTotals {
+  return sumNutrients([
+    ...entries.map((e) => scaleNutrients(e.per100, e.grams)),
+    ...intakes.flatMap((i) => (i.food ? [scaleNutrients(i.food.per100, i.food.grams)] : [])),
+  ])
+}
+
 export async function dayTotals(date: string): Promise<NutrientTotals> {
   const meals = await listMealsWithEntries(date)
-  return entriesTotals(meals.flatMap((m) => m.entries))
+  return dayTotalsOf(meals.flatMap((m) => m.entries), await listIntakes(date))
 }
 
 export async function setExpenditure(date: string, kcal: number | null): Promise<void> {

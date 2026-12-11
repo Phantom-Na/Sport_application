@@ -2,6 +2,7 @@ import type { Food } from '../foods/types'
 import { addEntry, createMeal } from '../journal/journalRepo'
 import type { NutrientTotals } from '../nutrition/nutrients'
 import { resetDb } from '../test/resetDb'
+import { listSupplements, saveSupplement, takeSupplement } from '../supplements/supplementsRepo'
 import { buildWeek, loadWeek } from './weekSummary'
 
 const t = (kcal: number, protein: number): NutrientTotals => ({ kcal, protein, carbs: 0, fat: 0, incomplete: false })
@@ -27,5 +28,16 @@ describe('loadWeek', () => {
     const week = await loadWeek('2026-12-03')
     expect(week[3]).toEqual({ date: '2026-11-30', kcal: 260, protein: 5, logged: true })
     expect(week[5].logged).toBe(false)
+  })
+
+  test('une prise reliée rend le jour noté, une créatine seule non', async () => {
+    await saveSupplement({ name: 'Whey', food: { foodRef: 'custom:w', foodName: 'Whey', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } } })
+    await saveSupplement({ name: 'Créatine', dose: '5 g' })
+    const [wheySup, crea] = await listSupplements()
+    await takeSupplement('2026-12-01', wheySup)
+    await takeSupplement('2026-12-02', crea)
+    const week = await loadWeek('2026-12-03')
+    expect(week[4]).toEqual({ date: '2026-12-01', kcal: 117, protein: 24, logged: true })
+    expect(week[5]).toEqual({ date: '2026-12-02', kcal: 0, protein: 0, logged: false })
   })
 })

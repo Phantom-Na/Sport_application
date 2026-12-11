@@ -2,10 +2,13 @@ import { db } from '../db/db'
 import type { Food } from '../foods/types'
 import { saveCustomFood } from '../foods/foodsRepo'
 import { resetDb } from '../test/resetDb'
+import type { Entry, SupplementIntake } from '../db/types'
+import { saveSupplement, listSupplements, takeSupplement } from '../supplements/supplementsRepo'
 import {
   addEntry,
   createMeal,
   dayTotals,
+  dayTotalsOf,
   deleteEntry,
   deleteMeal,
   getExpenditure,
@@ -71,4 +74,19 @@ test('dépense du jour', async () => {
   expect(await getExpenditure('2026-12-03')).toBe(3050)
   await setExpenditure('2026-12-03', null)
   expect(await getExpenditure('2026-12-03')).toBeNull()
+})
+
+test('dayTotalsOf additionne lignes de repas et prises reliées', () => {
+  const entry: Entry = { id: 'e', mealId: 'm', foodRef: 'ciqual:1', foodName: 'Riz', grams: 200, per100: { kcal: 130, protein: 2.5, carbs: 28, fat: 0.3 }, createdAt: 1 }
+  const wheyIntake: SupplementIntake = { id: 'i1', date: '2026-12-11', supplementId: 's1', name: 'Whey', food: { foodName: 'Whey', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } }, takenAt: 1 }
+  const crea: SupplementIntake = { id: 'i2', date: '2026-12-11', supplementId: 's2', name: 'Créatine', takenAt: 2 }
+  expect(dayTotalsOf([entry], [wheyIntake, crea])).toMatchObject({ kcal: 377, protein: 29, incomplete: false })
+  expect(dayTotalsOf([], [crea])).toMatchObject({ kcal: 0, protein: 0, incomplete: false })
+})
+
+test('dayTotals compte les prises du jour', async () => {
+  await saveSupplement({ name: 'Whey', food: { foodRef: 'custom:w', foodName: 'Whey', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } } })
+  await takeSupplement('2026-12-03', (await listSupplements())[0])
+  expect((await dayTotals('2026-12-03')).kcal).toBe(117)
+  expect((await dayTotals('2026-12-04')).kcal).toBe(0)
 })

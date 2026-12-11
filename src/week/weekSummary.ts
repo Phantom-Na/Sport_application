@@ -1,6 +1,7 @@
-import { listMealsWithEntries, entriesTotals } from '../journal/journalRepo'
+import { dayTotalsOf, listMealsWithEntries } from '../journal/journalRepo'
 import { addDays } from '../lib/dates'
 import type { NutrientTotals } from '../nutrition/nutrients'
+import { listIntakes } from '../supplements/supplementsRepo'
 
 export interface DaySummary {
   date: string
@@ -23,7 +24,9 @@ export async function loadWeek(endDate: string): Promise<DaySummary[]> {
   for (let i = -6; i <= 0; i++) {
     const date = addDays(endDate, i)
     const entries = (await listMealsWithEntries(date)).flatMap((m) => m.entries)
-    if (entries.length > 0) totals.set(date, entriesTotals(entries))
+    const intakes = await listIntakes(date)
+    // Noté : une ligne de repas ou une prise reliée à un aliment (une créatine seule ne compte pas).
+    if (entries.length > 0 || intakes.some((i) => i.food)) totals.set(date, dayTotalsOf(entries, intakes))
   }
   return buildWeek(endDate, totals)
 }
