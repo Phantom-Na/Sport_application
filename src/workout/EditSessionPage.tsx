@@ -6,7 +6,9 @@ import { db } from '../db/db'
 import type { LogMode, ProgramSession } from '../db/types'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { setFlash } from './flash'
-import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setSets } from './programRepo'
+import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setRest, setRestBetween, setSets } from './programRepo'
+import { DEFAULT_REST, DEFAULT_REST_BETWEEN } from './rest'
+import { RestStepper } from './RestStepper'
 
 export const MODE_NAMES: Record<LogMode, string> = { poids: 'Poids × rép.', reps: 'Répétitions', duree: 'Durée' }
 
@@ -87,9 +89,38 @@ function SessionEditor({ session }: { session: ProgramSession }) {
                   <button type="button" aria-label={`Plus de séries : ${e.name}`} disabled={e.sets >= 10} onClick={() => setSets(id, i, e.sets + 1)}>+</button>
                 </span>
               </span>
+              <span className="edit-ex-rest">
+                <span className="rest-text">
+                  <span>Repos</span>
+                  <span className="muted small">entre les séries</span>
+                </span>
+                <RestStepper
+                  value={e.rest ?? DEFAULT_REST}
+                  less={`Moins de repos : ${e.name}`}
+                  more={`Plus de repos : ${e.name}`}
+                  onChange={(seconds) => setRest(id, i, seconds)}
+                />
+              </span>
             </li>
           ))}
         </ul>
+      )}
+      {session.exercises.length > 0 && (
+        <>
+          <h2 className="label edit-heading">Repos entre exercices</h2>
+          <div className="card rest-between">
+            <span className="rest-text">
+              <span>Avant l'exercice suivant</span>
+              <span className="muted small">Après la dernière série d'un exercice</span>
+            </span>
+            <RestStepper
+              value={session.restBetween ?? DEFAULT_REST_BETWEEN}
+              less="Moins de repos entre exercices"
+              more="Plus de repos entre exercices"
+              onChange={(seconds) => setRestBetween(id, seconds)}
+            />
+          </div>
+        </>
       )}
       <a className="button-link ghost" href={`#${ROUTES.pickExercise}?seance=${id}`}>+ Ajouter un exercice</a>
       <p className="muted small center">Il se choisit dans la bibliothèque « Exercices ».</p>

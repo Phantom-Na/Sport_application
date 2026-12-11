@@ -85,3 +85,58 @@ test('Sauvegarde : « Restaurer une sauvegarde » est un vrai bouton qui ouvre l
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button.click()])
   expect(chooser.isMultiple()).toBe(false)
 })
+
+const PECS = {
+  id: 'pecs',
+  name: 'Pecs',
+  order: 0,
+  exercises: [
+    { exerciseId: 'overhead-db-ext', name: "Extension triceps au-dessus de la tête à l'haltère", sets: 3, mode: 'poids', rest: 150 },
+    { exerciseId: 'bench-press', name: 'Développé couché', sets: 3, mode: 'poids' },
+  ],
+}
+
+async function seedProgramme(page: Page, running: boolean) {
+  await page.goto('./')
+  await page.evaluate(
+    async ({ PECS, running }) => {
+      const db: IDBDatabase = await new Promise((ok, ko) => {
+        const r = indexedDB.open('sport')
+        r.onsuccess = () => ok(r.result)
+        r.onerror = () => ko(r.error)
+      })
+      await new Promise<void>((ok, ko) => {
+        const tx = db.transaction(['programSessions', 'workouts'], 'readwrite')
+        tx.objectStore('programSessions').put(PECS)
+        if (running) {
+          const now = new Date().toISOString()
+          tx.objectStore('workouts').put({
+            id: 'run', templateId: 'pecs', name: 'Pecs', startedAt: now, status: 'en-cours', weeklyGoal: 3,
+            exercises: PECS.exercises.map((e, i) => ({
+              exerciseId: e.exerciseId, name: e.name, mode: e.mode, plannedSets: e.sets, rest: e.rest,
+              sets: i === 0 ? [{ weight: 12.5, reps: 10, at: now }] : [],
+            })),
+          })
+        }
+        tx.oncomplete = () => ok()
+        tx.onerror = () => ko(tx.error)
+      })
+      db.close()
+    },
+    { PECS, running },
+  )
+  await page.reload()
+}
+
+test('Modifier la séance : la ligne « Repos » tient dans l’écran, boutons de 44 px', async ({ page }) => {
+  await seedProgramme(page, false)
+  await page.goto('./#/programme/mon-programme/modifier?seance=pecs')
+  const steppers = page.locator('.edit-ex-rest .sets-stepper')
+  await expect(steppers).toHaveCount(2)
+  for (const s of await steppers.all()) {
+    const box = (await s.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+    for (const b of await s.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+  expect(await width(page, '.edit-ex-rest .rest-text', 'Repos')).toBeGreaterThan(40)
+})

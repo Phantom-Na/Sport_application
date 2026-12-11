@@ -140,3 +140,42 @@ test('le choix d’un exercice signale ceux déjà dans la séance', async () =>
   expect(await screen.findByRole('button', { name: 'Développé couché à la barre : déjà dans la séance' })).toBeDisabled()
   expect(screen.queryByRole('button', { name: 'Ajouter Développé couché à la barre' })).toBeNull()
 })
+
+test('repos entre séries par exercice et repos entre exercices, par pas de 15 s', async () => {
+  await db.programSessions.add({ id: 's', name: 'Pecs', order: 0, exercises: [ex('bench', 'Développé couché')] })
+  location.hash = '#/programme/mon-programme/modifier?seance=s'
+  render(<Routed />)
+  const row = within(await screen.findByRole('listitem'))
+  expect(row.getByText('Repos')).toBeInTheDocument()
+  expect(row.getByText('entre les séries')).toBeInTheDocument()
+  expect(row.getByText('1 min 30 s')).toBeInTheDocument()
+  await userEvent.click(row.getByRole('button', { name: 'Plus de repos : Développé couché' }))
+  await vi.waitFor(async () => expect((await db.programSessions.get('s'))?.exercises[0].rest).toBe(105))
+  expect(await row.findByText('1 min 45 s')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Repos entre exercices' })).toBeInTheDocument()
+  expect(screen.getByText("Avant l'exercice suivant")).toBeInTheDocument()
+  expect(screen.getByText("Après la dernière série d'un exercice")).toBeInTheDocument()
+  expect(screen.getByText('2 min')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Moins de repos entre exercices' }))
+  await vi.waitFor(async () => expect((await db.programSessions.get('s'))?.restBetween).toBe(105))
+})
+
+test('à 0 s le repos affiche « Aucun » et − est grisé ; à 5 min + est grisé', async () => {
+  await db.programSessions.add({ id: 's', name: 'Pecs', order: 0, restBetween: 300, exercises: [{ ...ex('bench', 'Développé couché'), rest: 0 }] })
+  location.hash = '#/programme/mon-programme/modifier?seance=s'
+  render(<Routed />)
+  const row = within(await screen.findByRole('listitem'))
+  expect(row.getByText('Aucun')).toBeInTheDocument()
+  expect(row.getByRole('button', { name: 'Moins de repos : Développé couché' })).toBeDisabled()
+  expect(row.getByRole('button', { name: 'Plus de repos : Développé couché' })).toBeEnabled()
+  expect(screen.getByText('5 min')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Plus de repos entre exercices' })).toBeDisabled()
+})
+
+test('sans exercice, pas de réglage du repos entre exercices', async () => {
+  await db.programSessions.add({ id: 's', name: 'Pecs', order: 0, exercises: [] })
+  location.hash = '#/programme/mon-programme/modifier?seance=s'
+  render(<Routed />)
+  await screen.findByText("Aucun exercice pour l'instant : ajoutes-en au moins un.")
+  expect(screen.queryByRole('heading', { name: 'Repos entre exercices' })).toBeNull()
+})
