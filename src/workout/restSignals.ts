@@ -22,10 +22,25 @@ export function primeSound(): void {
   }
 }
 
+/** Prépare aussi le son au premier toucher n'importe où sur l'écran (après un rechargement, avant le prochain « Valider »). */
+export function usePrimeOnTouch(): void {
+  useEffect(() => {
+    const events = ['touchend', 'click'] as const
+    events.forEach((e) => document.addEventListener(e, primeSound))
+    return () => events.forEach((e) => document.removeEventListener(e, primeSound))
+  }, [])
+}
+
 /** Deux bips courts. */
 export function beep(): void {
   if (!audio) return
   try {
+    // Son suspendu (iPhone après une autre appli ou un verrouillage) : des bips programmés attendraient la reprise et
+    // sonneraient au mauvais moment. On tente de relancer, sans bip cette fois.
+    if (audio.state !== 'running') {
+      void audio.resume().catch(() => {})
+      return
+    }
     const start = audio.currentTime
     for (const offset of [0, 0.25]) {
       const tone = audio.createOscillator()

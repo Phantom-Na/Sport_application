@@ -8,7 +8,7 @@ import { lastTimeSets, prefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
 import { restFor } from './rest'
 import { RestBanner } from './RestBanner'
-import { primeSound } from './restSignals'
+import { primeSound, usePrimeOnTouch } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
 import { abandonWorkout, editSet, finishWorkout, moveToEnd, validateSet } from './workoutRepo'
@@ -46,6 +46,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const [busy, run] = useInFlight(TAP_GUARD_MS)
   // Terminer n'a pas de délai de garde (il quitte l'écran) : il ne doit pas être bloqué juste après la dernière série.
   const [, runOnce] = useInFlight()
+  usePrimeOnTouch()
 
   const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
   const open = (e: WorkoutExercise) => e.sets.length < slots(e)

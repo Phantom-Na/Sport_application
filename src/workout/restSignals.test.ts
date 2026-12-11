@@ -74,6 +74,46 @@ test('beep sans son préparé ni AudioContext : rien, sans erreur', async () => 
   expect(() => beep()).not.toThrow()
 })
 
+function fakeContext(state: string) {
+  const started: number[] = []
+  const created = vi.fn()
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() })
+  class FakeContext {
+    state = state
+    currentTime = 10
+    destination = {}
+    resume = vi.fn(async () => {})
+    constructor() {
+      created(this)
+    }
+    createOscillator = () => ({ frequency: param(), type: '', connect: (n: unknown) => n, start: (t: number) => started.push(t), stop: vi.fn() })
+    createGain = () => ({ gain: param(), connect: (n: unknown) => n })
+  }
+  vi.stubGlobal('AudioContext', FakeContext)
+  return { started, created }
+}
+
+test('son suspendu (iPhone après une autre appli) : pas de bip mis en attente, on tente de relancer', async () => {
+  const { beep, primeSound } = await load()
+  const { started, created } = fakeContext('interrupted')
+  primeSound()
+  const ctx = created.mock.calls[0][0]
+  ctx.resume.mockClear()
+  beep()
+  expect(started).toHaveLength(0)
+  expect(ctx.resume).toHaveBeenCalled()
+})
+
+test('usePrimeOnTouch prépare le son au premier toucher n’importe où sur l’écran', async () => {
+  const { usePrimeOnTouch } = await load()
+  const { created } = fakeContext('running')
+  const { unmount } = renderHook(() => usePrimeOnTouch())
+  expect(created).not.toHaveBeenCalled()
+  document.dispatchEvent(new Event('touchend'))
+  expect(created).toHaveBeenCalledTimes(1)
+  unmount()
+})
+
 test('primeSound prépare le son (mode ambiant, qui suit le silencieux) ; beep joue deux bips', async () => {
   const { beep, primeSound } = await load()
   const started: number[] = []

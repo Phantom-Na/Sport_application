@@ -151,3 +151,40 @@ test('Séance : le bandeau de repos tient dans l’écran, boutons de 44 px', as
   expect(box.x + box.width).toBeLessThanOrEqual(320)
   for (const name of ['+30 s', 'Passer']) expect((await band.getByRole('button', { name }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
 })
+
+test('Séance : le bandeau garde la même hauteur pendant le repos et une fois fini (rien ne saute sous le doigt)', async ({ page }) => {
+  const heights: number[] = []
+  for (const agoSec of [10, 400]) {
+    for (const second of [false, true]) {
+      await seedProgramme(page, true)
+      // Repos entre séries (série il y a 10 s) ou entre exercices (2e exercice entamé) ; fini quand la série date de 400 s.
+      await page.evaluate(async ({ agoSec, second }) => {
+        const db: IDBDatabase = await new Promise((ok, ko) => {
+          const r = indexedDB.open('sport')
+          r.onsuccess = () => ok(r.result)
+          r.onerror = () => ko(r.error)
+        })
+        await new Promise<void>((ok) => {
+          const tx = db.transaction(['workouts'], 'readwrite')
+          const store = tx.objectStore('workouts')
+          const get = store.get('run')
+          get.onsuccess = () => {
+            const w = get.result
+            const at = new Date(Date.now() - agoSec * 1000).toISOString()
+            w.exercises[0].sets = [{ weight: 12.5, reps: 10, at }]
+            if (second) w.exercises[0].sets = [1, 2, 3].map(() => ({ weight: 12.5, reps: 10, at }))
+            store.put(w)
+          }
+          tx.oncomplete = () => ok()
+        })
+        db.close()
+      }, { agoSec, second })
+      await page.goto('./#/programme/seance')
+      await page.reload()
+      const band = page.getByRole('region', { name: 'Repos' })
+      await expect(band).toBeVisible()
+      heights.push(Math.round((await band.boundingBox())!.height))
+    }
+  }
+  expect(new Set(heights).size, `hauteurs : ${heights.join(', ')}`).toBe(1)
+})

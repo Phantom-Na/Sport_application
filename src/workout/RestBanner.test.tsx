@@ -91,3 +91,14 @@ test('appli cachée au moment exact de la fin : pas de bip', async () => {
   await wait(2_000)
   expect(beep).not.toHaveBeenCalled()
 })
+
+test('le repos change sans nouvelle série (« Plus tard » après la fin) : temps juste tout de suite, et un bip à la nouvelle fin', async () => {
+  const { rerender } = render(<RestBanner rest={rest()} />)
+  await wait(100_000)
+  expect(beep).toHaveBeenCalledTimes(1)
+  rerender(<RestBanner rest={rest({ kind: 'exercice', duration: 120, nextName: 'Dips', nextSet: 1 })} />)
+  expect(timer()).toHaveTextContent('0:20')
+  await wait(21_000)
+  expect(screen.getByText("Repos terminé, c'est reparti !")).toBeInTheDocument()
+  expect(beep).toHaveBeenCalledTimes(2)
+})
