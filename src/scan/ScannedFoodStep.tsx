@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CustomFoodForm, type FoodPrefill } from '../foods/CustomFoodForm'
 import { attachBarcode, customToFood, listCustomFoodsWithoutBarcode } from '../foods/foodsRepo'
 import type { Food } from '../foods/types'
-import { useInFlight } from '../lib/useInFlight'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { lookupProduct, type LookupResult } from './openFoodFacts'
 
 const BANNERS: Record<LookupResult['kind'], string> = {
@@ -34,6 +34,18 @@ export function ScannedFoodStep({
   const [choosing, setChoosing] = useState(false)
   const [retrying, retry] = useInFlight()
   const [attaching, attach] = useInFlight()
+  // La liste prend la place du lien : sans délai de garde, le second toucher d'un double toucher rattacherait le code
+  // à l'aliment arrivé sous le doigt. Ses lignes restent inactives un instant après l'ouverture.
+  const [fresh, setFresh] = useState(false)
+  useEffect(() => {
+    if (!fresh) return
+    const t = window.setTimeout(() => setFresh(false), TAP_GUARD_MS)
+    return () => window.clearTimeout(t)
+  }, [fresh])
+  const openList = () => {
+    setFresh(true)
+    setChoosing(true)
+  }
   const others = useLiveQuery(listCustomFoodsWithoutBarcode) ?? []
 
   // Un nouvel objet seulement quand le résultat change : le formulaire ne remplit ses champs vides qu'à ce moment-là.
@@ -59,7 +71,7 @@ export function ScannedFoodStep({
         </div>
       )}
       {others.length > 0 && (
-        <button className="link-button" onClick={() => setChoosing(true)}>
+        <button className="link-button" onClick={openList}>
           C'est déjà un de mes aliments
         </button>
       )}
@@ -71,12 +83,12 @@ export function ScannedFoodStep({
       {choosing && (
         <div>
           <h2>Lequel de tes aliments ?</h2>
-          <ul className="list">
+          <ul className="list" inert={fresh}>
             {others.map((f) => (
               <li key={f.id}>
                 <button
                   className="food-pick"
-                  disabled={attaching}
+                  disabled={attaching || fresh}
                   onClick={() =>
                     attach(async () => {
                       await attachBarcode(f.id, code)

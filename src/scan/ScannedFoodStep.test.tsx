@@ -118,10 +118,26 @@ test("C'est déjà un de mes aliments : liste des aliments sans code, rattacheme
   await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
   expect(screen.getByLabelText('Nom')).toHaveValue('Mon skyr')
   await userEvent.click(screen.getByRole('button', { name: "C'est déjà un de mes aliments" }))
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Whey' })).toBeEnabled(), { timeout: 2000 })
   await userEvent.click(screen.getByRole('button', { name: 'Whey' }))
   await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith({ ref: whey, name: 'Whey', per100: { kcal: 380, protein: 78, carbs: 6, fat: 5 }, source: 'custom' }))
   expect((await db.customFoods.get(whey.slice('custom:'.length)))?.barcode).toBe(CODE)
   expect(await db.customFoods.count()).toBe(2)
+})
+
+test("double toucher sur « C'est déjà un de mes aliments » : le second toucher ne rattache pas l'aliment arrivé sous le doigt", async () => {
+  const whey = await saveCustomFood({ name: 'Whey', per100: { kcal: 380, protein: 78, carbs: 6, fat: 5 } })
+  const { onSaved } = setup({ kind: 'found', prefill: FOUND.prefill })
+  await userEvent.click(await screen.findByRole('button', { name: "C'est déjà un de mes aliments" }))
+  // Second toucher, quelques dizaines de millisecondes plus tard, sur la ligne qui vient d'apparaître.
+  await userEvent.click(screen.getByRole('button', { name: 'Whey' }))
+  await new Promise((r) => setTimeout(r, 50))
+  expect(onSaved).not.toHaveBeenCalled()
+  expect((await db.customFoods.get(whey.slice('custom:'.length)))?.barcode).toBeUndefined()
+  // Passé le délai de garde, toucher la ligne rattache bien le code.
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Whey' })).toBeEnabled(), { timeout: 2000 })
+  await userEvent.click(screen.getByRole('button', { name: 'Whey' }))
+  await vi.waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
 })
 
 test("sans aliment perso sans code, pas de lien « C'est déjà un de mes aliments »", async () => {
