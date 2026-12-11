@@ -6,12 +6,13 @@ beforeEach(() => {
   location.hash = ''
 })
 
-test('trois onglets : Journal de bord, Programme, Repas', () => {
+test('trois onglets : Journal de bord, Programme, Nutrition', () => {
   render(<App />)
-  for (const n of ['Journal de bord', 'Programme', 'Repas']) {
+  for (const n of ['Journal de bord', 'Programme', 'Nutrition']) {
     expect(screen.getByRole('link', { name: n })).toBeInTheDocument()
   }
   expect(screen.queryByRole('link', { name: 'Poids' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Repas' })).toBeNull()
 })
 
 test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante", async () => {
@@ -40,10 +41,11 @@ test("l'accueil Programme mène à Mon programme, onglet allumé", async () => {
   expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
 })
 
-test("l'onglet Repas affiche les repas enregistrés", async () => {
+test("l'onglet Nutrition affiche les repas enregistrés", async () => {
   render(<App />)
-  await userEvent.click(screen.getByRole('link', { name: 'Repas' }))
-  expect(await screen.findByRole('heading', { name: 'Repas' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Nutrition' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Nutrition' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('button', { name: 'Nouveau repas enregistré' })).toBeInTheDocument()
 })
 

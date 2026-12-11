@@ -14,5 +14,5 @@ test.each(['#/programme', '#/programme/exercices'])("%s impossible à charger : 
   location.hash = hash
   render(<App />)
   expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger cet écran')
-  expect(screen.getByRole('link', { name: 'Repas' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Nutrition' })).toBeInTheDocument()
 })
