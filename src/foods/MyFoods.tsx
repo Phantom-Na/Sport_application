@@ -47,8 +47,10 @@ export function MyFoodsSection({ onEdit }: { onEdit: (f: CustomFood | 'new') => 
 
 /** Formulaire d'un aliment perso, à la place de la page. */
 export function FoodEditor({ food, onDone }: { food: CustomFood | 'new'; onDone: () => void }) {
-  // Lu en direct : « Retirer le code » fait disparaître la ligne sans quitter le formulaire.
-  const barcode = useLiveQuery(async () => (food === 'new' ? undefined : (await db.customFoods.get(food.id))?.barcode), [food])
+  // Lu en direct : « Retirer le code » fait disparaître la ligne sans quitter le formulaire. Avant la première
+  // lecture, le code de l'aliment ouvert s'affiche déjà (pas de ligne qui apparaît après coup).
+  const live = useLiveQuery(async () => (food === 'new' ? null : { barcode: (await db.customFoods.get(food.id))?.barcode }), [food])
+  const barcode = live === undefined ? (food === 'new' ? undefined : food.barcode) : live?.barcode
   return (
     <main className="page">
       <h1>{food === 'new' ? 'Nouvel aliment' : "Modifier l'aliment"}</h1>

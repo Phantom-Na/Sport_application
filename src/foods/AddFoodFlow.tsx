@@ -1,15 +1,46 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { FoodRef, Portion } from '../db/types'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useInFlight } from '../lib/useInFlight'
 import { scaleNutrients } from '../nutrition/nutrients'
+import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
+import { lookupProduct, type LookupResult } from '../scan/openFoodFacts'
+import { ScannedFoodStep } from '../scan/ScannedFoodStep'
 import { CustomFoodForm } from './CustomFoodForm'
-import { addPortion, listCustomFoods, listFavorites, listPortions, loadCiqual, recentFoodRefs, rowToFood, toggleFavorite } from './foodsRepo'
+import {
+  addPortion,
+  customToFood,
+  findCustomFoodByBarcode,
+  listCustomFoods,
+  listFavorites,
+  listPortions,
+  loadCiqual,
+  recentFoodRefs,
+  rowToFood,
+  toggleFavorite,
+} from './foodsRepo'
 import { searchFoods } from './search'
 import type { Food } from './types'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR')
+
+// Caméra et lecture des codes-barres (≈ 1 Mo avec le .wasm) : chargées à la première ouverture du scanner.
+const Scanner = lazy(() => import('../scan/Scanner'))
+
+const BARCODE_ICON = (
+  <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">
+    <g fill="currentColor">
+      <rect x="0" y="0" width="2" height="18" />
+      <rect x="4" y="0" width="1" height="18" />
+      <rect x="7" y="0" width="3" height="18" />
+      <rect x="12" y="0" width="1" height="18" />
+      <rect x="15" y="0" width="2" height="18" />
+      <rect x="19" y="0" width="1" height="18" />
+      <rect x="21" y="0" width="1" height="18" />
+    </g>
+  </svg>
+)
 
 function FoodRow({ food, favorite, onPick }: { food: Food; favorite: boolean; onPick: (f: Food) => void }) {
   return (
@@ -123,7 +154,8 @@ export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: num
   const favorites = useLiveQuery(listFavorites) ?? new Set<FoodRef>()
   const recents = useLiveQuery(() => recentFoodRefs()) ?? []
   const [query, setQuery] = useState('')
-  const [step, setStep] = useState<'search' | 'quantity' | 'create'>('search')
+  const [step, setStep] = useState<'search' | 'quantity' | 'create' | 'scan' | 'lookup' | 'scanned'>('search')
+  const [scanned, setScanned] = useState<{ code: string; result: LookupResult | null } | null>(null)
   const [selected, setSelected] = useState<Food | null>(null)
   const [status, setStatus] = useState<string | null>(null)
 
@@ -151,6 +183,20 @@ export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: num
     setSelected(f)
     setStatus(null)
     setStep('quantity')
+  }
+
+  /** Code lu : l'aliment perso qui le porte (même hors ligne), sinon Open Food Facts. */
+  const onCode = async (code: string) => {
+    setScanned({ code, result: null })
+    setStep('lookup')
+    const mine = await findCustomFoodByBarcode(code)
+    if (mine) {
+      pick(customToFood(mine))
+      return
+    }
+    const result = await lookupProduct(code)
+    setScanned({ code, result })
+    setStep('scanned')
   }
 
   const list = (foods: Food[]) => (
@@ -187,6 +233,26 @@ export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: num
             onSaved={(f) => pick({ ref: f.ref, name: f.name, per100: f.per100, source: 'custom' })}
           />
         )}
+        {step === 'scan' && (
+          <LoadErrorBoundary>
+            <Suspense fallback={<p className="muted">Ouverture de la caméra…</p>}>
+              <Scanner onCode={(code) => void onCode(code)} onBack={() => setStep('search')} />
+            </Suspense>
+          </LoadErrorBoundary>
+        )}
+        {step === 'lookup' && scanned && (
+          <div>
+            <h2>Scanner un code-barres</h2>
+            <div className="lookup" role="status">
+              <div className="spinner" aria-hidden="true" />
+              <p>Recherche du produit…</p>
+              <p className="scan-code">{scanned.code}</p>
+            </div>
+          </div>
+        )}
+        {step === 'scanned' && scanned?.result && (
+          <ScannedFoodStep code={scanned.code} initial={scanned.result} onSaved={pick} onCancel={() => setStep('search')} />
+        )}
         {step === 'search' && (
           <>
             {status && (
@@ -198,7 +264,13 @@ export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: num
               <p className="banner">La table d'aliments n'est pas disponible pour l'instant. Tes aliments perso restent utilisables.</p>
             )}
             <label htmlFor="food-search">Rechercher un aliment</label>
-            <input id="food-search" type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="poulet, riz, whey…" />
+            <div className="search-row">
+              <input id="food-search" type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="poulet, riz, whey…" />
+              <button className="scan-btn" aria-label="Scanner un code-barres" onClick={() => setStep('scan')}>
+                {BARCODE_ICON}
+                <span>Scanner</span>
+              </button>
+            </div>
             {trimmed ? (
               results.length > 0 ? list(results) : <p className="muted">Aucun aliment trouvé.</p>
             ) : (

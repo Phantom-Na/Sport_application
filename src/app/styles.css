@@ -486,3 +486,20 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .check-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; min-height: 44px; color: var(--text); font-size: 1rem; }
 .check-row input { width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--accent); }
 .off-note { margin-top: 12px; }
+
+/* « Ajouter un aliment » : bouton Scanner à droite de la recherche ; icône seule sous 360 px. */
+.search-row { display: flex; gap: 8px; align-items: stretch; }
+.search-row input { flex: 1; min-width: 0; }
+.scan-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 0 14px; min-height: 44px; font-weight: 600; }
+.scan-btn svg { flex: none; }
+@media (max-width: 359px) {
+  .scan-btn { padding: 0 12px; }
+  .scan-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Recherche du produit après un scan. */
+.lookup { text-align: center; padding: 40px 0 20px; }
+.spinner { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--track); border-top-color: var(--accent); margin: 0 auto 16px; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+.scan-code { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: 0.08em; text-align: center; margin: 4px 0 0; }

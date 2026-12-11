@@ -4,6 +4,23 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { addPortion, resetCiqualCache, saveCustomFood } from './foodsRepo'
 import { AddFoodFlow } from './AddFoodFlow'
+import type { LookupResult } from '../scan/openFoodFacts'
+
+const { lookupProduct } = vi.hoisted(() => ({ lookupProduct: vi.fn<(code: string) => Promise<LookupResult>>() }))
+vi.mock('../scan/openFoodFacts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../scan/openFoodFacts')>()),
+  lookupProduct: (code: string) => lookupProduct(code),
+}))
+// Doublure du scanner : la caméra et la bibliothèque sont testées à part (Scanner.test.tsx, e2e/scan.spec.ts).
+vi.mock('../scan/Scanner', () => ({
+  default: ({ onCode, onBack }: { onCode: (code: string) => void; onBack: () => void }) => (
+    <div>
+      <h2>Scanner un code-barres</h2>
+      <button onClick={() => onCode('3017620422003')}>code lu</button>
+      <button onClick={onBack}>Retour</button>
+    </div>
+  ),
+}))
 
 const CIQUAL = {
   version: '2020',
@@ -15,6 +32,7 @@ const CIQUAL = {
 }
 
 beforeEach(async () => {
+  lookupProduct.mockReset()
   await resetDb()
   resetCiqualCache()
   vi.unstubAllGlobals()
@@ -126,4 +144,70 @@ test('double toucher sur Ajouter → une seule ligne', async () => {
   await userEvent.dblClick(screen.getByRole('button', { name: 'Ajouter' }))
   release()
   expect(onAdd).toHaveBeenCalledTimes(1)
+})
+
+describe('scan', () => {
+  const FOUND: LookupResult = {
+    kind: 'found',
+    prefill: { name: "Skyr nature (Siggi's)", per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2 }, servingGrams: 150 },
+  }
+  const openScanner = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Scanner un code-barres' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'code lu' }))
+  }
+
+  test('bouton Scanner à côté de la recherche, nom accessible', () => {
+    setup()
+    const button = screen.getByRole('button', { name: 'Scanner un code-barres' })
+    expect(button).toHaveTextContent('Scanner')
+    expect(button.closest('.search-row')).toContainElement(screen.getByLabelText('Rechercher un aliment'))
+  })
+
+  test("code d'un aliment perso → quantité directe, aucune recherche Open Food Facts", async () => {
+    await saveCustomFood({ name: 'Skyr maison', per100: { kcal: 60, protein: 10, carbs: 4, fat: 0 }, barcode: '3017620422003' })
+    const { onAdd } = setup()
+    await openScanner()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Skyr maison' })).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Quantité (g)'), '150')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ name: 'Skyr maison', source: 'custom' }), 150)
+    expect(lookupProduct).not.toHaveBeenCalled()
+  })
+
+  test('produit trouvé → recherche, formulaire prérempli → Enregistrer → quantité → Ajouter', async () => {
+    let answer!: (r: LookupResult) => void
+    lookupProduct.mockReturnValue(new Promise<LookupResult>((r) => (answer = r)))
+    const { onAdd } = setup()
+    await openScanner()
+    expect(await screen.findByText('Recherche du produit…')).toBeInTheDocument()
+    expect(screen.getByText('3017620422003')).toBeInTheDocument()
+    expect(lookupProduct).toHaveBeenCalledWith('3017620422003')
+    answer(FOUND)
+    expect(await screen.findByText("Trouvé sur Open Food Facts. Vérifie les valeurs avec l'étiquette avant d'enregistrer.")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: "Enregistrer l'aliment" }))
+    expect(await screen.findByRole('heading', { level: 2, name: "Skyr nature (Siggi's)" })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '1 portion (150 g)' })).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Quantité (g)'), '150')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ name: "Skyr nature (Siggi's)", source: 'custom' }), 150)
+    expect(await screen.findByText("« Skyr nature (Siggi's) » ajouté (150 g).")).toBeInTheDocument()
+    expect((await db.customFoods.toArray())[0].barcode).toBe('3017620422003')
+  })
+
+  test('Annuler le formulaire → recherche, rien enregistré', async () => {
+    lookupProduct.mockResolvedValue({ kind: 'unknown' })
+    setup()
+    await openScanner()
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
+    expect(screen.getByLabelText('Rechercher un aliment')).toBeInTheDocument()
+    expect(await db.customFoods.count()).toBe(0)
+  })
+
+  test('Retour du scanner → recherche', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Scanner un code-barres' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
+    expect(screen.getByLabelText('Rechercher un aliment')).toBeInTheDocument()
+    expect(lookupProduct).not.toHaveBeenCalled()
+  })
 })
