@@ -5,6 +5,9 @@ puis, après avoir lu que le scan demande internet au moment du scan : « Fait c
 produit ou aliment afin de l'ajouter à nos repas ... Je l'utiliserai pour pouvoir créer les repas ». Il m'a laissé le
 choix de la méthode. Ensuite : relecture par un second assistant, puis attendre son top avant toute publication.
 
+**Conception validée par l'utilisateur le 11 décembre** (« Je valide la conception, mais ne code pas tout de suite »).
+Le plan et le code attendent qu'il le demande.
+
 ## 1. Intention
 
 Ajouter un produit emballé (skyr, whey, barre, plat préparé…) à un repas en visant son code-barres, au lieu de recopier
