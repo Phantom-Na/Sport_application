@@ -66,6 +66,31 @@ export interface SavedMeal {
   name: string
   items: SavedMealItem[]
 }
+/** Copie de l'aliment relié à un complément, prise au moment où on le relie. */
+export interface SupplementFood {
+  foodRef: FoodRef
+  foodName: string
+  grams: number
+  per100: Nutrients
+}
+/** Complément de la liste (ordre choisi par `order`). `dose` n'est qu'affichée. */
+export interface Supplement {
+  id: string
+  name: string
+  dose?: string
+  order: number
+  food?: SupplementFood
+}
+/** Prise d'un complément un jour donné : copie figée du complément au moment de la coche. id : `${date}|${supplementId}`. */
+export interface SupplementIntake {
+  id: string
+  date: string
+  supplementId: string
+  name: string
+  dose?: string
+  food?: { foodName: string; grams: number; per100: Nutrients }
+  takenAt: number
+}
 export interface Expenditure {
   date: string
   kcal: number

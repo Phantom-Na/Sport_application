@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { ProgramSession, Workout } from '../db/types'
+import type { ProgramSession, Supplement, SupplementIntake, Workout } from '../db/types'
 import { resetDb } from '../test/resetDb'
 import { backupFileName, exportAll, importReplaceAll, isBackupOverdue, parseBackup, type BackupFile } from './backup'
 
@@ -89,7 +89,7 @@ test('la sauvegarde contient séances-modèles, séances et objectif', async () 
   await db.workouts.add(workout)
   await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(2)
+  expect(b.schemaVersion).toBe(3)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.programSessions.toArray()).toEqual([session])
@@ -102,5 +102,34 @@ test('une sauvegarde de version 1 se restaure avec un programme vide', async () 
   const v1 = { format: 'sport-backup', schemaVersion: 1, exportedAt: '2026-12-01T10:00:00.000Z', data: { meals: [{ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' }] } }
   await importReplaceAll(parseBackup(JSON.stringify(v1)))
   expect(await db.programSessions.count()).toBe(0)
+  expect(await db.meals.count()).toBe(1)
+})
+
+const supplement: Supplement = {
+  id: 'sup1', name: 'Whey', dose: '1 shaker', order: 0,
+  food: { foodRef: 'custom:w', foodName: 'Whey (Marque)', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } },
+}
+const intake: SupplementIntake = {
+  id: '2026-12-10|sup1', date: '2026-12-10', supplementId: 'sup1', name: 'Whey', dose: '1 shaker',
+  food: { foodName: 'Whey (Marque)', grams: 30, per100: { kcal: 390, protein: 80, carbs: 6, fat: 5 } }, takenAt: 1765360000000,
+}
+
+test('compléments et prises font l’aller-retour', async () => {
+  await db.supplements.add(supplement)
+  await db.supplementIntakes.add(intake)
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.supplements.toArray()).toEqual([supplement])
+  expect(await db.supplementIntakes.toArray()).toEqual([intake])
+})
+
+test('une sauvegarde de version 2 se restaure sans compléments', async () => {
+  await db.supplements.add(supplement)
+  await db.supplementIntakes.add(intake)
+  const v2 = { format: 'sport-backup', schemaVersion: 2, exportedAt: '2026-12-09T10:00:00.000Z', data: { meals: [{ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' }] } }
+  await importReplaceAll(parseBackup(JSON.stringify(v2)))
+  expect(await db.supplements.count()).toBe(0)
+  expect(await db.supplementIntakes.count()).toBe(0)
   expect(await db.meals.count()).toBe(1)
 })

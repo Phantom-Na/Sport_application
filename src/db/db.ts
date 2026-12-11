@@ -11,6 +11,8 @@ import type {
   ProgramSession,
   ProgramSetting,
   SavedMeal,
+  Supplement,
+  SupplementIntake,
   WeighIn,
   Workout,
 } from './types'
@@ -29,6 +31,8 @@ export class SportDb extends Dexie {
   programSessions!: EntityTable<ProgramSession, 'id'>
   workouts!: EntityTable<Workout, 'id'>
   programSettings!: EntityTable<ProgramSetting, 'key'>
+  supplements!: EntityTable<Supplement, 'id'>
+  supplementIntakes!: EntityTable<SupplementIntake, 'id'>
 
   constructor() {
     super('sport')
@@ -49,6 +53,10 @@ export class SportDb extends Dexie {
       workouts: 'id, status, startedAt',
       programSettings: 'key',
     })
+    this.version(3).stores({
+      supplements: 'id, order',
+      supplementIntakes: 'id, date, [date+supplementId]',
+    })
   }
 }
 
@@ -68,6 +76,8 @@ export const DATA_TABLES: Table[] = [
   db.programSessions,
   db.workouts,
   db.programSettings,
+  db.supplements,
+  db.supplementIntakes,
 ]
 
 export async function requestPersistentStorage(): Promise<boolean> {
