@@ -119,6 +119,45 @@ test('« Plus tard » passe à l’exercice suivant, « + Série en plus » ajou
   await vi.waitFor(async () => expect((await currentWorkout())?.exercises.map((e) => [e.exerciseId, e.sets.length])).toEqual([['dips', 2], ['bench-press', 0]]))
 })
 
+const restRegion = () => screen.queryByRole('region', { name: 'Repos' })
+
+test('repos entre séries : part de la série validée, avec le repos de l’exercice ; rien après la dernière série', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [{ ...BENCH, rest: 150 }] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  expect(restRegion()).toBeNull()
+  await validate(1)
+  expect(await screen.findByRole('timer')).toHaveTextContent('2:30')
+  expect(within(restRegion()!).getByText('Repos avant la série 2')).toBeInTheDocument()
+  await validate(2)
+  await validate(3)
+  expect(await screen.findByText('Toutes les séries sont faites')).toBeInTheDocument()
+  expect(restRegion()).toBeNull()
+})
+
+test('repos entre exercices : valeurs par défaut quand le programme n’en a pas', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1), ex('dips', 'Dips', 1)] })
+  render(<Routed />)
+  await validate(1)
+  expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
+  expect(within(restRegion()!).getByText("Repos avant l'exercice suivant")).toBeInTheDocument()
+  expect(within(restRegion()!).getByText('Dips')).toBeInTheDocument()
+  expect(screen.getByRole('timer')).toHaveTextContent('2:00')
+})
+
+test('corriger une série pendant le repos ne relance pas le minuteur', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
+  render(<Routed />)
+  await validate(1)
+  expect(await screen.findByRole('timer')).toHaveTextContent('1:30')
+  vi.setSystemTime(new Date(2026, 11, 10, 18, 1))
+  await tap(/Corriger la série 1/)
+  await tap('Répétitions : moins')
+  await tap('Enregistrer la série 1')
+  await vi.waitFor(async () => expect((await currentWorkout())?.exercises[0].sets.map((s) => s.reps)).toEqual([9]))
+  await vi.waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent('0:30'))
+})
+
 test('22,5 accepté ; abc et 600 refusés (bouton désactivé, message)', async () => {
   await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH] })
   render(<Routed />)

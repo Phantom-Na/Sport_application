@@ -6,6 +6,9 @@ import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
 import { lastTimeSets, prefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
+import { restFor } from './rest'
+import { RestBanner } from './RestBanner'
+import { primeSound } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
 import { abandonWorkout, editSet, finishWorkout, moveToEnd, validateSet } from './workoutRepo'
@@ -65,6 +68,8 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const suggested = ex && (editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
   const raw = draft?.key === slotKey ? draft.raw : suggested ? toRaw(suggested) : {}
   const values = ex && fromRaw(ex.mode, raw)
+  // Repos en cours, déduit de l'heure de la dernière série validée et de l'exercice affiché.
+  const rest = restFor(workout, current)
   const hint =
     editing !== undefined ? 'correction' : setIndex > 0 ? `pré-rempli comme la série ${setIndex}` : lastTime ? 'comme la dernière fois' : 'valeurs de départ'
 
@@ -124,6 +129,7 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
       <span className="xp-bar" aria-hidden="true">
         <i style={{ width: `${planned ? Math.round((100 * done) / planned) : 0}%` }} />
       </span>
+      {rest && <RestBanner key={rest.startedAt} rest={rest} />}
 
       {cheer && (
         <p className="record-flash" role="status">
@@ -167,7 +173,16 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
               <span className="muted small">{hint}</span>
             </div>
             <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
-            <button type="button" className="primary wide" disabled={!values} onClick={save}>
+            <button
+              type="button"
+              className="primary wide"
+              disabled={!values}
+              onClick={() => {
+                // L'iPhone n'autorise le bip de fin de repos qu'après un toucher : on le prépare ici.
+                if (editing === undefined) primeSound()
+                save()
+              }}
+            >
               {editing !== undefined ? `Enregistrer la série ${setIndex + 1}` : `Valider la série ${setIndex + 1}`}
             </button>
             {editing !== undefined && (

@@ -140,3 +140,14 @@ test('Modifier la séance : la ligne « Repos » tient dans l’écran, boutons 
   }
   expect(await width(page, '.edit-ex-rest .rest-text', 'Repos')).toBeGreaterThan(40)
 })
+
+test('Séance : le bandeau de repos tient dans l’écran, boutons de 44 px', async ({ page }) => {
+  await seedProgramme(page, true)
+  await page.goto('./#/programme/seance')
+  const band = page.getByRole('region', { name: 'Repos' })
+  await expect(band).toBeVisible()
+  await expect(band.getByRole('timer')).toBeVisible()
+  const box = (await band.boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(320)
+  for (const name of ['+30 s', 'Passer']) expect((await band.getByRole('button', { name }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+})
