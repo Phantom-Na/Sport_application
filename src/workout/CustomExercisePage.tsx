@@ -7,7 +7,7 @@ import type { CustomExercise, LogMode } from '../db/types'
 import { useInFlight } from '../lib/useInFlight'
 import { GROUPS } from '../programme/groups'
 import { NAME_MAX, NOTES_MAX, deleteConfirmText, deleteCustomExercise, foldName, saveCustomExercise } from './customExercisesRepo'
-import { MODE_NAMES } from './EditSessionPage'
+import { MODE_NAMES } from './modeNames'
 import { addExercise } from './programRepo'
 
 /** `retour` n'accepte que l'accueil de l'onglet Exercices ou la liste d'un de ses groupes. */

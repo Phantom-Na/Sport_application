@@ -1,11 +1,17 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
+import type { CustomExercise } from '../db/types'
+import { listCustomExercises } from '../workout/customExercisesRepo'
+import { MODE_NAMES } from '../workout/modeNames'
 import { CATEGORY_NAMES, GROUPS, exerciseImages, exercisesOf, familiesOf, type Exercise, type Family, type MuscleGroup } from './exercises'
 import { MuscleMap } from './MuscleMap'
 import { RepdbCredit } from './RepdbCredit'
 
 const href = (q: Record<string, string>) => `#${ROUTES.exercises}?${new URLSearchParams(q)}`
+/** Formulaire d'un exercice perso (`id` pour le modifier), avec la page de la bibliothèque où revenir. */
+const formHref = (q: Record<string, string>) => `#${ROUTES.customExercise}?${new URLSearchParams(q)}`
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 /** Au-delà, une rangée de boutons devient trop longue à faire défiler : menu déroulant natif (roue de l'iPhone). */
@@ -33,6 +39,8 @@ function locate(id: string): { group: MuscleGroup; family: Family; variant: Exer
  */
 export function ProgrammePage({ params = new URLSearchParams() }: { params?: URLSearchParams }) {
   const chipsRef = useRef<HTMLUListElement>(null)
+  const customs = useLiveQuery(listCustomExercises, [])
+  const customsOf = (g: MuscleGroup): CustomExercise[] => (customs ?? []).filter((c) => c.group === g.id)
   const exerciseId = params.get('exercice')
   const found = exerciseId ? locate(exerciseId) : undefined
   const back = safeBack(params.get('retour'))
@@ -135,6 +143,13 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
         <BackLink to={ROUTES.exercises} />
         <PageHeader title={group.name} from={here} />
         <ul className="list settings-list">
+          {customsOf(group).map((c) => (
+            <li key={c.id}>
+              <a href={formHref({ id: c.id, retour: `${ROUTES.exercises}?groupe=${group.id}` })}>
+                {c.name} <span className="muted link-detail">À toi</span>
+              </a>
+            </li>
+          ))}
           {families.map((f) => (
             <li key={f.id}>
               <a href={href({ groupe: group.id, exo: f.id })}>
@@ -152,12 +167,26 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
     <main className="page">
       <BackLink to={ROUTES.programme} />
       <PageHeader title="Exercices" from={here} />
+      <h2 className="section-title">Mes exercices</h2>
+      {customs && customs.length > 0 && (
+        <ul className="list settings-list custom-list">
+          {customs.map((c) => (
+            <li key={c.id}>
+              <a href={formHref({ id: c.id, retour: ROUTES.exercises })}>
+                {c.name} <span className="muted link-detail">{GROUPS.find((g) => g.id === c.group)?.name ?? MODE_NAMES[c.mode]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {customs?.length === 0 && <p className="muted">Il te manque un exercice ou une machine ? Crée-le : tu le retrouveras dans « Choisir un exercice ».</p>}
+      <a className="button-link ghost" href={formHref({ retour: ROUTES.exercises })}>Créer un exercice</a>
       <h2 className="section-title">Par muscle</h2>
       <div className="group-grid">
         {GROUPS.map((g) => (
           <a key={g.id} className="group-tile" href={href({ groupe: g.id })}>
             <strong>{g.name}</strong>
-            <span>{plural(exercisesOf(g).length, 'exercice')}</span>
+            <span>{plural(exercisesOf(g).length + customsOf(g).length, 'exercice')}</span>
           </a>
         ))}
       </div>

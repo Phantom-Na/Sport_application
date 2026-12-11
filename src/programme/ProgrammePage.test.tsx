@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
 import { ProgrammePage } from './ProgrammePage'
 
 const at = (query: string) => render(<ProgrammePage params={new URLSearchParams(query)} />)
@@ -238,5 +240,47 @@ describe('position dans la page', () => {
     go(rerender, 'groupe=abdos')
     expect(screen.getByRole('heading', { level: 1, name: 'Abdominaux' })).toBeInTheDocument()
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  })
+})
+
+describe('exercices perso', () => {
+  beforeEach(async () => {
+    await resetDb()
+  })
+
+  test('l’accueil montre Mes exercices avant Par muscle', async () => {
+    await db.customExercises.bulkAdd([
+      { id: 'perso:r', name: 'Rameur', mode: 'duree' },
+      { id: 'perso:p', name: 'Presse', group: 'quadriceps', mode: 'poids' },
+    ])
+    at('')
+    const presse = await screen.findByRole('link', { name: /^Presse/ })
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(titles.indexOf('Mes exercices')).toBeGreaterThanOrEqual(0)
+    expect(titles.indexOf('Mes exercices')).toBeLessThan(titles.indexOf('Par muscle'))
+    const rows = [...document.querySelectorAll('.custom-list a')]
+    expect(rows.map((a) => a.textContent)).toEqual(['Presse Quadriceps', 'Rameur Durée'])
+    expect(presse).toHaveAttribute('href', `#/programme/exercices/perso?${new URLSearchParams({ id: 'perso:p', retour: '/programme/exercices' })}`)
+    expect(screen.getByRole('link', { name: 'Créer un exercice' })).toHaveAttribute('href', `#/programme/exercices/perso?${new URLSearchParams({ retour: '/programme/exercices' })}`)
+    expect(screen.queryByText(/Il te manque un exercice/)).toBeNull()
+  })
+
+  test('sans exercice perso : la phrase d’invitation et le bouton', async () => {
+    at('')
+    expect(await screen.findByText('Il te manque un exercice ou une machine ? Crée-le : tu le retrouveras dans « Choisir un exercice ».')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Créer un exercice' })).toBeInTheDocument()
+  })
+
+  test('dans un groupe, les exercices perso viennent en tête avec « À toi »', async () => {
+    await db.customExercises.add({ id: 'perso:p', name: 'Presse', group: 'quadriceps', mode: 'poids' })
+    const { unmount } = at('')
+    const tile = screen.getByRole('link', { name: /^Quadriceps/ })
+    const before = Number(tile.textContent?.match(/(\d+) exercice/)?.[1])
+    await waitFor(() => expect(tile).toHaveTextContent(`${before + 1} exercices`))
+    unmount()
+    at('groupe=quadriceps')
+    const first = (await screen.findByRole('link', { name: 'Presse À toi' }))
+    expect(document.querySelector('.settings-list a')).toBe(first)
+    expect(first).toHaveAttribute('href', `#/programme/exercices/perso?${new URLSearchParams({ id: 'perso:p', retour: '/programme/exercices?groupe=quadriceps' })}`)
   })
 })

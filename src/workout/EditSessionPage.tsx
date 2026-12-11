@@ -6,11 +6,11 @@ import { db } from '../db/db'
 import type { LogMode, ProgramSession } from '../db/types'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { setFlash } from './flash'
+import { MODE_NAMES } from './modeNames'
 import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setRest, setRestBetween, setSets } from './programRepo'
 import { DEFAULT_REST, DEFAULT_REST_BETWEEN } from './rest'
 import { RestStepper } from './RestStepper'
 
-export const MODE_NAMES: Record<LogMode, string> = { poids: 'Poids × rép.', reps: 'Répétitions', duree: 'Durée' }
 
 /** Modifier une séance (maquette 6) : nom, exercices, séries et mode de saisie. */
 export function EditSessionPage({ id }: { id: string }) {
