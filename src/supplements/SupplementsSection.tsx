@@ -1,14 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Supplement } from '../db/types'
 import { fmtGrams } from '../journal/format'
-import { useInFlight } from '../lib/useInFlight'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { doseText, kcalProt, supplementNutrients } from './format'
 import { listSupplements, moveSupplement } from './supplementsRepo'
 
 /** Sous-onglet Nutrition › Compléments : la liste, dans l'ordre choisi. Toucher une ligne ouvre son formulaire (`onEdit`). */
 export function SupplementsSection({ onEdit }: { onEdit: (s: Supplement | 'new') => void }) {
   const list = useLiveQuery(listSupplements)
-  const [busy, run] = useInFlight()
+  // Garde après le toucher, comme dans « Modifier la séance » : le second toucher d'un double toucher tomberait sinon
+  // sur la flèche de la ligne qui vient de prendre la place, et annulerait l'échange.
+  const [busy, run] = useInFlight(TAP_GUARD_MS)
   if (!list) return null
   const last = list.length - 1
   return (
@@ -18,7 +20,7 @@ export function SupplementsSection({ onEdit }: { onEdit: (s: Supplement | 'new')
       {list.length === 0 ? (
         <p className="muted">Aucun complément pour l'instant. Ajoute ceux que tu prends : créatine, whey, vitamines…</p>
       ) : (
-        <ul className="list supp-list">
+        <ul className="list supp-list" inert={busy}>
           {list.map((s, i) => (
             <li key={s.id}>
               <button className="supp-open" aria-label={`Modifier ${s.name}`} onClick={() => onEdit(s)}>

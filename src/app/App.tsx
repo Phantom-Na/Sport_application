@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { noteMainScreen } from './nav'
-import { REDIRECTS, ROUTES, dateParam, useHashRoute } from './router'
+import { ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
 import { LoadErrorBoundary } from './LoadErrorBoundary'
@@ -71,11 +71,6 @@ export function App() {
   useEffect(() => {
     if (onMainScreen) noteMainScreen(here)
   }, [onMainScreen, here])
-  useEffect(() => {
-    // Ancienne adresse : l'URL prend la nouvelle, sans ajouter d'étape à l'historique.
-    const rawPath = location.hash.replace(/^#/, '').split('?')[0]
-    if (REDIRECTS[rawPath]) history.replaceState(null, '', `#${here}`)
-  }, [here])
   return (
     <div className="app">
       <div className="top-banners">

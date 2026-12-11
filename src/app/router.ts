@@ -54,9 +54,22 @@ export function navigate(path: string): void {
   location.hash = path
 }
 
+/** Ancienne adresse dans la barre : remplacée par la nouvelle (requête gardée), sans étape d'historique.
+ *  Lit l'adresse du moment, jamais celle d'un affichage passé, pour ne pas avaler une navigation. */
+export function replaceOldAddress(): void {
+  const [rawPath, query] = location.hash.replace(/^#/, '').split('?')
+  const target = REDIRECTS[rawPath]
+  if (target) history.replaceState(history.state, '', `#${target}${query !== undefined ? `?${query}` : ''}`)
+}
+
 function subscribe(onChange: () => void): () => void {
-  window.addEventListener('hashchange', onChange)
-  return () => window.removeEventListener('hashchange', onChange)
+  const listener = () => {
+    replaceOldAddress()
+    onChange()
+  }
+  replaceOldAddress()
+  window.addEventListener('hashchange', listener)
+  return () => window.removeEventListener('hashchange', listener)
 }
 
 export function useHashRoute(): Route {

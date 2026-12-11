@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { useLayoutEffect } from 'react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
 
@@ -56,6 +57,40 @@ test.each(['#/repas', '#/reglages/aliments'])('ancienne adresse %s → Nutrition
   expect(await screen.findByRole('heading', { level: 2, name: 'Mes aliments' })).toBeInTheDocument()
   expect(location.hash).toBe('#/nutrition')
   expect(screen.getByRole('link', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'page')
+})
+
+test("une ancienne adresse ouverte juste après l'affichage n'est pas avalée", async () => {
+  // Le changement d'adresse arrive après l'affichage du Journal, avant ses effets.
+  function OpensOldAddress() {
+    useLayoutEffect(() => {
+      location.hash = '#/reglages/aliments'
+    }, [])
+    return null
+  }
+  render(
+    <>
+      <App />
+      <OpensOldAddress />
+    </>,
+  )
+  expect(await screen.findByRole('heading', { level: 2, name: 'Mes aliments' })).toBeInTheDocument()
+  await waitFor(() => expect(location.hash).toBe('#/nutrition'))
+})
+
+test("depuis Nutrition, l'ancienne adresse #/repas est aussi remplacée dans la barre", async () => {
+  location.hash = '#/nutrition'
+  render(<App />)
+  await screen.findByRole('heading', { level: 2, name: 'Mes aliments' })
+  act(() => {
+    location.hash = '#/repas'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  await waitFor(() => expect(location.hash).toBe('#/nutrition'))
+  act(() => {
+    location.hash = '#/reglages/aliments?x=1'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  await waitFor(() => expect(location.hash).toBe('#/nutrition?x=1'))
 })
 
 test('sous-onglet Compléments : onglet Nutrition allumé, sous-onglet actif, roue qui y ramène', async () => {

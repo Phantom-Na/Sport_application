@@ -99,6 +99,21 @@ test('réordonner : Monter et Descendre, désactivés aux bouts', async () => {
   expect(screen.getByRole('button', { name: 'Descendre Créatine' })).toBeDisabled()
 })
 
+test("double toucher sur ↓ : le second toucher, tombé sur la ligne remontée, ne défait pas l'échange", async () => {
+  await saveSupplement({ name: 'Créatine' })
+  await saveSupplement({ name: 'Whey' })
+  await saveSupplement({ name: 'Oméga 3' })
+  render(<NutritionPage tab="complements" />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Descendre Créatine' }))
+  const order = () => screen.getAllByRole('button', { name: /^Modifier / }).map((b) => b.getAttribute('aria-label'))
+  await vi.waitFor(() => expect(order()).toEqual(['Modifier Whey', 'Modifier Créatine', 'Modifier Oméga 3']))
+  // Second toucher au même endroit, quelques dizaines de millisecondes plus tard : c'est maintenant « Descendre Whey ».
+  await userEvent.click(screen.getByRole('button', { name: 'Descendre Whey' }))
+  await new Promise((r) => setTimeout(r, 50))
+  expect((await listSupplements()).map((s) => s.name)).toEqual(['Whey', 'Créatine', 'Oméga 3'])
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Descendre Whey' })).toBeEnabled(), { timeout: 2000 })
+})
+
 test('supprimer avec confirmation', async () => {
   await saveSupplement({ name: 'Créatine', dose: '5 g' })
   const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
