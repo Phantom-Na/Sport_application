@@ -58,6 +58,7 @@ textarea.notes-field {
   background: var(--field); font: inherit; font-size: 16px; color: inherit; resize: vertical;
 }
 textarea.notes-field::placeholder { color: #6b7280; }
+.exercise-notes { white-space: pre-line; overflow-wrap: anywhere; }
 .field-error { margin: 6px 0 0; color: var(--danger); font-size: 0.9rem; }
 .form-actions { margin-top: 20px; }
 button.delete-wide { width: 100%; margin-top: 28px; }

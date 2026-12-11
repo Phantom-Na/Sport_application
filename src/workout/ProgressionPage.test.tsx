@@ -158,3 +158,27 @@ test('axe gauche : une durée de plus de 100 minutes ne chevauche pas la courbe'
   const firstX = Number(container.querySelector('polyline')!.getAttribute('points')!.split(',')[0])
   expect(firstX).toBeGreaterThanOrEqual(80)
 })
+
+describe('exercices perso', () => {
+  const persoSessions = () => {
+    const done = [w(1, 'terminee', [['perso:p1', [kg(10, 10)]]]), w(3, 'terminee', [['perso:p1', [kg(20, 10)]]])]
+    for (const x of done) x.exercises[0].name = 'A'
+    return db.workouts.bulkAdd(done)
+  }
+  const rowName = async () => (await screen.findByRole('list', { name: 'Exercices suivis' })).querySelector('strong')?.textContent
+
+  test('Progression : le nom actuel d’un exercice perso', async () => {
+    await persoSessions()
+    await db.customExercises.add({ id: 'perso:p1', name: 'B', mode: 'poids' })
+    const first = list()
+    await vi.waitFor(async () => expect(await rowName()).toBe('B'))
+    expect(within(screen.getByRole('list', { name: 'Exercices suivis' })).getByRole('link')).toHaveAttribute('href', `#${ROUTES.progressionExercise}?id=perso%3Ap1&mode=poids`)
+    first.unmount()
+    const second = detail('id=perso%3Ap1&mode=poids')
+    expect(await screen.findByRole('heading', { level: 1, name: 'B' })).toBeInTheDocument()
+    second.unmount()
+    await db.customExercises.delete('perso:p1')
+    list()
+    await vi.waitFor(async () => expect(await rowName()).toBe('A'))
+  })
+})

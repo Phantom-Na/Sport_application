@@ -6,13 +6,13 @@ import type { Workout } from '../db/types'
 import { fmt, plural } from './format'
 import { bestGain, exerciseProgressList, formatDelta } from './loadProgress'
 import { PLANETS, computeProgress, weekSessions } from './progress'
-import { useProgramData } from './useProgramData'
+import { customNames, useProgramData } from './useProgramData'
 
 export const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
 
 /** Carte Progression : la meilleure progression, sinon le nombre d'exercices suivis, sinon une invitation. */
-function progressionLine(workouts: Workout[]): string {
-  const list = exerciseProgressList(workouts)
+function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>): string {
+  const list = exerciseProgressList(workouts, names)
   const best = bestGain(list)
   if (best) return `Meilleure progression : ${best.name} ${formatDelta(best.mode, best.delta)}`
   if (list.length > 0) return plural(list.length, 'exercice suivi', 'exercices suivis')
@@ -53,7 +53,7 @@ export function ProgrammeHome() {
         <a className="hub-card" href={`#${ROUTES.progression}`}>
           <span className="hub-text">
             <strong>Progression</strong>
-            {data && <span>{progressionLine(data.workouts)}</span>}
+            {data && <span>{progressionLine(data.workouts, customNames(data))}</span>}
           </span>
           <span className="hub-chevron" aria-hidden="true">›</span>
         </a>

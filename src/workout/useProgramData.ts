@@ -20,3 +20,7 @@ export function useProgramData(): ProgramData | undefined {
     return { sessions, workouts, goal, customExercises }
   }, [])
 }
+
+/** Nom actuel de chaque exercice perso, pour la Progression. */
+export const customNames = (data: Pick<ProgramData, 'customExercises'>): ReadonlyMap<string, string> =>
+  new Map(data.customExercises.map((c) => [c.id, c.name]))

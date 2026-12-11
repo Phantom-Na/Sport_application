@@ -87,3 +87,12 @@ test('sans séance en cours : pas de « Reprendre »', async () => {
   await screen.findByText('Crée ton programme')
   expect(screen.queryByRole('link', { name: /Reprendre/ })).toBeNull()
 })
+
+test('meilleure progression : le nom actuel d’un exercice perso', async () => {
+  const done = [w(1, 'terminee', [['perso:p1', [kg(10, 10)]]]), w(3, 'terminee', [['perso:p1', [kg(20, 10)]]])]
+  for (const x of done) x.exercises[0].name = 'A'
+  await db.workouts.bulkAdd(done)
+  await db.customExercises.add({ id: 'perso:p1', name: 'B', mode: 'poids' })
+  home()
+  expect(await screen.findByText('Meilleure progression : B +10 kg')).toBeInTheDocument()
+})

@@ -2,7 +2,7 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import type { Workout } from '../db/types'
 import { exerciseProgressList, formatDelta, formatValue, spokenDelta, spokenValue, type ExerciseProgress } from './loadProgress'
-import { useProgramData } from './useProgramData'
+import { customNames, useProgramData } from './useProgramData'
 
 const progressionHref = (p: Pick<ExerciseProgress, 'exerciseId' | 'mode'>) =>
   `#${ROUTES.progressionExercise}?id=${encodeURIComponent(p.exerciseId)}&mode=${p.mode}`
@@ -14,13 +14,13 @@ export function ProgressionPage() {
     <main className="page" aria-busy={data ? undefined : true}>
       <BackLink to={ROUTES.programme} />
       <PageHeader title="Progression" from={ROUTES.progression} />
-      {data && <ProgressionList workouts={data.workouts} />}
+      {data && <ProgressionList workouts={data.workouts} names={customNames(data)} />}
     </main>
   )
 }
 
-function ProgressionList({ workouts }: { workouts: Workout[] }) {
-  const list = exerciseProgressList(workouts)
+function ProgressionList({ workouts, names }: { workouts: Workout[]; names: ReadonlyMap<string, string> }) {
+  const list = exerciseProgressList(workouts, names)
   if (list.length === 0)
     return (
       <section className="card">

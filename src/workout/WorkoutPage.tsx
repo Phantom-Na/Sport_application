@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
-import type { Workout, WorkoutExercise, WorkoutSet } from '../db/types'
+import type { CustomExercise, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
 import { lastTimeSets, prefill } from './prefill'
@@ -11,6 +11,7 @@ import { RestBanner } from './RestBanner'
 import { primeSound, usePrimeOnTouch } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
+import { isCustomExercise } from './customExercisesRepo'
 import { abandonWorkout, editSet, finishWorkout, moveToEnd, validateSet } from './workoutRepo'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
@@ -32,10 +33,10 @@ export function WorkoutPage() {
         <a className="button-link primary" href={`#${ROUTES.myProgramme}`}>Mon programme</a>
       </main>
     )
-  return <RunningWorkout key={running.id} workout={running} history={data.workouts} />
+  return <RunningWorkout key={running.id} workout={running} history={data.workouts} customs={data.customExercises} />
 }
 
-function RunningWorkout({ workout, history }: { workout: Workout; history: Workout[] }) {
+function RunningWorkout({ workout, history, customs }: { workout: Workout; history: Workout[]; customs: CustomExercise[] }) {
   // Séries en plus demandées par exercice, et exercice rouvert : propres à l'écran, rien n'est écrit tant qu'on ne valide pas.
   const [bonus, setBonus] = useState<Record<string, number>>({})
   const [focus, setFocus] = useState<string>()
@@ -53,6 +54,8 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
   const focused = focus ? workout.exercises.findIndex((e) => e.exerciseId === focus && open(e)) : -1
   const current = focused >= 0 ? focused : workout.exercises.findIndex(open)
   const ex = current >= 0 ? workout.exercises[current] : undefined
+  const custom = ex && isCustomExercise(ex.exerciseId)
+  const notes = custom ? customs.find((c) => c.id === ex.exerciseId)?.notes : undefined
   const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
   const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
   const allDone = workout.exercises.every((e) => e.sets.length >= e.plannedSets)
@@ -145,9 +148,13 @@ function RunningWorkout({ workout, history }: { workout: Workout; history: Worko
           <p className="muted small">
             {lastTime ? `La dernière fois : ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : 'Première fois : ta série servira de référence.'}
           </p>
-          <a className="small demo-link" href={`#${ROUTES.exercises}?exercice=${encodeURIComponent(ex.exerciseId)}&retour=${encodeURIComponent(ROUTES.workout)}`}>
-            Voir la démonstration
-          </a>
+          {custom ? (
+            notes && <p className="muted small exercise-notes">{notes}</p>
+          ) : (
+            <a className="small demo-link" href={`#${ROUTES.exercises}?exercice=${encodeURIComponent(ex.exerciseId)}&retour=${encodeURIComponent(ROUTES.workout)}`}>
+              Voir la démonstration
+            </a>
+          )}
           {ex.sets.length > 0 && (
             <ol className="done-sets">
               {ex.sets.map((s, j) => (

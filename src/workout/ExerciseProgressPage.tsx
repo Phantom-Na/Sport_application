@@ -3,7 +3,7 @@ import { ROUTES } from '../app/router'
 import { formatSet, formatSets, longDate, shortDate } from './format'
 import { LoadChart } from './LoadChart'
 import { exerciseProgressList, formatDelta, formatPercent, formatValue, type ExerciseProgress } from './loadProgress'
-import { useProgramData } from './useProgramData'
+import { customNames, useProgramData } from './useProgramData'
 
 /** Termine la phrase par un point, sans doubler celui de « rép. ». */
 const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
@@ -11,7 +11,7 @@ const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
 /** Détail de la progression d'un exercice dans un mode : phrases, courbe, record et séances. */
 export function ExerciseProgressPage({ id, mode }: { id: string; mode: string | null }) {
   const data = useProgramData()
-  const progress = data ? exerciseProgressList(data.workouts).find((p) => p.exerciseId === id && p.mode === mode) : undefined
+  const progress = data ? exerciseProgressList(data.workouts, customNames(data)).find((p) => p.exerciseId === id && p.mode === mode) : undefined
   const from = `${ROUTES.progressionExercise}?id=${encodeURIComponent(id)}&mode=${mode ?? ''}`
   return (
     <main className="page" aria-busy={data ? undefined : true}>

@@ -31,7 +31,8 @@ export function sessionValue(mode: LogMode, sets: WorkoutSet[]): number {
 }
 
 /** Une ligne par exercice + mode déjà fait dans une séance finie, du plus récemment fait au plus ancien. */
-export function exerciseProgressList(workouts: Workout[]): ExerciseProgress[] {
+/** `currentNames` : nom actuel des exercices perso (sinon, le nom de la dernière séance). */
+export function exerciseProgressList(workouts: Workout[], currentNames?: ReadonlyMap<string, string>): ExerciseProgress[] {
   const byKey = new Map<string, { exerciseId: string; mode: LogMode; name: string; points: LoadPoint[] }>()
   for (const workout of finishedInOrder(workouts)) {
     const inWorkout = new Map<string, { exerciseId: string; mode: LogMode; name: string; sets: WorkoutSet[] }>()
@@ -57,6 +58,7 @@ export function exerciseProgressList(workouts: Workout[]): ExerciseProgress[] {
       const current = e.points[e.points.length - 1].value
       return {
         ...e,
+        name: currentNames?.get(e.exerciseId) ?? e.name,
         start,
         current,
         delta: current - start,

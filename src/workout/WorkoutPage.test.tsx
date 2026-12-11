@@ -325,3 +325,29 @@ describe('relecture des petits défauts', () => {
     await vi.waitFor(() => expect(screen.getByRole('region', { name: /Exercice en cours/ })).not.toHaveAttribute('inert'), { timeout: 2000 })
   })
 })
+
+describe('exercices perso', () => {
+  test('séance : un exercice perso montre ses notes, pas la démonstration', async () => {
+    await db.customExercises.add({ id: 'perso:p1', name: 'Presse', mode: 'poids', notes: 'Siège cran 4' })
+    await begin({ id: 'a', name: 'Jambes', order: 0, exercises: [ex('perso:p1', 'Presse')] })
+    render(<Routed />)
+    await screen.findByRole('region', { name: /Exercice en cours/ })
+    expect(await card().findByText('Siège cran 4')).toBeInTheDocument()
+    expect(card().queryByRole('link', { name: 'Voir la démonstration' })).toBeNull()
+    await db.customExercises.update('perso:p1', { notes: 'Siège cran 5' })
+    expect(await card().findByText('Siège cran 5')).toBeInTheDocument()
+  })
+
+  test('séance : exercice perso supprimé ou sans notes → ni notes ni démonstration', async () => {
+    await db.customExercises.add({ id: 'perso:bare', name: 'Rameur', mode: 'poids' })
+    await begin({ id: 'a', name: 'Jambes', order: 0, exercises: [ex('perso:gone', 'Disparu'), ex('perso:bare', 'Rameur')] })
+    render(<Routed />)
+    await screen.findByRole('region', { name: 'Exercice en cours : Disparu' })
+    expect(card().queryByRole('link', { name: 'Voir la démonstration' })).toBeNull()
+    expect(document.querySelector('.exercise-notes')).toBeNull()
+    await tap('Plus tard')
+    await screen.findByRole('region', { name: 'Exercice en cours : Rameur' })
+    expect(card().queryByRole('link', { name: 'Voir la démonstration' })).toBeNull()
+    expect(document.querySelector('.exercise-notes')).toBeNull()
+  })
+})
