@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
 
@@ -47,6 +47,26 @@ test("l'onglet Nutrition affiche les repas enregistrés", async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Nutrition' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('button', { name: 'Nouveau repas enregistré' })).toBeInTheDocument()
+  expect(location.hash).toBe('#/nutrition')
+})
+
+test.each(['#/repas', '#/reglages/aliments'])('ancienne adresse %s → Nutrition › Repas', async (hash) => {
+  location.hash = hash
+  render(<App />)
+  expect(await screen.findByRole('heading', { level: 2, name: 'Mes aliments' })).toBeInTheDocument()
+  expect(location.hash).toBe('#/nutrition')
+  expect(screen.getByRole('link', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('sous-onglet Compléments : onglet Nutrition allumé, sous-onglet actif, roue qui y ramène', async () => {
+  location.hash = '#/nutrition/complements'
+  render(<App />)
+  const tabs = await screen.findByRole('navigation', { name: 'Sous-onglets Nutrition' })
+  expect(within(tabs).getByRole('link', { name: 'Compléments' })).toHaveAttribute('aria-current', 'page')
+  expect(within(tabs).getByRole('link', { name: 'Repas' })).not.toHaveAttribute('aria-current')
+  expect(within(tabs).getByRole('link', { name: 'Repas' })).toHaveAttribute('href', '#/nutrition')
+  expect(screen.getByRole('link', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '#/reglages?retour=%2Fnutrition%2Fcomplements')
 })
 
 test.each(['#/poids', '#/reglages/repas'])('ancienne adresse %s → le Journal', async (hash) => {
@@ -118,7 +138,7 @@ describe('roue des réglages', () => {
   test.each([
     ['#/programme', '#/reglages?retour=%2Fprogramme'],
     ['#/programme/exercices?groupe=pectoraux', '#/reglages?retour=%2Fprogramme%2Fexercices%3Fgroupe%3Dpectoraux'],
-    ['#/repas', '#/reglages?retour=%2Frepas'],
+    ['#/nutrition', '#/reglages?retour=%2Fnutrition'],
   ])('la roue existe aussi sur %s', async (hash, href) => {
     location.hash = hash
     render(<App />)

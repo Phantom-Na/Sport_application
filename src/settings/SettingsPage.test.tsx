@@ -25,10 +25,10 @@ test('lien Profil et cibles vers sa page', async () => {
   expect(await screen.findByRole('heading', { name: 'Profil et cibles' })).toBeInTheDocument()
 })
 
-test('lien Mes aliments vers sa page', async () => {
+test('Mes aliments ne sont plus dans Réglages', async () => {
   render(<App />)
-  await userEvent.click(await screen.findByRole('link', { name: 'Mes aliments' }))
-  expect(await screen.findByRole('heading', { name: 'Mes aliments' })).toBeInTheDocument()
+  await screen.findByRole('link', { name: 'Sauvegarde' })
+  expect(screen.queryByRole('link', { name: 'Mes aliments' })).toBeNull()
 })
 
 test('Mes repas enregistrés ne sont plus dans Réglages', async () => {
@@ -38,9 +38,9 @@ test('Mes repas enregistrés ne sont plus dans Réglages', async () => {
 })
 
 test("Retour ramène à l'écran d'où l'on vient", async () => {
-  location.hash = '#/reglages?retour=%2Frepas'
+  location.hash = '#/reglages?retour=%2Fnutrition%2Fcomplements'
   render(<App />)
-  expect(await screen.findByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/repas')
+  expect(await screen.findByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/nutrition/complements')
 })
 
 test.each(['#/reglages?retour=https%3A%2F%2Fexemple.fr', '#/reglages'])('retour inconnu ou absent (%s) → Journal', async (hash) => {
@@ -49,7 +49,7 @@ test.each(['#/reglages?retour=https%3A%2F%2Fexemple.fr', '#/reglages'])('retour 
   expect(await screen.findByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/aujourdhui')
 })
 
-test.each(['#/reglages/profil', '#/reglages/aliments', '#/reglages/sauvegarde', '#/reglages/a-propos'])('%s revient à Réglages', async (hash) => {
+test.each(['#/reglages/profil', '#/reglages/sauvegarde', '#/reglages/a-propos'])('%s revient à Réglages', async (hash) => {
   location.hash = hash
   render(<App />)
   expect(await screen.findByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/reglages')

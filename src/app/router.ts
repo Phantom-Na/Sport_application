@@ -13,14 +13,20 @@ export const ROUTES = {
   progression: '/programme/progression',
   progressionExercise: '/programme/progression/exercice',
   workout: '/programme/seance',
-  meals: '/repas',
+  nutrition: '/nutrition',
+  supplements: '/nutrition/complements',
   settings: '/reglages',
   profile: '/reglages/profil',
   weight: '/reglages/profil/poids',
-  myFoods: '/reglages/aliments',
   backup: '/reglages/sauvegarde',
   about: '/reglages/a-propos',
 } as const
+
+/** Anciennes adresses et leur nouvelle place. */
+export const REDIRECTS: Record<string, string> = {
+  '/repas': ROUTES.nutrition,
+  '/reglages/aliments': ROUTES.nutrition,
+}
 
 export interface Route {
   path: string
@@ -29,7 +35,8 @@ export interface Route {
 
 function parse(hash: string): Route {
   const raw = hash.replace(/^#/, '')
-  const [path, query = ''] = raw.split('?')
+  const [rawPath, query = ''] = raw.split('?')
+  const path = REDIRECTS[rawPath] ?? rawPath
   return { path: path || ROUTES.today, params: new URLSearchParams(query) }
 }
 

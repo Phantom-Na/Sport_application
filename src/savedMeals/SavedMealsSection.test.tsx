@@ -4,7 +4,7 @@ import { db } from '../db/db'
 import { resetCiqualCache } from '../foods/foodsRepo'
 import { resetDb } from '../test/resetDb'
 import { createSavedMeal } from './savedMealsRepo'
-import { SavedMealsPage } from './SavedMealsPage'
+import { SavedMealsSection } from './SavedMealsSection'
 
 const item = { foodRef: 'ciqual:1' as const, foodName: "Flocons d'avoine", grams: 80, per100: { kcal: 375, protein: 13, carbs: 60, fat: 7 } }
 
@@ -17,7 +17,7 @@ beforeEach(async () => {
 
 test('créer un repas enregistré de zéro', async () => {
   vi.spyOn(window, 'prompt').mockReturnValue('Midi poulet')
-  render(<SavedMealsPage />)
+  render(<SavedMealsSection />)
   await userEvent.click(screen.getByRole('button', { name: 'Nouveau repas enregistré' }))
   await userEvent.type(await screen.findByLabelText('Rechercher un aliment'), 'poulet')
   await userEvent.click(await screen.findByRole('button', { name: /^Poulet, filet/ }))
@@ -31,7 +31,7 @@ test('créer un repas enregistré de zéro', async () => {
 
 test('modifier les grammes d’une ligne', async () => {
   await createSavedMeal('Mon petit-déj', [item])
-  render(<SavedMealsPage />)
+  render(<SavedMealsSection />)
   const input = await screen.findByLabelText("Grammes de Flocons d'avoine")
   await userEvent.clear(input)
   await userEvent.type(input, '100')
@@ -43,7 +43,7 @@ test('retirer une ligne, renommer, supprimer', async () => {
   await createSavedMeal('Mon petit-déj', [item])
   vi.spyOn(window, 'prompt').mockReturnValue('Petit-déj léger')
   vi.spyOn(window, 'confirm').mockReturnValue(true)
-  render(<SavedMealsPage />)
+  render(<SavedMealsSection />)
   const card = (await screen.findByRole('heading', { name: 'Mon petit-déj' })).closest('section')!
   await userEvent.click(within(card).getByRole('button', { name: "Retirer Flocons d'avoine" }))
   await vi.waitFor(async () => expect((await db.savedMeals.toArray())[0].items).toEqual([]))
@@ -56,7 +56,7 @@ test('retirer une ligne, renommer, supprimer', async () => {
 test('modifier A puis retirer B : la modification de A est gardée', async () => {
   const whey = { foodRef: 'custom:w' as const, foodName: 'Whey', grams: 30, per100: { kcal: 380, protein: 78, carbs: 6, fat: 5 } }
   await createSavedMeal('Mon petit-déj', [item, whey])
-  render(<SavedMealsPage />)
+  render(<SavedMealsSection />)
   const input = await screen.findByLabelText("Grammes de Flocons d'avoine")
   await userEvent.clear(input)
   await userEvent.type(input, '120')

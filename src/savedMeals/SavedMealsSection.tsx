@@ -1,5 +1,3 @@
-import { PageHeader } from '../app/nav'
-import { ROUTES } from '../app/router'
 import { useState } from 'react'
 import type { SavedMeal, SavedMealItem } from '../db/types'
 import { AddFoodFlow } from '../foods/AddFoodFlow'
@@ -74,7 +72,8 @@ function SavedMealCard({ meal, onAddFoods }: { meal: SavedMeal; onAddFoods: () =
   )
 }
 
-export function SavedMealsPage() {
+/** Section « Repas enregistrés » du sous-onglet Nutrition › Repas. */
+export function SavedMealsSection() {
   const meals = useSavedMeals() ?? []
   const [addingTo, setAddingTo] = useState<string | null>(null)
 
@@ -85,8 +84,8 @@ export function SavedMealsPage() {
   }
 
   return (
-    <main className="page">
-      <PageHeader title="Nutrition" from={ROUTES.meals} />
+    <section>
+      <h2>Repas enregistrés</h2>
       <p className="muted">Ajoute un repas habituel en un geste depuis « + Nouveau repas ».</p>
       {meals.length === 0 && <p className="muted">Aucun repas enregistré pour l'instant. Tu peux aussi en créer un depuis le menu d'un repas du journal.</p>}
       {meals.map((m) => (
@@ -101,6 +100,6 @@ export function SavedMealsPage() {
           onClose={() => setAddingTo(null)}
         />
       )}
-    </main>
+    </section>
   )
 }

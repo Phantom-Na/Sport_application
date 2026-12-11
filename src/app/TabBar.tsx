@@ -28,7 +28,7 @@ const TABS = [
   },
   {
     label: 'Nutrition',
-    path: ROUTES.meals,
+    path: ROUTES.nutrition,
     // Fourchette et couteau.
     icon: icon(
       <>

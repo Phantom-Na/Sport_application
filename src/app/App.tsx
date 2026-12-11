@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { noteMainScreen } from './nav'
-import { ROUTES, dateParam, useHashRoute } from './router'
+import { REDIRECTS, ROUTES, dateParam, useHashRoute } from './router'
 import { TabBar } from './TabBar'
 import { InstallHint } from './InstallHint'
 import { LoadErrorBoundary } from './LoadErrorBoundary'
@@ -12,8 +12,7 @@ import { AboutPage } from '../settings/AboutPage'
 import { WeightPage } from '../weight/WeightPage'
 import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
-import { MyFoodsPage } from '../foods/MyFoodsPage'
-import { SavedMealsPage } from '../savedMeals/SavedMealsPage'
+import { NutritionPage } from '../nutrition/NutritionPage'
 import { WeekPage } from '../week/WeekPage'
 
 // Les 708 exercices pèsent lourd : la bibliothèque se charge à part, à la première visite (fichier mis en cache hors ligne).
@@ -23,6 +22,8 @@ const WorkoutModule = lazy(() => import('../workout/WorkoutModule').then((m) => 
 
 /** L'accueil de Programme et toutes ses pages (bibliothèque, Mon programme, séance). */
 const onProgramme = (path: string) => path === ROUTES.programme || path.startsWith(ROUTES.programme + '/')
+/** Les deux sous-onglets de Nutrition. */
+const onNutrition = (path: string) => path === ROUTES.nutrition || path.startsWith(ROUTES.nutrition + '/')
 /** La bibliothèque, y compris les anciens liens `#/programme?groupe=…`. */
 const onLibrary = (path: string, params: URLSearchParams) => path === ROUTES.exercises || (path === ROUTES.programme && params.has('groupe'))
 
@@ -43,10 +44,10 @@ export function App() {
   if (path === ROUTES.backup) page = <BackupPage />
   else if (path === ROUTES.about) page = <AboutPage />
   else if (path === ROUTES.profile) page = <ProfilePage />
-  else if (path === ROUTES.myFoods) page = <MyFoodsPage />
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
-  else if (path === ROUTES.meals) page = <SavedMealsPage />
+  else if (path === ROUTES.nutrition) page = <NutritionPage key="repas" tab="repas" />
+  else if (path === ROUTES.supplements) page = <NutritionPage key="complements" tab="complements" />
   else if (onLibrary(path, params))
     page = (
       <Lazy key="library">
@@ -66,10 +67,15 @@ export function App() {
   }
   const query = params.toString()
   const here = path + (query ? `?${query}` : '')
-  const onMainScreen = onToday || path === ROUTES.meals || onProgramme(path)
+  const onMainScreen = onToday || onNutrition(path) || onProgramme(path)
   useEffect(() => {
     if (onMainScreen) noteMainScreen(here)
   }, [onMainScreen, here])
+  useEffect(() => {
+    // Ancienne adresse : l'URL prend la nouvelle, sans ajouter d'étape à l'historique.
+    const rawPath = location.hash.replace(/^#/, '').split('?')[0]
+    if (REDIRECTS[rawPath]) history.replaceState(null, '', `#${here}`)
+  }, [here])
   return (
     <div className="app">
       <div className="top-banners">

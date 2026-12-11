@@ -1,7 +1,7 @@
 import { useBackupOverdue } from '../backup/useBackupOverdue'
 import { ROUTES } from './router'
 
-const RETURNABLE = [ROUTES.today, ROUTES.programme, ROUTES.meals]
+const RETURNABLE = [ROUTES.today, ROUTES.programme, ROUTES.nutrition]
 
 function isReturnable(route: string): boolean {
   const path = route.split('?')[0]
