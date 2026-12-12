@@ -133,3 +133,21 @@ test('un exercice qui n’existe plus', async () => {
   render(<Routed />)
   expect(await screen.findByText('Cet exercice n’existe plus.')).toBeInTheDocument()
 })
+
+test('enregistrer depuis une séance ne fait pas clignoter « Tu as déjà un exercice »', async () => {
+  await db.programSessions.add({ id: 's1', name: 'Jambes', order: 0, exercises: [] })
+  location.hash = '#/programme/exercices/perso?seance=s1&nom=Rameur'
+  render(<Routed />)
+  const button = await screen.findByRole('button', { name: 'Enregistrer' })
+  await waitFor(() => expect(button).toBeEnabled())
+  let flashed = false
+  const watch = new MutationObserver(() => {
+    if (document.querySelector('.field-error')) flashed = true
+  })
+  watch.observe(document.body, { childList: true, subtree: true })
+  await userEvent.click(button)
+  await waitFor(() => expect(location.hash).toBe('#/programme/mon-programme/modifier?seance=s1'))
+  await screen.findByRole('heading', { level: 1, name: 'Modifier la séance' })
+  watch.disconnect()
+  expect(flashed).toBe(false)
+})

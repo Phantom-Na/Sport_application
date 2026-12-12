@@ -49,13 +49,17 @@ function ExerciseForm({ initial, initialName, sessionId, back, done }: {
   const [group, setGroup] = useState(initial?.group ?? '')
   const [mode, setMode] = useState<LogMode>(initial?.mode ?? 'poids')
   const [notes, setNotes] = useState(initial?.notes ?? '')
+  // L'exercice qu'on vient d'enregistrer n'est pas un doublon de lui-même : la liste vivante le voit arriver
+  // pendant qu'on l'ajoute à la séance, avant de quitter la page.
+  const [savedId, setSavedId] = useState<string>()
   const others = useLiveQuery(() => db.customExercises.toArray(), [])
-  const clash = others?.find((e) => e.id !== initial?.id && foldName(e.name) === foldName(name))
+  const clash = others?.find((e) => e.id !== initial?.id && e.id !== savedId && foldName(e.name) === foldName(name))
   const [busy, run] = useInFlight()
 
   const save = () =>
     run(async () => {
       const exerciseId = await saveCustomExercise({ id: initial?.id, name, group, mode, notes })
+      setSavedId(exerciseId)
       if (sessionId) await addExercise(sessionId, { exerciseId, name: name.trim().slice(0, NAME_MAX), mode })
       navigate(done)
     })
