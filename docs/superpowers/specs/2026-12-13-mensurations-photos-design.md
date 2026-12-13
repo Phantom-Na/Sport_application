@@ -33,19 +33,20 @@ des photos prises dans les mêmes conditions, à comparer côte à côte.
 ## 2. Contraintes
 
 - PWA hors ligne sur iPhone (IndexedDB par Dexie), données uniquement sur le téléphone.
-- La sauvegarde est un seul fichier JSON de toutes les tables, partagé par la feuille de partage d'iOS ; la
-  restauration remplace tout. Les sauvegardes d'avant (version 6) doivent se restaurer.
+- La sauvegarde est un seul fichier JSON de toutes les tables, partagé par la feuille de partage d'iOS (si iOS la
+  refuse, l'appli propose aujourd'hui un téléchargement) ; la restauration remplace tout et relit le fichier d'un bloc.
+  Les sauvegardes d'avant (version 6 et moins) doivent se restaurer.
 - Les photos arrivent par le sélecteur de fichiers d'iOS (appareil photo ou photothèque) ; iOS les donne en JPEG.
 - Français, tutoiement, écran de 320 px, cibles de toucher de 44 px.
 
 ## 3. Approches
 
 - **A. Photos réduites, rangées en texte (data URL JPEG) dans la base, dans la sauvegarde (choisi, *mon choix*).**
-  Chaque photo est réduite (1 080 px sur le grand côté, JPEG qualité 0,8 : de l'ordre de 100 à 200 Ko) et rangée
+  Chaque photo est réduite (1 080 px sur le grand côté, JPEG qualité 0,75 : de l'ordre de 100 à 150 Ko) et rangée
   sous forme de texte. La sauvegarde reste « les lignes des tables telles quelles » et se restaure sans conversion ;
   l'affichage est un simple `<img src>`. Une vignette à part (240 px) sert aux listes, l'image en grand n'est lue
-  qu'à l'ouverture. Coût : la sauvegarde grossit (≈ 25 Mo par an à trois photos par semaine) ; le texte prend un tiers
-  de place de plus qu'un fichier brut.
+  qu'à l'ouverture. Coût : la sauvegarde grossit (≈ 25 à 30 Mo par an à trois photos par semaine, texte compris) ;
+  le texte prend un tiers de place de plus qu'un fichier brut.
 - B. Photos hors de la sauvegarde, envoyées à part dans la photothèque d'iOS : sauvegardes légères, mais un changement
   de téléphone perd l'historique de l'appli (on ne peut pas les y remettre). Écarté : contraire à l'objectif.
 - C. Photos rangées en fichiers bruts (Blob) dans la base et converties en texte seulement dans la sauvegarde : moins
@@ -107,11 +108,22 @@ nouvelle entrée dans la barre d'onglets ; on pourra les remonter plus tard avec
     vignette (data URL JPEG, 240 px sur le grand côté) et la taille de l'image en grand, pour les listes et la page de
     sauvegarde.
   - `photoFiles` (`id`) : `{ id, data: string }` — l'image en grand (data URL JPEG, 1 080 px sur le grand côté,
-    qualité 0,8), même `id` que dans `photos`, lue seulement à l'ouverture d'une photo ou dans « Comparer ».
+    qualité 0,75), même `id` que dans `photos`, lue seulement à l'ouverture d'une photo ou dans « Comparer ».
   - Ajouter, remplacer ou supprimer une photo écrit les deux tables dans une même transaction.
 - Sauvegarde : version 7 ; les trois tables rejoignent les tables sauvegardées ; une sauvegarde de version 6 ou avant se
   restaure (tables absentes = vides). Page Sauvegarde : si des photos existent, la ligne « Tes photos sont dans la
   sauvegarde (environ 12 Mo). » (somme des tailles, arrondie au Mo, « moins d'1 Mo » sinon).
+- Partage de la sauvegarde (*mon choix*, après la relecture du constructeur) : avec des photos, préparer le fichier
+  prend du temps, et iOS n'ouvre la feuille de partage que juste après un toucher. Toujours un seul toucher sur
+  « Exporter mes données » ; si iOS refuse la feuille de partage (`NotAllowedError`), le fichier préparé est gardé et
+  un bouton **« Partager la sauvegarde »** apparaît avec « Ta sauvegarde est prête. » : ce nouveau toucher ouvre la
+  feuille tout de suite, sans tout relire. S'il est refusé lui aussi, ou si le navigateur ne sait pas partager de
+  fichier, téléchargement classique comme aujourd'hui. Annuler la feuille de partage ne marque pas la sauvegarde
+  comme faite (comme aujourd'hui).
+- Limite connue (*mon choix* : on la laisse pour plus tard, en la montrant) : la sauvegarde se lit et se restaure d'un
+  bloc, en mémoire. Au-delà d'environ 150 Mo, un iPhone ancien peut ne pas la restaurer ; à trois photos par semaine,
+  c'est après plusieurs années. La ligne de la page Sauvegarde donne la place prise par les photos ; une sauvegarde
+  écrite et relue en morceaux viendra le jour où elle sera utile.
 - La réduction se fait dans le navigateur (image décodée, dessinée sur un canevas, exportée en JPEG) ; l'orientation de
   la photo de l'iPhone est respectée (le décodage d'image de Safari l'applique).
 
@@ -123,3 +135,5 @@ nouvelle entrée dans la barre d'onglets ; on pourra les remonter plus tard avec
 - Les tests : unitaires pour l'évolution des mesures, la validation, le choix des dates et du poids à comparer, la
   taille affichée, la migration et la sauvegarde ; écran pour la saisie et la liste ; un parcours de bout en bout à
   320 px avec une vraie image (ajout, liste, ouverture, comparaison, suppression) et la sauvegarde-restauration.
+- Ce qu'on ne peut pas vérifier ici : la mémoire et le délai de partage sur un vrai iPhone (les tests de bout en bout
+  tournent dans Chromium). À essayer sur le téléphone avant de publier.
