@@ -74,7 +74,8 @@ chat-vache…) et 19 exercices de cardio (vélo, rameur, corde à sauter…), to
   le défaut reste toujours la vraie série (deux touchers par échauffement, *mon choix* : moins de risque de noter des
   séries de travail en échauffement).
 - Pré-remplissage de l'échauffement n : l'échauffement n − 1 de cette séance ; sinon le premier échauffement de la
-  dernière fois (même exercice, même mode) ; sinon la moitié de ce que propose la série 1 (poids divisé par 2, arrondi
+  dernière séance finie où cet exercice, dans ce mode, en avait (*mon choix* : une séance sans échauffement ne fait pas
+  oublier la charge habituelle) ; sinon la moitié de ce que propose la série 1 (poids divisé par 2, arrondi
   au 2,5 kg inférieur, mêmes répétitions ; en « Répétitions », la moitié arrondie au-dessus, au moins 1). Indice :
   « comme l'échauffement n − 1 », « comme la dernière fois », « la moitié de ta série 1 ».
 - Les échauffements faits s'affichent au-dessus des séries de travail, en plus discret : « Échauffement 1 ·
@@ -106,7 +107,7 @@ chat-vache…) et 19 exercices de cardio (vélo, rameur, corde à sauter…), to
   les exercices de la séance (muscles principaux des exercices de la bibliothèque, groupe des exercices perso), les
   étirements de ce groupe ; un étirement n'apparaît que sous le premier groupe qui le contient. Aucun groupe : pas de
   suggestions.
-- « Déjà ajouté » se rapporte à la partie choisie.
+- « Déjà ajouté » se rapporte à la partie choisie. Après un ajout, retour à « Modifier la séance », comme aujourd'hui.
 
 ### Pendant la séance
 
@@ -121,7 +122,11 @@ chat-vache…) et 19 exercices de cardio (vélo, rameur, corde à sauter…), to
 - **Étirements** : quand toutes les séries prévues sont faites, la carte du mouvement d'étirement s'affiche au-dessus
   de « Terminer la séance » (« Étirements · 1 sur 5 », « Passer les étirements »). Rouvrir un exercice la remet après.
 - Le compte à rebours ne survit pas à un rechargement ni à « Voir la démonstration » : le mouvement reste à faire et
-  on retouche « Démarrer » (*mon choix* : 30 s, pas d'enjeu).
+  on retouche « Démarrer » (*mon choix* : 30 s, pas d'enjeu). S'il finit pendant que l'appli est en arrière-plan (écran
+  verrouillé, autre appli), au retour le mouvement est fait, sans bip rattrapé (comme le repos).
+- Un mouvement passé ou fait ne se reprend pas (*mon choix* : il ne compte pour rien ; on peut toujours le faire sans
+  l'appli).
+- La carte des étirements n'apparaît que lorsqu'aucun exercice n'a de série à faire.
 - « Terminer la séance » ne demande rien de plus pour des mouvements restants ; la séance est « terminée » (100 XP)
   dès que toutes les séries prévues sont faites, comme aujourd'hui.
 - Écran de fin : sous le titre, « Échauffement : 4 sur 4 · Étirements : 3 sur 5 » (mouvements faits), pour les parties
@@ -134,8 +139,11 @@ chat-vache…) et 19 exercices de cardio (vélo, rameur, corde à sauter…), to
 - `WorkoutMove` = `ProgramMove` + `status?: 'fait' | 'passe'` + `at?` (heure) ; `Workout.warmUp?`,
   `Workout.stretches?`.
 - `WorkoutExercise.warmUpSets?: WorkoutSet[]` : séries d'échauffement, à part de `sets`.
-- Écritures dans une transaction qui vérifie la séance en cours, la place et l'identifiant (double toucher : un seul
-  effet, comme pour les séries).
+- Écritures dans une transaction qui vérifie la séance en cours, la place **et** l'identifiant (le mouvement ou
+  l'heure de la série visée), comme « Plus tard » et le retrait d'un exercice — pas comme la validation d'une série,
+  qui ne vérifie que la séance en cours et compte sur la garde de l'écran : après « Passer » ou « Retirer cet
+  échauffement », l'élément suivant prend la place de celui touché, et un second toucher ne doit pas l'atteindre.
+  L'écran garde en plus sa garde de 400 ms contre le double toucher.
 
 ## 5. Laissé au constructeur
 
