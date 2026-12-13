@@ -1,4 +1,4 @@
-import type { WorkoutMove } from '../db/types'
+import type { MoveBlock, WorkoutMove } from '../db/types'
 
 /** Durée d'un mouvement : de 15 s à 15 min. */
 export const MOVE_MIN = 15
@@ -18,3 +18,8 @@ export const pendingIndex = (moves: WorkoutMove[] | undefined): number => (moves
 
 /** Mouvements faits (pas ceux passés). */
 export const doneCount = (moves: WorkoutMove[] | undefined): number => (moves ?? []).filter((m) => m.status === 'fait').length
+
+/** Valeur du paramètre `bloc` de l'adresse pour chaque partie. */
+export const BLOCK_PARAMS: Record<MoveBlock, string> = { warmUp: 'echauffement', stretches: 'etirements' }
+export const blockFromParam = (param: string | null): MoveBlock | undefined =>
+  (Object.keys(BLOCK_PARAMS) as MoveBlock[]).find((b) => BLOCK_PARAMS[b] === param)

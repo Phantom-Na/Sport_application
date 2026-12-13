@@ -179,3 +179,41 @@ test('sans exercice, pas de réglage du repos entre exercices', async () => {
   await screen.findByText("Aucun exercice pour l'instant : ajoutes-en au moins un.")
   expect(screen.queryByRole('heading', { name: 'Repos entre exercices' })).toBeNull()
 })
+
+describe('échauffement et étirements', () => {
+  const m = (exerciseId: string, name: string, seconds: number) => ({ exerciseId, name, seconds, images: [] })
+
+  test('parties Échauffement et Étirements : vides avec leur bouton', async () => {
+    await db.programSessions.add({ id: 's', name: 'A', order: 0, exercises: [ex('bench-press', 'Développé couché')] })
+    location.hash = '#/programme/mon-programme/modifier?seance=s'
+    render(<Routed />)
+    expect(await screen.findByRole('heading', { name: 'Échauffement' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Étirements' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '+ Ajouter à l’échauffement' })).toHaveAttribute('href', '#/programme/mon-programme/choisir?seance=s&bloc=echauffement')
+    expect(screen.getByRole('link', { name: '+ Ajouter un étirement' })).toHaveAttribute('href', '#/programme/mon-programme/choisir?seance=s&bloc=etirements')
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(titles.indexOf('Échauffement')).toBeLessThan(titles.indexOf('Exercices'))
+    expect(titles.indexOf('Exercices')).toBeLessThan(titles.indexOf('Étirements'))
+  })
+
+  test('mouvement : durée par pas, bornes grisées, déplacer et retirer', async () => {
+    await db.programSessions.add({
+      id: 's', name: 'A', order: 0, exercises: [ex('bench-press', 'Développé couché')],
+      warmUp: [m('rowing-machine', 'Rameur', 300), m('cat-cow', 'Chat-vache', 15)],
+    })
+    location.hash = '#/programme/mon-programme/modifier?seance=s'
+    render(<Routed />)
+    expect(await screen.findByText('5 min')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Plus de temps : Rameur' }))
+    await vi.waitFor(async () => expect((await db.programSessions.get('s'))!.warmUp![0].seconds).toBe(360))
+    expect(await screen.findByText('6 min')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Moins de temps : Chat-vache' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Monter Rameur dans l’échauffement' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Monter Chat-vache dans l’échauffement' }))
+    await vi.waitFor(async () => expect((await db.programSessions.get('s'))!.warmUp!.map((x) => x.exerciseId)).toEqual(['cat-cow', 'rowing-machine']))
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Retirer Rameur de l’échauffement' })).toBeEnabled())
+    await vi.waitFor(() => expect(document.querySelector('[inert]')).toBeNull(), { timeout: 2000 })
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer Rameur de l’échauffement' }))
+    await vi.waitFor(async () => expect((await db.programSessions.get('s'))!.warmUp!.map((x) => x.exerciseId)).toEqual(['cat-cow']))
+  })
+})

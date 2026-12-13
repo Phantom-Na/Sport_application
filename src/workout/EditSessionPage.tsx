@@ -8,6 +8,7 @@ import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { setFlash } from './flash'
 import { MODE_NAMES } from './modeNames'
 import { deleteSession, moveExercise, removeExercise, renameSession, setMode, setRest, setRestBetween, setSets } from './programRepo'
+import { MoveList } from './MoveList'
 import { DEFAULT_REST, DEFAULT_REST_BETWEEN } from './rest'
 import { RestStepper } from './RestStepper'
 
@@ -58,6 +59,7 @@ function SessionEditor({ session }: { session: ProgramSession }) {
           if (!name.trim()) setName(session.name)
         }}
       />
+      <MoveList session={session} block="warmUp" />
       <h2 className="label edit-heading">Exercices</h2>
       {session.exercises.length === 0 ? (
         <p className="card muted">Aucun exercice pour l'instant : ajoutes-en au moins un.</p>
@@ -124,6 +126,7 @@ function SessionEditor({ session }: { session: ProgramSession }) {
       )}
       <a className="button-link ghost" href={`#${ROUTES.pickExercise}?seance=${id}`}>+ Ajouter un exercice</a>
       <p className="muted small center">Il se choisit dans la bibliothèque « Exercices ».</p>
+      <MoveList session={session} block="stretches" />
     </>
   )
 }

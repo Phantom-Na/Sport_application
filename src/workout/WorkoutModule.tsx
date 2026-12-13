@@ -6,6 +6,7 @@ import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
 import { ExerciseProgressPage } from './ExerciseProgressPage'
 import { JourneyPage } from './JourneyPage'
+import { blockFromParam } from './moves'
 import { MyProgrammePage } from './MyProgrammePage'
 import { ProgrammeHome } from './ProgrammeHome'
 import { ProgressionPage } from './ProgressionPage'
@@ -41,7 +42,7 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
       // Si la bibliothèque ne se charge pas, on peut quand même revenir à la séance-modèle.
       <LoadErrorBoundary key={sessionId} back={`${ROUTES.myProgrammeEdit}?seance=${sessionId ?? ''}`}>
         <Suspense fallback={<main className="page" aria-busy="true" />}>
-          <ExercisePicker sessionId={sessionId ?? ''} />
+          <ExercisePicker sessionId={sessionId ?? ''} bloc={blockFromParam(params.get('bloc'))} />
         </Suspense>
       </LoadErrorBoundary>
     )

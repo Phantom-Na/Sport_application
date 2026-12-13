@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
 import { db } from '../db/db'
-import { CATEGORY_NAMES, EXERCISES, GROUPS, familiesOf, type Exercise } from '../programme/exercises'
+import { CATEGORY_NAMES, EXERCISES, GROUPS, exerciseImages, familiesOf, type Exercise } from '../programme/exercises'
 import { RepdbCredit } from '../programme/RepdbCredit'
 import { useInFlight } from '../lib/useInFlight'
-import type { CustomExercise } from '../db/types'
+import type { CustomExercise, MoveBlock } from '../db/types'
 import { foldName as fold, listCustomExercises } from './customExercisesRepo'
 import { MODE_NAMES } from './modeNames'
-import { addExercise } from './programRepo'
+import { BLOCK_PARAMS, defaultMoveSeconds } from './moves'
+import { CARDIO, suggestedStretches } from './moveSuggestions'
+import { addExercise, addMove } from './programRepo'
 
 export const MAX_RESULTS = 30
 const INDEX = EXERCISES.map((e) => ({ e, key: fold(e.name) }))
@@ -50,17 +52,21 @@ function Choice({ name, detail, added, onAdd }: { name: string; detail: string; 
   )
 }
 
-/** Choisir un exercice de la bibliothèque pour une séance (fichier chargé à part : il contient les 708 exercices). */
-export default function ExercisePicker({ sessionId }: { sessionId: string }) {
+/**
+ * Choisir un exercice de la bibliothèque pour une séance (fichier chargé à part : il contient les 708 exercices).
+ * Avec `bloc`, un mouvement d'échauffement ou d'étirement : bibliothèque seulement, suggestions en tête.
+ */
+export default function ExercisePicker({ sessionId, bloc }: { sessionId: string; bloc?: MoveBlock }) {
   const session = useLiveQuery(async () => (await db.programSessions.get(sessionId)) ?? null, [sessionId])
   const [query, setQuery] = useState('')
   const [groupId, setGroupId] = useState<string>()
   const back = `${ROUTES.myProgrammeEdit}?seance=${sessionId}`
-  const inSession = new Set(session?.exercises.map((x) => x.exerciseId))
+  const inSession = new Set((bloc ? (session?.[bloc] ?? []) : (session?.exercises ?? [])).map((x) => x.exerciseId))
   const group = GROUPS.find((g) => g.id === groupId)
   const results = searchExercises(query)
   const customs = useLiveQuery(listCustomExercises, [])
-  const customResults = searchCustom(customs ?? [], query)
+  // Échauffement et étirements : bibliothèque seulement (illustrations ; un exercice perso renommé n'a pas à les suivre).
+  const customResults = bloc ? [] : searchCustom(customs ?? [], query)
   const typed = query.trim()
   const createHref = `#${ROUTES.customExercise}?${new URLSearchParams(typed ? { seance: sessionId, nom: typed } : { seance: sessionId })}`
 
@@ -68,7 +74,8 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
 
   function add(e: Exercise) {
     run(async () => {
-      await addExercise(sessionId, { exerciseId: e.id, name: e.name, category: e.category })
+      if (bloc) await addMove(sessionId, bloc, { exerciseId: e.id, name: e.name, seconds: defaultMoveSeconds(e.category), images: exerciseImages(e) })
+      else await addExercise(sessionId, { exerciseId: e.id, name: e.name, category: e.category })
       navigate(back)
     })
   }
@@ -80,12 +87,14 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
   }
   const libraryChoice = (e: Exercise) => <Choice key={e.id} name={e.name} detail={CATEGORY_NAMES[e.category]} added={inSession.has(e.id)} onAdd={() => add(e)} />
   const customChoice = (c: CustomExercise, detail: string) => <Choice key={c.id} name={c.name} detail={detail} added={inSession.has(c.id)} onAdd={() => addCustom(c)} />
-  const groupCustoms = group ? (customs ?? []).filter((c) => c.group === group.id) : []
+  const groupCustoms = group && !bloc ? (customs ?? []).filter((c) => c.group === group.id) : []
+  const suggestions = bloc && session ? suggestedStretches(session.exercises, customs ?? []) : []
+  const title = bloc === 'warmUp' ? 'Ajouter à l’échauffement' : bloc === 'stretches' ? 'Ajouter un étirement' : 'Choisir un exercice'
 
   return (
     <main className="page" aria-busy={session === undefined ? true : undefined}>
       <BackLink to={back} />
-      <PageHeader title="Choisir un exercice" from={`${ROUTES.pickExercise}?seance=${sessionId}`} />
+      <PageHeader title={title} from={`${ROUTES.pickExercise}?seance=${sessionId}${bloc ? `&bloc=${BLOCK_PARAMS[bloc]}` : ''}`} />
       {session === null && <p className="card">Cette séance n'existe plus.</p>}
       {session && (
         <>
@@ -99,12 +108,12 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
                     {customResults.map((c) => customChoice(c, 'À toi'))}
                     {results.map(libraryChoice)}
                   </ul>
-                  <p className="muted">Pas dans la liste ?</p>
+                  {!bloc && <p className="muted">Pas dans la liste ?</p>}
                 </>
               ) : (
                 <p className="card muted">Aucun exercice ne correspond.</p>
               )}
-              <a className="button-link ghost" href={createHref}>{`Créer « ${typed} »`}</a>
+              {!bloc && <a className="button-link ghost" href={createHref}>{`Créer « ${typed} »`}</a>}
             </>
           ) : group ? (
             <>
@@ -126,6 +135,36 @@ export default function ExercisePicker({ sessionId }: { sessionId: string }) {
                   </ul>
                 </section>
               ))}
+            </>
+          ) : bloc ? (
+            <>
+              {bloc === 'warmUp' && (
+                <>
+                  <h2 className="section-title">Cardio</h2>
+                  <ul className="card choice-list" aria-label="Cardio">
+                    {CARDIO.map(libraryChoice)}
+                  </ul>
+                </>
+              )}
+              {suggestions.length > 0 && (
+                <>
+                  <h2 className="section-title">Pour cette séance</h2>
+                  {suggestions.map(({ group: g, stretches }) => (
+                    <section key={g.id} className="card">
+                      <h3 className="family-title">{g.name}</h3>
+                      <ul className="choice-list">{stretches.map(libraryChoice)}</ul>
+                    </section>
+                  ))}
+                </>
+              )}
+              <h2 className="section-title">Par muscle</h2>
+              <div className="group-grid">
+                {GROUPS.map((g) => (
+                  <button key={g.id} type="button" className="group-tile" onClick={() => setGroupId(g.id)}>
+                    <strong>{g.name}</strong>
+                  </button>
+                ))}
+              </div>
             </>
           ) : (
             <>
