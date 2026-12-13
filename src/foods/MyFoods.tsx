@@ -6,7 +6,9 @@ import { deleteCustomFood, removeBarcode } from './foodsRepo'
 
 /** Section « Mes aliments » du sous-onglet Nutrition › Repas. Modifier ou créer passe la main au formulaire (`onEdit`). */
 export function MyFoodsSection({ onEdit }: { onEdit: (f: CustomFood | 'new') => void }) {
-  const foods = useLiveQuery(async () => (await db.customFoods.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'fr'))) ?? []
+  // Les recettes ont leur propre section et leur propre formulaire (celui d'un aliment effacerait la recette).
+  const foods =
+    useLiveQuery(async () => (await db.customFoods.filter((f) => !f.recipe).toArray()).sort((a, b) => a.name.localeCompare(b.name, 'fr'))) ?? []
 
   const onDelete = async (f: CustomFood) => {
     if (!window.confirm('Supprimer cet aliment ? Tes repas déjà notés ne changent pas.')) return

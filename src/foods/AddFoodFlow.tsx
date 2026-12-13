@@ -147,7 +147,16 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
   )
 }
 
-export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: number) => Promise<void>; onClose: () => void }) {
+export function AddFoodFlow({
+  onAdd,
+  onClose,
+  exclude,
+}: {
+  onAdd: (food: Food, grams: number) => Promise<void>
+  onClose: () => void
+  /** Aliment à ne jamais proposer (une recette dans ses propres ingrédients). */
+  exclude?: FoodRef
+}) {
   const [ciqual, setCiqual] = useState<Food[]>([])
   const [ciqualError, setCiqualError] = useState(false)
   const custom = useLiveQuery(listCustomFoods) ?? []
@@ -169,7 +178,7 @@ export function AddFoodFlow({ onAdd, onClose }: { onAdd: (food: Food, grams: num
     }
   }, [])
 
-  const all = useMemo(() => [...custom, ...ciqual], [custom, ciqual])
+  const all = useMemo(() => [...custom, ...ciqual].filter((f) => f.ref !== exclude), [custom, ciqual, exclude])
   const byRef = useMemo(() => new Map(all.map((f) => [f.ref, f])), [all])
   const trimmed = query.trim()
   const results = useMemo(
