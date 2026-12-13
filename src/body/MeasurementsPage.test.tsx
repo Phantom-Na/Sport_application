@@ -41,7 +41,8 @@ test('date déjà notée : champs remplis ; champ vidé → mesure retirée', as
   await saveMeasurement('2026-12-01', { bras: 36, cou: 40 })
   render(<MeasurementsPage />)
   fireEvent.change(screen.getByLabelText('Date de la mesure'), { target: { value: '2026-12-01' } })
-  expect(await screen.findByLabelText(/^Cou/)).toHaveValue('40')
+  // Le champ s'affiche vide avant que la fiche soit lue : on attend la valeur elle-même.
+  await vi.waitFor(() => expect(screen.getByLabelText(/^Cou/)).toHaveValue('40'))
   expect(screen.getByLabelText(/^Bras/)).toHaveValue('36')
   await userEvent.clear(screen.getByLabelText(/^Cou/))
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))

@@ -11,6 +11,8 @@ import { SettingsPage } from '../settings/SettingsPage'
 import { AboutPage } from '../settings/AboutPage'
 import { WeightPage } from '../weight/WeightPage'
 import { MeasurementsPage } from '../body/MeasurementsPage'
+import { PhotosPage } from '../body/PhotosPage'
+import { PhotoPage } from '../body/PhotoPage'
 import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
 import { NutritionPage } from '../nutrition/NutritionPage'
@@ -49,6 +51,8 @@ export function App() {
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
   else if (path === ROUTES.measurements) page = <MeasurementsPage />
+  else if (path === ROUTES.photos) page = <PhotosPage />
+  else if (path === ROUTES.photo) page = <PhotoPage id={params.get('id')} />
   else if (path === ROUTES.nutrition) page = <NutritionPage key="repas" tab="repas" />
   else if (path === ROUTES.supplements) page = <NutritionPage key="complements" tab="complements" />
   else if (onLibrary(path, params))

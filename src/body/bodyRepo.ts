@@ -56,6 +56,10 @@ export async function listPhotos(): Promise<ProgressPhoto[]> {
   return db.photos.orderBy('date').toArray()
 }
 
+export async function getPhoto(id: string): Promise<ProgressPhoto | undefined> {
+  return db.photos.get(id)
+}
+
 export async function getPhotoFile(id: string): Promise<PhotoFile | undefined> {
   return db.photoFiles.get(id)
 }

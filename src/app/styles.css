@@ -564,3 +564,14 @@ table.evolution { width: 100%; border-collapse: collapse; font-size: 14px; font-
 table.evolution th, table.evolution td { padding: 6px 4px; text-align: right; white-space: nowrap; border-top: 1px solid var(--border); }
 table.evolution thead th { border-top: 0; color: var(--muted); font-weight: 400; font-size: 12px; }
 table.evolution th[scope='row'], table.evolution thead th:first-child { text-align: left; font-weight: 500; white-space: normal; }
+/* Photos de progression : trois boutons d'ajout, vignettes carrées en trois colonnes (une par pose). */
+.photo-add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.photo-add label.file-button { width: 100%; margin: 0; padding: 0 8px; white-space: nowrap; }
+.sr-only:disabled + label.file-button { opacity: 0.45; cursor: default; }
+.photo-day h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photo-grid li { grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.photo-grid a { display: block; width: 100%; border-radius: 10px; overflow: hidden; }
+.photo-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--field); }
+.photo-grid span { color: var(--muted); font-size: 0.85rem; }
+.photo-full { display: block; width: 100%; height: auto; border-radius: 12px; margin-top: 12px; background: var(--field); }
