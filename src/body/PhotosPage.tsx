@@ -5,6 +5,7 @@ import { ROUTES } from '../app/router'
 import type { PhotoPose } from '../db/types'
 import { toLocalDateKey } from '../lib/dates'
 import { listPhotos, putPhoto } from './bodyRepo'
+import { ComparePhotos } from './ComparePhotos'
 import { fmtDay, photoDays, POSES } from './photos'
 import { readPhoto } from './shrink'
 
@@ -84,6 +85,7 @@ export function PhotosPage() {
           </p>
         )}
       </div>
+      {photos && <ComparePhotos photos={photos} />}
       {photoDays(photos ?? []).map((day) => (
         <section key={day.date} className="card photo-day" aria-labelledby={`photo-day-${day.date}`}>
           <h2 id={`photo-day-${day.date}`}>{fmtDay(day.date)}</h2>

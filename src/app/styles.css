@@ -575,3 +575,13 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .photo-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--field); }
 .photo-grid span { color: var(--muted); font-size: 0.85rem; }
 .photo-full { display: block; width: 100%; height: auto; border-radius: 12px; margin-top: 12px; background: var(--field); }
+/* Comparer : deux dates, la pose, deux photos côte à côte même à 320 px. */
+.compare h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.compare-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare-poses { margin: 12px 0; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare-grid figure { margin: 0; min-width: 0; }
+.compare-grid img, .compare-empty { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #111; border-radius: 10px; }
+.compare-empty { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 8px; color: #d1d5db; font-size: 0.85rem; text-align: center; }
+.compare-grid figcaption { margin-top: 4px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+.compare-gap { margin: 10px 0 0; font-weight: 600; text-align: center; }

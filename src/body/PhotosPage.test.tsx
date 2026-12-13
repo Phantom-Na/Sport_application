@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
+import { addWeighIn } from '../weight/weightRepo'
 import { listPhotos, putPhoto } from './bodyRepo'
 import { PhotoPage } from './PhotoPage'
 import { PhotosPage } from './PhotosPage'
@@ -58,7 +59,8 @@ test('liste : une carte par date, la plus récente en haut, poses dans l’ordre
   await putPhoto('2026-12-01', 'face', { data: GRAND, thumb: PETIT })
   render(<PhotosPage />)
   await screen.findByRole('heading', { level: 2, name: '1 déc. 2026' })
-  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['1 déc. 2026', '1 nov. 2026'])
+  const dayTitles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((t) => t !== 'Comparer')
+  expect(dayTitles).toEqual(['1 déc. 2026', '1 nov. 2026'])
   expect(screen.getAllByRole('link', { name: /^Photo de / }).map((l) => l.getAttribute('aria-label') ?? within(l).getByRole('img').getAttribute('alt'))).toEqual([
     'Photo de face du 1 déc. 2026',
     'Photo de dos du 1 déc. 2026',
@@ -174,4 +176,67 @@ test('page photo : id inconnu ou absent → « Photo introuvable. »', async () 
   unmount()
   render(<PhotoPage id={null} />)
   expect(await screen.findByText('Photo introuvable.')).toBeInTheDocument()
+})
+
+test('Comparer : absent avec une seule date', async () => {
+  await putPhoto('2026-12-12', 'face', { data: GRAND, thumb: PETIT })
+  render(<PhotosPage />)
+  await screen.findByRole('link', { name: 'Photo de face du 12 déc. 2026' })
+  expect(screen.queryByRole('heading', { name: 'Comparer' })).not.toBeInTheDocument()
+})
+
+test('Comparer : plus ancienne et plus récente, poids du jour, écart de poids', async () => {
+  await putPhoto('2026-09-01', 'face', { data: 'data:image/jpeg;base64,SEPT', thumb: PETIT })
+  await putPhoto('2026-10-15', 'face', { data: 'data:image/jpeg;base64,OCT', thumb: PETIT })
+  await putPhoto('2026-11-24', 'face', { data: 'data:image/jpeg;base64,NOV', thumb: PETIT })
+  await addWeighIn('2026-09-02', 70)
+  await addWeighIn('2026-11-24', 72.4)
+  render(<PhotosPage />)
+  expect(await screen.findByRole('heading', { level: 2, name: 'Comparer' })).toBeInTheDocument()
+  expect(screen.getByLabelText('Avant')).toHaveValue('2026-09-01')
+  expect(screen.getByLabelText('Après')).toHaveValue('2026-11-24')
+  expect(screen.getByRole('button', { name: 'Face' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Dos' })).toHaveAttribute('aria-pressed', 'false')
+  const before = await screen.findByRole('figure', { name: '1 sept. 2026 · 70 kg' })
+  const after = await screen.findByRole('figure', { name: '24 nov. 2026 · 72,4 kg' })
+  expect(await within(before).findByRole('img')).toHaveAttribute('src', 'data:image/jpeg;base64,SEPT')
+  expect(await within(after).findByRole('img')).toHaveAttribute('src', 'data:image/jpeg;base64,NOV')
+  expect(screen.getByText('+2,4 kg en 12 semaines')).toBeInTheDocument()
+})
+
+test('Comparer : une autre date « Avant », pas de pesée proche → date seule, pas d’écart', async () => {
+  await putPhoto('2026-09-01', 'face', { data: 'data:image/jpeg;base64,SEPT', thumb: PETIT })
+  await putPhoto('2026-10-15', 'face', { data: 'data:image/jpeg;base64,OCT', thumb: PETIT })
+  await putPhoto('2026-11-24', 'face', { data: 'data:image/jpeg;base64,NOV', thumb: PETIT })
+  await addWeighIn('2026-09-02', 70)
+  await addWeighIn('2026-11-24', 72.4)
+  render(<PhotosPage />)
+  fireEvent.change(await screen.findByLabelText('Avant'), { target: { value: '2026-10-15' } })
+  const before = await screen.findByRole('figure', { name: '15 oct. 2026' })
+  expect(await within(before).findByRole('img')).toHaveAttribute('src', 'data:image/jpeg;base64,OCT')
+  expect(screen.queryByText(/ kg en /)).not.toBeInTheDocument()
+})
+
+test('Comparer : pose absente à une date → « Pas de photo de dos ce jour-là. »', async () => {
+  await putPhoto('2026-09-01', 'face', { data: GRAND, thumb: PETIT })
+  await putPhoto('2026-09-01', 'dos', { data: 'data:image/jpeg;base64,DOS', thumb: PETIT })
+  await putPhoto('2026-11-24', 'face', { data: GRAND, thumb: PETIT })
+  render(<PhotosPage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Dos' }))
+  expect(screen.getByRole('button', { name: 'Dos' })).toHaveAttribute('aria-pressed', 'true')
+  const before = screen.getByRole('figure', { name: '1 sept. 2026' })
+  expect(await within(before).findByRole('img')).toHaveAttribute('src', 'data:image/jpeg;base64,DOS')
+  const after = screen.getByRole('figure', { name: '24 nov. 2026' })
+  expect(within(after).getByText('Pas de photo de dos ce jour-là.')).toBeInTheDocument()
+  expect(within(after).queryByRole('img')).not.toBeInTheDocument()
+})
+
+test('Comparer : deux dates proches de la même pesée → le poids sous chacune, pas d’écart inventé', async () => {
+  await putPhoto('2026-12-01', 'face', { data: GRAND, thumb: PETIT })
+  await putPhoto('2026-12-03', 'face', { data: GRAND, thumb: PETIT })
+  await addWeighIn('2026-12-02', 71.5)
+  render(<PhotosPage />)
+  expect(await screen.findByRole('figure', { name: '1 déc. 2026 · 71,5 kg' })).toBeInTheDocument()
+  expect(screen.getByRole('figure', { name: '3 déc. 2026 · 71,5 kg' })).toBeInTheDocument()
+  expect(screen.queryByText(/^([+−]\d|=)/)).not.toBeInTheDocument()
 })
