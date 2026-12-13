@@ -577,7 +577,8 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .photo-full { display: block; width: 100%; height: auto; border-radius: 12px; margin-top: 12px; background: var(--field); }
 /* Comparer : deux dates, la pose, deux photos côte à côte même à 320 px. */
 .compare h2 { margin: 0 0 4px; font-size: 1.05rem; }
-.compare-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Les deux listes côte à côte quand la date y tient en entier, sinon l’une sous l’autre (320 px). */
+.compare-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 8px; }
 .compare-poses { margin: 12px 0; }
 .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .compare-grid figure { margin: 0; min-width: 0; }
@@ -585,3 +586,8 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .compare-empty { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 8px; color: #d1d5db; font-size: 0.85rem; text-align: center; }
 .compare-grid figcaption { margin-top: 4px; color: var(--muted); font-size: 0.85rem; text-align: center; }
 .compare-gap { margin: 10px 0 0; font-weight: 600; text-align: center; }
+/* Fiches : la date et le résumé gardent la largeur ; les boutons passent dessous quand la place manque (320 px). */
+.measure-fiches > li { flex-wrap: wrap; }
+.measure-fiches .choice-text { flex: 1 1 180px; min-width: 0; }
+.measure-fiches .row-actions { margin-left: auto; }
+.compare-grid figcaption span { white-space: nowrap; }

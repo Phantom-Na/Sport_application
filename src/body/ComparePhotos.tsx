@@ -74,7 +74,16 @@ export function ComparePhotos({ photos }: { photos: ProgressPhoto[] }) {
             ) : (
               <div className="compare-empty">Pas de photo {pose.of} ce jour-là.</div>
             )}
-            <figcaption id={`compare-caption-${i}`}>{weight ? `${fmtDay(date)} · ${fmtKg(weight.kg)}` : fmtDay(date)}</figcaption>
+            {/* La date et le poids passent à la ligne d'un seul tenant, jamais « kg » seul. */}
+            <figcaption id={`compare-caption-${i}`}>
+              <span>{fmtDay(date)}</span>
+              {weight && (
+                <>
+                  {' '}
+                  <span>· {fmtKg(weight.kg)}</span>
+                </>
+              )}
+            </figcaption>
           </figure>
         ))}
       </div>

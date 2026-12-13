@@ -13,6 +13,37 @@ async function loadedSize(img: Locator, where: string): Promise<[number, number]
   return img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight] as [number, number])
 }
 
+/** Nombre de lignes à l'écran occupées par ce texte (tout l'élément si `text` est absent). */
+async function linesOf(el: Locator, text?: string): Promise<number> {
+  return el.evaluate((node, text) => {
+    const range = document.createRange()
+    if (!text) range.selectNodeContents(node)
+    else {
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        const at = t.textContent!.indexOf(text)
+        if (at >= 0) {
+          range.setStart(t, at)
+          range.setEnd(t, at + text.length)
+          break
+        }
+      }
+    }
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+  }, text)
+}
+
+/** La date choisie dans une liste déroulante s'affiche en entier (texte, marges et flèche). */
+async function selectShowsWhole(select: Locator): Promise<boolean> {
+  return select.evaluate((el: HTMLSelectElement) => {
+    const cs = getComputedStyle(el)
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const need = ctx.measureText(el.options[el.selectedIndex].text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 20
+    return need <= el.clientWidth
+  })
+}
+
 test('mensurations et photos : saisie, évolution, photos, comparaison, sauvegarde et restauration (320 px)', async ({ page }) => {
   page.on('dialog', (dialog) => void dialog.accept())
   await page.setViewportSize({ width: 320, height: 640 })
@@ -37,8 +68,31 @@ test('mensurations et photos : saisie, évolution, photos, comparaison, sauvegar
   const evolution = page.getByRole('table', { name: 'Évolution' })
   await expect(evolution.getByRole('row', { name: /Bras\s+35 cm\s+36,5 cm\s+\+1,5 cm/ })).toBeVisible()
   await fitsWidth(page, 'Mensurations avec deux fiches')
+  // Chaque fiche : la date sur une ligne, le résumé lisible, les boutons à part.
+  const fiches = page.getByRole('list', { name: 'Fiches' }).getByRole('listitem')
+  await expect(fiches).toHaveCount(2)
+  for (const fiche of await fiches.all()) expect(await linesOf(fiche.locator('strong')), 'date d’une fiche sur une ligne').toBe(1)
+  expect(await linesOf(fiches.first().locator('.measure-summary'))).toBe(1)
   await page.getByRole('link', { name: '‹ Retour' }).click()
   await expect(page.getByRole('link', { name: 'Mensurations Aucune mesure' })).not.toBeVisible()
+
+  // Deux pesées pour « Comparer » (écrites directement dans la base, avant d'ouvrir les photos).
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('sport')
+        open.onsuccess = () => {
+          const tx = open.result.transaction('weighIns', 'readwrite')
+          tx.objectStore('weighIns').put({ id: 'w-juin', date: '2024-06-02', kg: 70 })
+          tx.objectStore('weighIns').put({ id: 'w-sept', date: '2024-09-01', kg: 72.4 })
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+          tx.onerror = () => reject(tx.error)
+        }
+      }),
+  )
 
   // Photos : une petite image réelle, puis une photo de 12 Mpx (4 032 × 3 024) à une autre date.
   await page.getByRole('link', { name: /^Photos/ }).click()
@@ -80,6 +134,15 @@ test('mensurations et photos : saisie, évolution, photos, comparaison, sauvegar
   await expect(compare.getByLabel('Après')).toHaveValue('2024-09-01')
   expect(await loadedSize(compare.getByRole('img', { name: 'Photo de face du 1 sept. 2024' }), 'comparer, après')).toEqual([1080, 810])
   expect(await loadedSize(compare.getByRole('img', { name: 'Photo de face du 1 juin 2024' }), 'comparer, avant')).toEqual(original)
+  // Les dates en entier dans les listes, le poids d'un seul tenant sous chaque photo, l'écart.
+  expect(await selectShowsWhole(compare.getByLabel('Avant')), '« Avant » en entier').toBe(true)
+  expect(await selectShowsWhole(compare.getByLabel('Après')), '« Après » en entier').toBe(true)
+  const before = compare.getByRole('figure', { name: '1 juin 2024 · 70 kg' })
+  const after = compare.getByRole('figure', { name: '1 sept. 2024 · 72,4 kg' })
+  expect(await linesOf(before.locator('figcaption'), '70 kg')).toBe(1)
+  expect(await linesOf(after.locator('figcaption'), '72,4 kg')).toBe(1)
+  expect(await linesOf(after.locator('figcaption'), '1 sept. 2024')).toBe(1)
+  await expect(compare.getByText('+2,4 kg en 13 semaines')).toBeVisible()
   await compare.getByRole('button', { name: 'Dos' }).click()
   await expect(compare.getByText('Pas de photo de dos ce jour-là.')).toHaveCount(2)
   await fitsWidth(page, 'Photos avec Comparer')

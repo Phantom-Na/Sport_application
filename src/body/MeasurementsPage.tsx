@@ -136,7 +136,7 @@ export function MeasurementsPage() {
       {list && list.length > 0 && (
         <>
           <h2 id="fiches-title">Fiches</h2>
-          <ul className="card choice-list" aria-labelledby="fiches-title">
+          <ul className="card choice-list measure-fiches" aria-labelledby="fiches-title">
             {[...list].reverse().map((m) => (
               <li key={m.id}>
                 <span className="choice-text">
