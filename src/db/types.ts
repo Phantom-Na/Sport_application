@@ -142,6 +142,28 @@ export interface WaterRow {
   date: string
   ml: number
 }
+/** Mensurations : une valeur en cm par mesure (tour de cou, de bras…). */
+export type MeasureKey = 'cou' | 'epaules' | 'poitrine' | 'bras' | 'avantBras' | 'taille' | 'hanches' | 'cuisse' | 'mollet'
+/** Une fiche de mensurations par date (AAAA-MM-JJ) ; seules les mesures notées sont présentes. */
+export interface Measurement {
+  id: string
+  date: string
+  cm: Partial<Record<MeasureKey, number>>
+}
+export type PhotoPose = 'face' | 'profil' | 'dos'
+/** Photo de progression : la vignette (data URL JPEG) et la taille de l'image en grand, rangée à part dans `photoFiles`. */
+export interface ProgressPhoto {
+  id: string
+  date: string
+  pose: PhotoPose
+  thumb: string
+  bytes: number
+}
+/** Image en grand d'une photo de progression (data URL JPEG), même `id` que dans `photos`. */
+export interface PhotoFile {
+  id: string
+  data: string
+}
 export interface WeighIn {
   id: string
   date: string
