@@ -72,6 +72,8 @@ manque de vitamines ou de minéraux. Pas de diététique fine (lecture de l'util
 | Vitamine C | mg | Vitamine C (mg/100 g) | 69 % |
 | Vitamine B12 | µg | Vitamine B12 (µg/100 g) | 62 % |
 
+Pourcentages sur les 3 484 aliments de la table ; sur les 3 341 gardés dans le fichier de l'appli, 1 à 2 points de plus.
+
 *Mon choix* des 8 vitamines et minéraux : les mieux renseignés et les plus parlants pour repérer un manque. Les folates
 (44 %), l'iode et le sélénium (60 %) sont écartés. Les teneurs se lisent comme aujourd'hui : « traces » et « < x » → 0,
 « - » ou vide → non renseigné.
@@ -84,7 +86,7 @@ manque de vitamines ou de minéraux. Pas de diététique fine (lecture de l'util
 
 | | Homme | Femme |
 |---|---|---|
-| Calcium | 1 000 mg de 18 à 24 ans, 950 mg ensuite | idem |
+| Calcium | 1 000 mg jusqu'à 24 ans, 950 mg ensuite (*mon choix* : avant 18 ans, 1 000 mg aussi) | idem |
 | Fer | 11 mg | 11 mg (*mon choix* : pertes menstruelles faibles à normales ; 16 mg si abondantes, non géré) |
 | Magnésium | 380 mg | 300 mg |
 | Potassium | 3 500 mg | 3 500 mg |
@@ -111,13 +113,17 @@ Détail du jour ›
 ```
 
 - La ligne des fibres est dans la carte des totaux, sous les anneaux, avec ou sans cibles. Les aliments sans fibres
-  comptent 0 et rendent la ligne « incomplète » (astérisque et la note déjà présente).
+  comptent 0 et rendent la ligne « incomplète » (astérisque et la note déjà présente). Si des aliments sont notés mais
+  qu'aucun n'a de fibres : « Fibres non renseignées » ; jour vide : « Fibres 0 / 30 g » (*mon choix*).
+- Une valeur de recette marquée « partielle » (voir Recettes) rend incomplet le total où elle entre, macros comprises :
+  astérisque et note, comme un aliment sans la valeur (*mon choix*).
 - La carte Eau vient juste après la carte des totaux, avant les compléments. « − 25 cl » est grisé à 0. Pas de garde
   contre le double toucher sur ces boutons (*mon choix* : deux verres bus = deux touchers rapides voulus) ; en échange,
   chaque toucher doit ajouter exactement sa quantité même s'ils s'enchaînent (écriture atomique, aucun toucher perdu).
-  Bornes : 0 à 20 L par jour.
+  Bornes : 0 à 20 L par jour. L'eau se note pour le jour affiché, quel qu'il soit, comme les repas (*mon choix*).
 - Cible d'eau : celle saisie dans « Profil et cibles » (nouveau champ « Eau par jour (L, facultatif) ») ; sinon
-  35 ml par kilo de la dernière pesée, arrondi à 0,1 L ; sans pesée, 2,5 L (*mon choix*).
+  35 ml par kilo de la dernière pesée, arrondi à 0,1 L ; sans pesée, 2,5 L (*mon choix*). Le champ s'enregistre avec
+  le reste du formulaire, aux mêmes conditions ; sans profil enregistré, la règle des 35 ml par kilo s'applique.
 - « Détail du jour › » ouvre une page à part pour le jour affiché (retour vers ce jour).
 
 ### Détail du jour (page)
@@ -139,7 +145,8 @@ Repères ANSES 2021 pour un homme de ton âge. Hors gélules de vitamines et min
 
 - Une ligne par valeur : quantité, repère, pourcentage arrondi, barre pleine à 100 % (couleur d'accent, jamais de
   rouge) ; au-delà de 100 %, la barre reste pleine et le pourcentage s'affiche.
-- Astérisque sur une valeur dès qu'un aliment du jour ne l'a pas. Si aucun aliment du jour ne l'a : « non renseigné ».
+- Astérisque sur une valeur dès qu'un aliment du jour ne l'a pas, ou l'a de façon partielle (recette). Si aucun aliment
+  du jour ne l'a : « non renseigné ».
 - Les compléments cochés reliés à un aliment comptent, comme dans les totaux d'Aujourd'hui.
 - Jour sans aliment : « Rien de noté ce jour-là. »
 
@@ -155,20 +162,32 @@ Repères ANSES 2021 pour un homme de ton âge. Hors gélules de vitamines et min
   « Sel (g / 100 g, facultatif) ». Vide = non renseigné ; 0 accepté. Les modifier n'efface ni le code-barres ni rien
   d'autre.
 - Produit scanné : pré-rempli depuis Open Food Facts (fibres, sucres, sel pour 100 g), mêmes bornes que les macros.
+  Un de ces trois champs vide ne porte pas « à compléter » et ne bloque jamais l'enregistrement (*mon choix*).
 
 ### Recettes
 
 - Les nouvelles valeurs s'additionnent comme les autres (vide si aucun ingrédient ne l'a, sinon somme des connues).
+- *Mon choix*, après relecture : une somme où au moins un ingrédient n'a pas la valeur (ou l'a de façon partielle) est
+  marquée « partielle » pour cette valeur, macros comprises. La marque voyage avec les valeurs pour 100 g dans toutes
+  les copies (entrées, repas enregistrés, journées types, recette dans une recette, sauvegarde) et donne l'astérisque
+  sur Aujourd'hui et dans le détail. Sans elle, une recette dont un ingrédient n'a pas de vitamine D afficherait un
+  total d'apparence complet (environ un tiers des aliments CIQUAL n'ont pas de vitamine D ni de B12). Écartés : rien
+  marquer (contraire à l'anti-objectif) ; vider la valeur dès qu'un ingrédient ne l'a pas (on perdrait presque toutes
+  les vitamines des recettes).
 - Le résumé du formulaire ajoute les fibres : « Pour 100 g : … · 1 g lip. · 3 g fibres ». La liste « Valeurs
   incomplètes » reste limitée aux macros (*mon choix* : sinon presque toutes les recettes seraient « incomplètes »).
 
 ### Données
 
 - Valeurs pour 100 g : `fiber`, `sugars`, `salt` et un groupe des 8 vitamines et minéraux, tous facultatifs (absent ou
-  vide = non renseigné). Mise à l'échelle et sommes comme les macros, avec un indicateur « incomplet » par valeur.
+  vide = non renseigné), plus la liste facultative des valeurs « partielles » (posée par les recettes). Mise à
+  l'échelle et sommes comme les macros, avec un indicateur « incomplet » par valeur ; la mise à l'échelle garde la
+  liste des valeurs partielles.
 - Table de l'eau : une ligne par jour (date, millilitres). Dexie version 6, dans la sauvegarde (version 6).
 - Profil : cible d'eau manuelle facultative.
-- Fichier CIQUAL refait avec les 11 colonnes de plus ; le script de conversion et ses tests suivent.
+- Fichier CIQUAL refait avec les 11 colonnes de plus ; le script de conversion et ses tests suivent. Les fichiers XML
+  source de CIQUAL 2025 sont dans le dossier de travail de cette session, qui n'est pas durable : les reprendre sur le
+  site CIQUAL (ciqual.anses.fr) ou data.gouv.fr s'ils ont disparu.
 
 ## 5. Laissé au constructeur
 
