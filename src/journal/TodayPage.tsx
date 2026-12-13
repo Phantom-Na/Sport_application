@@ -7,7 +7,10 @@ import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { useTargets } from '../profile/profileRepo'
 import { fmtDayParts, fmtInt, fmtSigned } from './format'
-import { dayTotalsOf, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
+import { dayItemsOf, getExpenditure, listMealsWithEntries, setExpenditure } from './journalRepo'
+import { sumNutrients, sumOptional } from '../nutrition/nutrients'
+import { FIBER_TARGET_G } from '../nutrition/references'
+import { WaterCard } from '../water/WaterCard'
 import { MealCard } from './MealCard'
 import { NewMealForm } from './NewMealForm'
 import { Ring } from './Ring'
@@ -91,7 +94,13 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const targets = useTargets()
   const intakes = useLiveQuery(() => listIntakes(date), [date])
   // Le total du jour : les repas plus les compléments cochés reliés à un aliment.
-  const totals = dayTotalsOf(meals.flatMap((m) => m.entries), intakes ?? [])
+  const items = dayItemsOf(meals.flatMap((m) => m.entries), intakes ?? [])
+  const totals = sumNutrients(items)
+  const fiber = sumOptional(items, 'fiber')
+  const fiberText =
+    items.length > 0 && !fiber.known
+      ? 'Fibres non renseignées'
+      : `Fibres ${fmtInt(fiber.total)} / ${FIBER_TARGET_G} g${fiber.known && fiber.incomplete ? '*' : ''}`
   const [adding, setAdding] = useState(false)
   const defaultTime = date === today ? nowTimeHHMM(new Date()) : '12:00'
   const day = fmtDayParts(date)
@@ -159,9 +168,14 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
             <a href={`#${ROUTES.profile}`}>Définis ta cible dans Réglages → Profil et cibles</a>
           </>
         )}
-        {totals.incomplete && <p className="muted small">* certaines valeurs non renseignées sont comptées 0</p>}
+        <p className="fiber-line">{fiberText}</p>
+        {(totals.incomplete || (fiber.known && fiber.incomplete)) && <p className="muted small">* certaines valeurs non renseignées sont comptées 0</p>}
         <SummaryStats key={date} date={date} eaten={totals.kcal} targetKcal={targets?.kcal ?? null} />
       </section>
+      <WaterCard date={date} />
+      <a className="week-link detail-link" href={`#${ROUTES.dayDetail}?d=${date}`}>
+        Détail du jour ›
+      </a>
       {intakes && <SupplementsDayCard date={date} intakes={intakes} />}
       {meals.map(({ meal, entries }) => (
         <MealCard key={meal.id} meal={meal} entries={entries} actions={ext.mealActions?.(meal)} menuExtra={ext.mealMenuExtra?.(meal)} />

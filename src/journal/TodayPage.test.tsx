@@ -202,3 +202,57 @@ describe('carte Compléments du jour', () => {
     expect(await screen.findByText('* certaines valeurs non renseignées sont comptées 0')).toBeInTheDocument()
   })
 })
+
+describe('fibres, eau et détail du jour', () => {
+  const food = (per100: { kcal: number; protein: number; carbs: number; fat: number; fiber?: number }) => ({ ref: 'ciqual:1' as const, name: 'Plat', per100, source: 'ciqual' as const })
+  const fibres = () => screen.getByText(/^Fibres /, { selector: '.fiber-line' })
+
+  test('fibres du jour face à 30 g', async () => {
+    const mealId = await createMeal('2026-11-20', 'Midi', '12:00')
+    await addEntry(mealId, food({ kcal: 100, protein: 1, carbs: 1, fat: 1, fiber: 9 }), 200)
+    render(<TodayPage />)
+    await vi.waitFor(() => expect(fibres()).toHaveTextContent(/^Fibres 18 \/ 30 g$/))
+    expect(screen.queryByText('* certaines valeurs non renseignées sont comptées 0')).toBeNull()
+  })
+
+  test('un aliment sans fibres : astérisque et note', async () => {
+    const mealId = await createMeal('2026-11-20', 'Midi', '12:00')
+    await addEntry(mealId, food({ kcal: 100, protein: 1, carbs: 1, fat: 1, fiber: 9 }), 200)
+    await addEntry(mealId, food({ kcal: 100, protein: 1, carbs: 1, fat: 1 }), 100)
+    render(<TodayPage />)
+    await vi.waitFor(() => expect(fibres()).toHaveTextContent(/^Fibres 18 \/ 30 g\*$/))
+    expect(screen.getByText('* certaines valeurs non renseignées sont comptées 0')).toBeInTheDocument()
+  })
+
+  test('aucun aliment avec des fibres : non renseignées ; jour vide : 0', async () => {
+    const mealId = await createMeal('2026-11-20', 'Midi', '12:00')
+    await addEntry(mealId, food({ kcal: 100, protein: 1, carbs: 1, fat: 1 }), 100)
+    render(<TodayPage />)
+    await vi.waitFor(() => expect(fibres()).toHaveTextContent(/^Fibres non renseignées$/))
+    await userEvent.click(screen.getByRole('button', { name: 'Jour suivant' }))
+    await vi.waitFor(() => expect(fibres()).toHaveTextContent(/^Fibres 0 \/ 30 g$/))
+  })
+
+  test('carte Eau avant les compléments, lien vers le détail du jour', async () => {
+    await saveSupplement({ name: 'Créatine', dose: '5 g' })
+    render(<TodayPage />)
+    const water = await screen.findByRole('heading', { level: 2, name: 'Eau' })
+    const supps = await screen.findByRole('heading', { level: 2, name: 'Compléments du jour' })
+    expect(water.compareDocumentPosition(supps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Détail du jour ›' })).toHaveAttribute('href', '#/aujourdhui/detail?d=2026-11-20')
+  })
+
+  test('changer de jour : eau et fibres de ce jour-là', async () => {
+    await db.water.put({ date: '2026-11-20', ml: 500 })
+    const mealId = await createMeal('2026-11-20', 'Midi', '12:00')
+    await addEntry(mealId, food({ kcal: 100, protein: 1, carbs: 1, fat: 1, fiber: 9 }), 100)
+    render(<TodayPage />)
+    await vi.waitFor(() => expect(screen.getByTestId('water-amount')).toHaveTextContent('0,5 / 2,5 L'))
+    await userEvent.click(screen.getByRole('button', { name: 'Jour suivant' }))
+    await vi.waitFor(() => expect(screen.getByTestId('water-amount')).toHaveTextContent('0 / 2,5 L'))
+    expect(fibres()).toHaveTextContent(/^Fibres 0 \/ 30 g$/)
+    await userEvent.click(screen.getByRole('button', { name: '+ 25 cl' }))
+    await vi.waitFor(async () => expect((await db.water.get('2026-11-21'))?.ml).toBe(250))
+    expect((await db.water.get('2026-11-20'))?.ml).toBe(500)
+  })
+})

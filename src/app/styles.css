@@ -524,3 +524,16 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .water-amount { font-weight: 700; white-space: nowrap; }
 .water-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .water-buttons button { min-height: 44px; padding: 0 6px; white-space: nowrap; }
+
+/* Fibres du jour (carte des totaux) et page « Détail du jour ». */
+.fiber-line { margin: 10px 0 0; font-weight: 600; }
+.detail-link { display: block; margin: -4px 0 12px; }
+.detail-list { list-style: none; margin: 0; padding: 0; }
+.detail-row { padding: 8px 0; }
+.detail-row + .detail-row { border-top: 1px solid var(--border); }
+.detail-line { display: flex; align-items: baseline; gap: 8px; }
+.detail-name { flex: 1; min-width: 0; }
+.detail-amount { white-space: nowrap; }
+.detail-pct { width: 3.6em; text-align: right; font-weight: 700; white-space: nowrap; }
+.detail-row .bar { height: 6px; margin-top: 6px; }
+.detail-note { margin: 2px 0 0; }

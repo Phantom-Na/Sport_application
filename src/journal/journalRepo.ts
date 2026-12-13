@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { Entry, Meal, SupplementIntake } from '../db/types'
+import type { Entry, Meal, Nutrients, SupplementIntake } from '../db/types'
 import type { Food } from '../foods/types'
 import { scaleNutrients, sumNutrients, type NutrientTotals } from '../nutrition/nutrients'
 import { listIntakes } from '../supplements/supplementsRepo'
@@ -63,12 +63,17 @@ export function entriesTotals(entries: Entry[]): NutrientTotals {
   return sumNutrients(entries.map((e) => scaleNutrients(e.per100, e.grams)))
 }
 
-/** Total d'un jour : les lignes de repas plus les prises de compléments reliées à un aliment. */
-export function dayTotalsOf(entries: Entry[], intakes: SupplementIntake[]): NutrientTotals {
-  return sumNutrients([
+/** Ce qui a été mangé un jour : les lignes de repas plus les prises de compléments reliées à un aliment. */
+export function dayItemsOf(entries: Entry[], intakes: SupplementIntake[]): Nutrients[] {
+  return [
     ...entries.map((e) => scaleNutrients(e.per100, e.grams)),
     ...intakes.flatMap((i) => (i.food ? [scaleNutrients(i.food.per100, i.food.grams)] : [])),
-  ])
+  ]
+}
+
+/** Total d'un jour : les lignes de repas plus les prises de compléments reliées à un aliment. */
+export function dayTotalsOf(entries: Entry[], intakes: SupplementIntake[]): NutrientTotals {
+  return sumNutrients(dayItemsOf(entries, intakes))
 }
 
 export async function dayTotals(date: string): Promise<NutrientTotals> {

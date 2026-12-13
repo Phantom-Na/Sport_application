@@ -13,6 +13,7 @@ import { WeightPage } from '../weight/WeightPage'
 import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
 import { NutritionPage } from '../nutrition/NutritionPage'
+import { DayDetailPage } from '../journal/DayDetailPage'
 import { WeekPage } from '../week/WeekPage'
 
 // Les 708 exercices pèsent lourd : la bibliothèque se charge à part, à la première visite (fichier mis en cache hors ligne).
@@ -61,6 +62,7 @@ export function App() {
       </Lazy>
     )
   else if (path === ROUTES.week) page = <WeekPage endDate={dateParam(params)} />
+  else if (path === ROUTES.dayDetail) page = <DayDetailPage date={dateParam(params)} />
   else {
     page = <TodayScreen />
     onToday = true

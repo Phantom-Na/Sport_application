@@ -4,6 +4,7 @@ import { toLocalDateKey } from '../lib/dates'
 export const ROUTES = {
   today: '/aujourdhui',
   week: '/aujourdhui/semaine',
+  dayDetail: '/aujourdhui/detail',
   programme: '/programme',
   exercises: '/programme/exercices',
   customExercise: '/programme/exercices/perso',
