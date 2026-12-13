@@ -22,12 +22,15 @@ const summary = (m: Measurement) =>
 export function MeasurementsPage() {
   const list = useLiveQuery(listMeasurements)
   const [date, setDate] = useState(() => toLocalDateKey(new Date()))
-  // Les champs suivent la date choisie : une date déjà notée remplit la saisie avec sa fiche.
-  const [form, setForm] = useState<{ date: string; texts: Texts }>()
+  // Les champs suivent la date choisie : une date déjà notée remplit la saisie avec sa fiche ; vers une date sans fiche,
+  // ce qui vient d'être tapé (`typed`, pas encore enregistré) est gardé, pour corriger la date sans tout retaper.
+  const [form, setForm] = useState<{ date: string; texts: Texts; typed: boolean }>()
   const [left, setLeft] = useState<Set<MeasureKey>>(new Set())
   const [message, setMessage] = useState<string>()
   if (list && form?.date !== date) {
-    setForm({ date, texts: textsOf(list.find((m) => m.date === date)) })
+    const fiche = list.find((m) => m.date === date)
+    const keep = !fiche && !!form?.typed
+    setForm({ date, texts: keep ? form.texts : textsOf(fiche), typed: keep })
     setLeft(new Set())
   }
   const texts = form?.texts ?? textsOf()
@@ -39,6 +42,7 @@ export function MeasurementsPage() {
   const onSave = async () => {
     if (!canSave) return
     await saveMeasurement(date, cm)
+    setForm({ date, texts, typed: false })
     setMessage(`Fiche du ${fmtDay(date)} enregistrée.`)
   }
   const onDelete = async (m: Measurement) => {
@@ -80,7 +84,7 @@ export function MeasurementsPage() {
                   aria-invalid={error || undefined}
                   aria-describedby={error ? `measure-${key}-error` : undefined}
                   onChange={(e) => {
-                    setForm({ date, texts: { ...texts, [key]: e.target.value } })
+                    setForm({ date, texts: { ...texts, [key]: e.target.value }, typed: true })
                     setLeft((s) => new Set([...s].filter((k) => k !== key)))
                     setMessage(undefined)
                   }}

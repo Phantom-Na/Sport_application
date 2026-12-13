@@ -191,3 +191,50 @@ test('mensurations et photos : saisie, évolution, photos, comparaison, sauvegar
   await expect(page.getByRole('heading', { level: 1, name: 'Face' })).toBeVisible()
   expect(await loadedSize(page.getByRole('img', { name: 'Photo de face du 1 sept. 2024' }), 'photo restaurée')).toEqual([1080, 810])
 })
+
+test('photo à rayures fines : vignette et image en grand réduites sans moiré', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./#/reglages/profil/photos')
+  await expect(page.getByRole('heading', { level: 1, name: 'Photos' })).toBeVisible()
+  // Rayures noires et blanches d'un pixel : une bonne réduction donne un gris uni, une mauvaise des bandes (moiré).
+  const stripes = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4032
+    canvas.height = 3024
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, 4032, 3024)
+    ctx.fillStyle = '#000'
+    for (let x = 0; x < 4032; x += 2) ctx.fillRect(x, 0, 1, 3024)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await page.getByLabel('Date des photos').fill('2024-06-01')
+  await page.getByLabel('+ Face').setInputFiles({ name: 'rayures.png', mimeType: 'image/png', buffer: Buffer.from(stripes, 'base64') })
+  /** Écart type de la luminosité au centre de l'image : bas pour un gris uni. */
+  const spread = (img: Locator) =>
+    img.evaluate(async (el: HTMLImageElement) => {
+      await el.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = el.naturalWidth
+      canvas.height = el.naturalHeight
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(el, 0, 0)
+      const { data } = ctx.getImageData(20, 20, canvas.width - 40, canvas.height - 40)
+      let sum = 0
+      let sq = 0
+      for (let i = 0; i < data.length; i += 4) {
+        sum += data[i]
+        sq += data[i] * data[i]
+      }
+      const n = data.length / 4
+      return Math.sqrt(sq / n - (sum / n) ** 2)
+    })
+  const thumb = page.locator('.photo-grid').getByRole('img', { name: 'Photo de face du 1 juin 2024' })
+  await expect(thumb).toBeVisible()
+  expect(await spread(thumb), 'vignette').toBeLessThan(20)
+  await page.getByRole('link', { name: 'Photo de face du 1 juin 2024' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Face' })).toBeVisible()
+  const full = page.getByRole('img', { name: 'Photo de face du 1 juin 2024' })
+  await expect(full).toBeVisible()
+  expect(await spread(full), 'image en grand').toBeLessThan(20)
+})

@@ -86,3 +86,21 @@ test('Fiches : plus récente en haut ; Modifier met la date dans la saisie ; Sup
   await userEvent.click(list.getByRole('button', { name: 'Supprimer la fiche du 1 déc. 2026' }))
   await vi.waitFor(async () => expect((await listMeasurements()).map((m) => m.date)).toEqual(['2026-11-01']))
 })
+
+test('relecture : changer de date garde les mesures tapées et pas encore enregistrées', async () => {
+  render(<MeasurementsPage />)
+  await userEvent.type(await screen.findByLabelText(/^Bras/), '36,5')
+  fireEvent.change(screen.getByLabelText('Date de la mesure'), { target: { value: '2026-12-11' } })
+  expect(screen.getByLabelText(/^Bras/)).toHaveValue('36,5')
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await vi.waitFor(async () => expect((await listMeasurements()).map((m) => [m.date, m.cm])).toEqual([['2026-12-11', { bras: 36.5 }]]))
+})
+
+test('relecture : après l’enregistrement, une autre date sans fiche repart de champs vides', async () => {
+  render(<MeasurementsPage />)
+  await userEvent.type(await screen.findByLabelText(/^Bras/), '36,5')
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await screen.findByRole('status')
+  fireEvent.change(screen.getByLabelText('Date de la mesure'), { target: { value: '2026-12-11' } })
+  await vi.waitFor(() => expect(screen.getByLabelText(/^Bras/)).toHaveValue(''))
+})

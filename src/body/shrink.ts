@@ -18,6 +18,9 @@ function draw(img: HTMLImageElement, max: number): string {
   canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('canevas indisponible')
+  // Réduction forte (jusqu'à 17 fois pour la vignette) : Safari lisse « bas » par défaut, ce qui crénelle les détails fins.
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(img, 0, 0, width, height)
   const data = canvas.toDataURL('image/jpeg', JPEG_QUALITY)
   // Safari garde la mémoire d'un canevas tant qu'il a une taille : on la rend tout de suite.
