@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ROUTES, navigate } from '../app/router'
 import { fmt, formatElapsed, formatSet, plural } from './format'
+import { doneCount } from './moves'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, computeProgress, finishedInOrder, rankOf } from './progress'
 import { RankCard } from './RankCard'
@@ -53,6 +54,11 @@ export function WorkoutSummary({ id }: { id: string }) {
   const complete = workout.status === 'terminee'
   const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
   const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
+  // Mouvements faits, pour les parties que la séance avait ; ils ne comptent pas dans l'XP.
+  const moves = [
+    workout.warmUp?.length ? `Échauffement : ${doneCount(workout.warmUp)} sur ${workout.warmUp.length}` : '',
+    workout.stretches?.length ? `Étirements : ${doneCount(workout.stretches)} sur ${workout.stretches.length}` : '',
+  ].filter(Boolean)
 
   return (
     <main className="page summary-page">
@@ -60,6 +66,7 @@ export function WorkoutSummary({ id }: { id: string }) {
         <p className="label">{complete ? 'Bravo !' : 'C’est noté'}</p>
         <h1 className="summary-title">{complete ? 'Séance terminée' : 'Séance enregistrée'}</h1>
         <p className="muted">{`${workout.name} · ${done} séries sur ${planned} · ${formatElapsed(workout.startedAt, workout.endedAt)}`}</p>
+        {moves.length > 0 && <p className="muted small summary-moves">{moves.join(' · ')}</p>}
       </div>
       <section className="card highlight" aria-label="Expérience gagnée">
         <div className="xp-head">

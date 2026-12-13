@@ -544,3 +544,11 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .detail-pct { min-width: 3.6em; text-align: right; font-weight: 700; }
 .detail-row .bar { height: 6px; margin-top: 6px; }
 .detail-note { margin: 2px 0 0; }
+/* Échauffement et étirements au minuteur : illustrations côte à côte, grand compte à rebours. */
+.move-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 2px; }
+.move-images img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #dcefff; }
+.move-images img:only-child { grid-column: 1 / -1; max-width: 60%; justify-self: center; }
+.move-time { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; margin: 6px 0 12px; }
+.move-actions button { min-height: 52px; }
+.move-skip { display: block; margin: -4px auto 0; }
+.summary-moves { margin: 4px 0 0; }

@@ -417,3 +417,64 @@ describe('séries d’échauffement', () => {
     expect(card().getByText('comme la dernière fois')).toBeInTheDocument()
   })
 })
+
+describe('échauffement et étirements de séance', () => {
+  const mv = (exerciseId: string, name: string) => ({ exerciseId, name, seconds: 30, images: [] })
+
+  test('échauffement de séance avant la première série, puis étirements avant Terminer', async () => {
+    await begin({
+      id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)],
+      warmUp: [mv('high-knees', 'Montées de genoux'), mv('cat-cow', 'Chat-vache')],
+      stretches: [mv('doorway-chest-stretch', 'Étirement des pectoraux')],
+    })
+    render(<Routed />)
+    expect(await screen.findByText('Échauffement · 1 sur 2')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Échauffement : Montées de genoux' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /Exercice en cours/ })).toBeNull()
+    expect(within(screen.getByRole('list', { name: 'Ensuite' })).getByText('Développé couché')).toBeInTheDocument()
+    await tap('Passer')
+    expect(await screen.findByText('Échauffement · 2 sur 2')).toBeInTheDocument()
+    await tap('Passer l’échauffement')
+    await validate(1)
+    expect(await screen.findByText('Étirements · 1 sur 1')).toBeInTheDocument()
+    await tap('Démarrer')
+    await tap('C’est fait')
+    expect(await screen.findByText('Toutes les séries sont faites')).toBeInTheDocument()
+    await tap('Terminer la séance')
+    expect(await screen.findByText('Échauffement : 0 sur 2 · Étirements : 1 sur 1')).toBeInTheDocument()
+    expect(screen.getByText('+100 XP')).toBeInTheDocument()
+  })
+
+  test('« Passer » touché deux fois vite : un seul mouvement passé', async () => {
+    await begin({
+      id: 'a', name: 'Pecs', order: 0, exercises: [BENCH],
+      warmUp: [mv('a', 'A'), mv('b', 'B'), mv('c', 'C')],
+    })
+    render(<Routed />)
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Passer' }))
+    expect(await screen.findByText('Échauffement · 2 sur 3')).toBeInTheDocument()
+    expect((await currentWorkout())!.warmUp!.map((m) => m.status)).toEqual(['passe', undefined, undefined])
+  })
+
+  test('Terminer pendant les étirements : rien de plus demandé, séance terminée', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)], stretches: [mv('x', 'X')] })
+    render(<Routed />)
+    await validate(1)
+    expect(await screen.findByText('Étirements · 1 sur 1')).toBeInTheDocument()
+    const confirm = vi.spyOn(window, 'confirm')
+    await tap('Terminer la séance')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+    expect(confirm).not.toHaveBeenCalled()
+    expect(screen.getByText('Étirements : 0 sur 1')).toBeInTheDocument()
+  })
+
+  test('séance sans échauffement ni étirements : comme avant, pas de ligne à l’écran de fin', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
+    render(<Routed />)
+    expect(await screen.findByRole('region', { name: /Exercice en cours/ })).toBeInTheDocument()
+    await validate(1)
+    await tap('Terminer la séance')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+    expect(screen.queryByText(/Échauffement :|Étirements :/)).toBeNull()
+  })
+})

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
-import type { CustomExercise, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
+import type { CustomExercise, MoveBlock, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
+import { MoveCard } from './MoveCard'
+import { pendingIndex } from './moves'
 import { lastTimeSets, lastTimeWarmUps, prefill, warmUpPrefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
 import { restFor } from './rest'
@@ -12,7 +14,7 @@ import { primeSound, usePrimeOnTouch } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
 import { isCustomExercise } from './customExercisesRepo'
-import { abandonWorkout, editSet, editWarmUp, finishWorkout, moveToEnd, removeWarmUp, validateSet, validateWarmUp } from './workoutRepo'
+import { abandonWorkout, editSet, editWarmUp, finishWorkout, markMove, moveToEnd, removeWarmUp, skipMoves, validateSet, validateWarmUp } from './workoutRepo'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
 function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
@@ -62,6 +64,13 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
   const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
   const allDone = workout.exercises.every((e) => e.sets.length >= e.plannedSets)
+  // Mouvement au minuteur : l'échauffement passe avant la carte d'exercice ; les étirements, une fois aucune série à faire.
+  const warmAt = ex ? pendingIndex(workout.warmUp) : -1
+  const stretchAt = ex ? -1 : pendingIndex(workout.stretches)
+  const block: MoveBlock | undefined = warmAt >= 0 ? 'warmUp' : stretchAt >= 0 ? 'stretches' : undefined
+  const moves = block ? workout[block]! : []
+  const moveAt = block === 'warmUp' ? warmAt : stretchAt
+  const move = block ? moves[moveAt] : undefined
 
   const lastTime = ex && lastTimeSets(ex.exerciseId, ex.mode, history)
   const past = ex ? pastSets(ex, history) : []
@@ -151,13 +160,26 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
       navigate(`${ROUTES.workout}?fin=${result.id}`)
     })
 
+  // Passer et C'est fait sous la même garde que Valider : un double toucher ne passe pas le mouvement suivant.
+  const moveDone = (status: 'fait' | 'passe') =>
+    run(async () => {
+      if (block && move) await markMove(workout.id, block, moveAt, move.exerciseId, status, new Date())
+    })
+  const skipBlock = () =>
+    run(async () => {
+      if (block) await skipMoves(workout.id, block, new Date())
+    })
+
   async function abandon() {
     if (!window.confirm('Abandonner la séance ? Les séries notées seront effacées.')) return
     await abandonWorkout(workout.id)
     navigate(ROUTES.myProgramme)
   }
 
-  const later = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && open(e) && e.sets.length < e.plannedSets)
+  // Pendant l'échauffement, « Ensuite » montre tous les exercices à faire, celui qui vient compris.
+  const later = workout.exercises
+    .map((e, i) => ({ e, i }))
+    .filter(({ e, i }) => (block === 'warmUp' || i !== current) && open(e) && e.sets.length < e.plannedSets)
   const finished = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && e.sets.length >= e.plannedSets)
 
   return (
@@ -167,7 +189,11 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
         <h1>{workout.name}</h1>
       </header>
       <p className="muted small workout-progress">
-        {ex ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned} séries` : 'Toutes les séries sont faites'}
+        {block
+          ? `${block === 'warmUp' ? 'Échauffement' : 'Étirements'} · ${moveAt + 1} sur ${moves.length}`
+          : ex
+            ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned} séries`
+            : 'Toutes les séries sont faites'}
       </p>
       <span className="xp-bar" aria-hidden="true">
         <i style={{ width: `${planned ? Math.round((100 * done) / planned) : 0}%` }} />
@@ -179,7 +205,15 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
           {cheer}
         </p>
       )}
-      {ex && (
+      {block && move && (
+        <div inert={busy}>
+          <MoveCard key={`${block}${moveAt}`} move={move} label={block === 'warmUp' ? 'Échauffement' : 'Étirements'} onDone={moveDone} />
+          <button type="button" className="link-button move-skip" onClick={skipBlock}>
+            {block === 'warmUp' ? 'Passer l’échauffement' : 'Passer les étirements'}
+          </button>
+        </div>
+      )}
+      {ex && block !== 'warmUp' && (
         // Pendant le délai de garde, la carte entière ignore les touchers : après Valider elle s'allonge, et le second
         // toucher d'un double toucher tomberait sinon sur « Répétitions : moins » ou dans un champ.
         <section className="card exercise-card" aria-label={`Exercice en cours : ${ex.name}`} inert={busy}>
