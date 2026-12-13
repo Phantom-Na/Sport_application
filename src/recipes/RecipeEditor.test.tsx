@@ -172,3 +172,28 @@ test('supprimer avec confirmation', async () => {
   await vi.waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(await db.customFoods.count()).toBe(0)
 })
+
+test('enregistrer deux fois, formulaire encore ouvert : une seule recette', async () => {
+  const onDone = vi.fn()
+  render(<RecipeEditor recipe="new" onDone={onDone} />)
+  await userEvent.type(screen.getByLabelText('Nom'), 'Bolognaise')
+  await addIngredient('pâtes', /^Pâtes sèches/, '500')
+  await userEvent.click(save())
+  await vi.waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
+  await new Promise((r) => setTimeout(r, 450))
+  await userEvent.click(save())
+  await vi.waitFor(() => expect(onDone).toHaveBeenCalledTimes(2))
+  expect(await listRecipes()).toHaveLength(1)
+})
+
+test("une part de moins de 1 g est refusée (poids cuit tapé en kg)", async () => {
+  render(<RecipeEditor recipe={await stored('Bolo', [pates])} onDone={vi.fn()} />)
+  await userEvent.type(screen.getByLabelText('Poids une fois cuit (g, facultatif)'), '2,1')
+  await userEvent.type(screen.getByLabelText('Nombre de parts (facultatif)'), '6')
+  expect(save()).toBeDisabled()
+  expect(screen.getByText('Une part ferait moins de 1 g : vérifie le poids une fois cuit, en grammes.')).toBeInTheDocument()
+  expect(screen.queryByText(/^Par part/)).toBeNull()
+  await userEvent.clear(screen.getByLabelText('Poids une fois cuit (g, facultatif)'))
+  await userEvent.type(screen.getByLabelText('Poids une fois cuit (g, facultatif)'), '2100')
+  expect(save()).toBeEnabled()
+})

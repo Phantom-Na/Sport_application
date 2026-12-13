@@ -11,6 +11,7 @@ import { deleteRecipe, saveRecipe } from './recipesRepo'
 const MACRO_NAMES = { protein: 'protéines', carbs: 'glucides', fat: 'lipides' } as const
 const WEIGHT_ERROR = `Entre un poids entre 1 et ${fmtInt(GRAMS_MAX)} g.`
 const PARTS_ERROR = `Entre un nombre entier de parts entre 1 et ${SERVINGS_MAX}.`
+const PART_TOO_SMALL = 'Une part ferait moins de 1 g : vérifie le poids une fois cuit, en grammes.'
 
 const toText = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','))
 const val = (n: number | null) => (n === null ? '?' : fmtInt(n))
@@ -49,6 +50,8 @@ function Summary({ per100, part }: { per100: Nutrients; part: number | null }) {
 /** Formulaire d'une recette, à la place de la page. Les ingrédients restent un brouillon jusqu'à « Enregistrer ». */
 export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; onDone: () => void }) {
   const initial = recipe === 'new' ? undefined : recipe
+  // Identifiant fixé dès l'ouverture : un second « Enregistrer » réécrit la même recette au lieu d'en créer une autre.
+  const [id] = useState(() => initial?.id ?? crypto.randomUUID())
   const [name, setName] = useState(initial?.name ?? '')
   const [items, setItems] = useState<DraftItem[]>(() =>
     (initial?.recipe?.items ?? []).map((item) => ({ item, text: toText(item.grams) })),
@@ -63,20 +66,21 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
   const cookedValue = optional(cooked, readGrams)
   const servingsValue = optional(servings, readServings)
   const draftItems: SavedMealItem[] = items.map((d, i) => ({ ...d.item, grams: grams[i] ?? 0 }))
-  const valid = name.trim() !== '' && items.length > 0 && gramsOk && cookedValue !== null && servingsValue !== null
 
   const data: RecipeData = { items: draftItems }
   if (cookedValue != null) data.cookedGrams = cookedValue
   if (servingsValue != null) data.servings = servingsValue
   const showSummary = items.length > 0 && gramsOk && cookedValue !== null
+  const partTooSmall = showSummary && servingsValue != null && partGrams(data) === null
+  const valid = name.trim() !== '' && showSummary && servingsValue !== null && !partTooSmall
   const missing = missingValues(draftItems)
-  const ref: FoodRef | undefined = initial ? `custom:${initial.id}` : undefined
+  const ref: FoodRef = `custom:${id}`
 
   const setText = (idx: number, text: string) => setItems((list) => list.map((d, i) => (i === idx ? { ...d, text } : d)))
   const onSave = () =>
     run(async () => {
       if (!valid) return
-      await saveRecipe({ id: initial?.id, name, recipe: data })
+      await saveRecipe({ id, name, recipe: data })
       onDone()
     })
   const onDelete = () =>
@@ -132,6 +136,7 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
       <label htmlFor="recipe-servings">Nombre de parts (facultatif)</label>
       <input id="recipe-servings" inputMode="numeric" value={servings} onChange={(e) => setServings(e.target.value)} />
       {servingsValue === null && <p className="field-error">{PARTS_ERROR}</p>}
+      {partTooSmall && <p className="field-error">{PART_TOO_SMALL}</p>}
 
       {showSummary && <Summary per100={recipePer100(data)} part={partGrams(data)} />}
       {missing.length > 0 && (

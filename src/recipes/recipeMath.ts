@@ -44,7 +44,9 @@ export function missingValues(items: SavedMealItem[]): { foodName: string; keys:
     .filter((m) => m.keys.length > 0)
 }
 
-/** Grammes d'une part, arrondis au gramme ; `null` sans nombre de parts. */
+/** Grammes d'une part, arrondis au gramme ; `null` sans nombre de parts, ou si la part ferait moins de 1 g. */
 export function partGrams(r: RecipeData): number | null {
-  return r.servings ? Math.round(recipeWeight(r) / r.servings) : null
+  if (!r.servings) return null
+  const grams = Math.round(recipeWeight(r) / r.servings)
+  return grams >= 1 ? grams : null
 }

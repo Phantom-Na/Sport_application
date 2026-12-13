@@ -39,3 +39,8 @@ test('partGrams : poids ÷ parts arrondi au gramme, null sans parts', () => {
   expect(partGrams({ items, cookedGrams: 2100 })).toBeNull()
   expect(partGrams({ items, cookedGrams: 1000, servings: 3 })).toBe(333)
 })
+
+test('partGrams : une part arrondie à 0 g n\'existe pas', () => {
+  expect(partGrams({ items, cookedGrams: 2, servings: 6 })).toBeNull()
+  expect(partGrams({ items, cookedGrams: 3, servings: 6 })).toBe(1)
+})

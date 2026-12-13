@@ -67,3 +67,8 @@ test('un ingrédient supprimé ensuite : la recette garde sa copie', async () =>
   await deleteCustomFood(idOf(sauceRef))
   expect((await listRecipes())[0].recipe?.items).toEqual([pates, sauce])
 })
+
+test('pas de portion « 1 part » de 0 g', async () => {
+  const ref = await saveRecipe({ name: 'Bolo', recipe: { items: bolo.items, cookedGrams: 2, servings: 6 } })
+  expect(await partPortions(ref)).toEqual([])
+})
