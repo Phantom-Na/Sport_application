@@ -61,7 +61,7 @@ test('Mes aliments ne montre plus les recettes', async () => {
 test("Nutrition › Repas : Modifier ouvre le formulaire de recette, pas celui d'aliment", async () => {
   await saveRecipe({ name: 'Bolognaise', recipe: { items: [pates] } })
   render(<NutritionPage tab="repas" />)
-  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Repas enregistrés', 'Mes recettes', 'Mes aliments'])
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Journées types', 'Repas enregistrés', 'Mes recettes', 'Mes aliments'])
   const buttons = await screen.findAllByRole('button', { name: 'Modifier Bolognaise' })
   expect(buttons).toHaveLength(1)
   await userEvent.click(buttons[0])

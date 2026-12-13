@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import type { CustomFood, Supplement } from '../db/types'
+import { DayTemplatesSection } from '../dayTemplates/DayTemplatesSection'
 import { FoodEditor, MyFoodsSection } from '../foods/MyFoods'
 import { RecipeEditor } from '../recipes/RecipeEditor'
 import { RecipesSection } from '../recipes/RecipesSection'
@@ -43,6 +44,7 @@ export function NutritionPage({ tab }: { tab: NutritionTab }) {
       </nav>
       {tab === 'repas' && (
         <>
+          <DayTemplatesSection />
           <SavedMealsSection />
           <RecipesSection onEdit={(recipe) => setEditing({ kind: 'recipe', recipe })} />
           <MyFoodsSection onEdit={(food) => setEditing({ kind: 'food', food })} />
