@@ -33,7 +33,7 @@ test('une base v1 existante passe en v2 sans perdre ses repas', async () => {
   await v1.table('meals').add({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   v1.close()
   await db.open()
-  expect(db.verno).toBe(4)
+  expect(db.verno).toBe(5)
   expect(await db.meals.get('m1')).toEqual({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   expect(await db.workouts.count()).toBe(0)
 })
@@ -52,7 +52,7 @@ test('une base v2 existante passe en v3 sans perdre ses repas ni son programme',
   await v2.table('programSessions').add({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   v2.close()
   await db.open()
-  expect(db.verno).toBe(4)
+  expect(db.verno).toBe(5)
   expect(await db.meals.get('m1')).toEqual({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   expect(await db.programSessions.get('s1')).toEqual({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   expect(await db.supplements.count()).toBe(0)
@@ -73,10 +73,33 @@ test('une base v3 existante passe en v4 sans perdre son programme, sans exercice
   await v3.table('programSessions').add({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   v3.close()
   await db.open()
-  expect(db.verno).toBe(4)
+  expect(db.verno).toBe(5)
   expect(await db.programSessions.get('s1')).toEqual({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   expect(await db.customExercises.count()).toBe(0)
 })
 
 test('DATA_TABLES contient la table des exercices perso', () =>
   expect(DATA_TABLES.map((t) => t.name)).toContain('customExercises'))
+
+test('une base v4 existante passe en v5 sans perdre ses exercices perso, sans journée type', async () => {
+  db.close()
+  await db.delete()
+  const v4 = new Dexie('sport')
+  v4.version(1).stores({
+    profile: 'id', customFoods: 'id', portions: 'id, foodRef', favorites: 'foodRef', meals: 'id, date',
+    entries: 'id, mealId, createdAt', savedMeals: 'id', expenditures: 'date', weighIns: 'id, date', meta: 'key',
+  })
+  v4.version(2).stores({ programSessions: 'id, order', workouts: 'id, status, startedAt', programSettings: 'key' })
+  v4.version(3).stores({ supplements: 'id, order', supplementIntakes: 'id, date, [date+supplementId]' })
+  v4.version(4).stores({ customExercises: 'id' })
+  await v4.open()
+  await v4.table('customExercises').add({ id: 'perso:p1', name: 'Presse', mode: 'poids' })
+  v4.close()
+  await db.open()
+  expect(db.verno).toBe(5)
+  expect(await db.customExercises.get('perso:p1')).toEqual({ id: 'perso:p1', name: 'Presse', mode: 'poids' })
+  expect(await db.dayTemplates.count()).toBe(0)
+})
+
+test('DATA_TABLES contient la table des journées types', () =>
+  expect(DATA_TABLES.map((t) => t.name)).toContain('dayTemplates'))

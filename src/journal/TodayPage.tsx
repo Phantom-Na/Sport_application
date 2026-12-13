@@ -18,6 +18,8 @@ export interface TodayExtensions {
   mealActions?: (meal: Meal) => ReactNode
   mealMenuExtra?: (meal: Meal) => ReactNode
   newMealExtra?: (ctx: { date: string; time: string; done: () => void }) => ReactNode
+  /** Actions sur la journée entière, sous « + Nouveau repas ». */
+  dayActions?: (ctx: { date: string; hasFood: boolean }) => ReactNode
 }
 
 function Chevron({ dir }: { dir: 'left' | 'right' }) {
@@ -176,6 +178,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           + Nouveau repas
         </button>
       )}
+      {ext.dayActions?.({ date, hasFood: meals.some((m) => m.entries.length > 0) })}
     </main>
   )
 }

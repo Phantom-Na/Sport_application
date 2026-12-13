@@ -218,6 +218,9 @@ button.entry {
 button.chip { border-radius: 999px; }
 button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
 button.add-meal { width: 100%; min-height: 52px; margin-top: 12px; border-radius: 14px; font-size: 20px; }
+.day-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.day-actions > button { width: 100%; min-height: 44px; }
+.day-template-list button.food-pick { min-height: 44px; }
 
 /* Feuilles plein écran (ajout d'aliment…) */
 .sheet { position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow-y: auto; }

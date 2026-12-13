@@ -76,6 +76,18 @@ export interface SavedMeal {
   name: string
   items: SavedMealItem[]
 }
+/** Un repas d'une journée type : son nom, son heure et ses aliments copiés. */
+export interface DayTemplateMeal {
+  name: string
+  time: string
+  items: SavedMealItem[]
+}
+/** Une journée entière enregistrée, à remettre sur un jour en un toucher. */
+export interface DayTemplate {
+  id: string
+  name: string
+  meals: DayTemplateMeal[]
+}
 /** Copie de l'aliment relié à un complément, prise au moment où on le relie. */
 export interface SupplementFood {
   foodRef: FoodRef

@@ -1,3 +1,4 @@
+import { DayTemplateActions } from '../dayTemplates/DayTemplateActions'
 import { AddFoodToMeal } from '../journal/AddFoodToMeal'
 import { AddSavedMealToMeal } from '../journal/AddSavedMealToMeal'
 import { TodayPage } from '../journal/TodayPage'
@@ -39,6 +40,7 @@ export function TodayScreen() {
               />
             </>
           ),
+        dayActions: ({ date, hasFood }) => <DayTemplateActions date={date} hasFood={hasFood} />,
       }}
     />
   )

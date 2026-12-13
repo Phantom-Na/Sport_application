@@ -89,7 +89,7 @@ test('la sauvegarde contient séances-modèles, séances et objectif', async () 
   await db.workouts.add(workout)
   await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(4)
+  expect(b.schemaVersion).toBe(5)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.programSessions.toArray()).toEqual([session])
@@ -158,4 +158,26 @@ test('un aliment à code-barres garde son code après sauvegarde et restauration
   await resetDb()
   await importReplaceAll(b)
   expect(await db.customFoods.get('f1')).toEqual(food)
+})
+
+test('la sauvegarde emporte les journées types', async () => {
+  const day = {
+    id: 't1',
+    name: 'Journée type',
+    meals: [{ name: 'Midi', time: '12:30', items: [{ foodRef: 'ciqual:1' as const, foodName: 'Riz', grams: 200, per100: { kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 } }] }],
+  }
+  await db.dayTemplates.add(day)
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  expect(b.schemaVersion).toBe(5)
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.dayTemplates.toArray()).toEqual([day])
+})
+
+test('une sauvegarde de version 4 se restaure sans journée type', async () => {
+  await db.dayTemplates.add({ id: 't1', name: 'Journée type', meals: [] })
+  const v4 = { format: 'sport-backup', schemaVersion: 4, exportedAt: '2026-12-12T10:00:00.000Z', data: { meals: [{ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' }] } }
+  await importReplaceAll(parseBackup(JSON.stringify(v4)))
+  expect(await db.dayTemplates.count()).toBe(0)
+  expect(await db.meals.count()).toBe(1)
 })
