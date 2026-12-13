@@ -552,3 +552,15 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .move-actions button { min-height: 52px; }
 .move-skip { display: block; margin: -4px auto 0; }
 .summary-moves { margin: 4px 0 0; }
+/* Mensurations : deux champs par ligne, même sur un petit iPhone. */
+.measure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin: 8px 0 12px; }
+.measure-field { min-width: 0; display: flex; flex-direction: column; }
+.measure-field label { margin-top: 8px; }
+.measure-field label small { display: block; font-size: 12px; font-weight: 400; }
+.measure-field input { margin-top: auto; }
+.measure-status { margin: 8px 0 0; text-align: center; }
+.measure-summary { display: block; }
+table.evolution { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.evolution th, table.evolution td { padding: 6px 4px; text-align: right; white-space: nowrap; border-top: 1px solid var(--border); }
+table.evolution thead th { border-top: 0; color: var(--muted); font-weight: 400; font-size: 12px; }
+table.evolution th[scope='row'], table.evolution thead th:first-child { text-align: left; font-weight: 500; white-space: normal; }

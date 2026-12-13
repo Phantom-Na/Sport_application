@@ -20,6 +20,9 @@ export const ROUTES = {
   settings: '/reglages',
   profile: '/reglages/profil',
   weight: '/reglages/profil/poids',
+  measurements: '/reglages/profil/mensurations',
+  photos: '/reglages/profil/photos',
+  photo: '/reglages/profil/photos/photo',
   backup: '/reglages/sauvegarde',
   about: '/reglages/a-propos',
 } as const

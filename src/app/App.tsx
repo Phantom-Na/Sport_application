@@ -10,6 +10,7 @@ import { useBackupOverdue } from '../backup/useBackupOverdue'
 import { SettingsPage } from '../settings/SettingsPage'
 import { AboutPage } from '../settings/AboutPage'
 import { WeightPage } from '../weight/WeightPage'
+import { MeasurementsPage } from '../body/MeasurementsPage'
 import { ProfilePage } from '../profile/ProfilePage'
 import { TodayScreen } from './TodayScreen'
 import { NutritionPage } from '../nutrition/NutritionPage'
@@ -47,6 +48,7 @@ export function App() {
   else if (path === ROUTES.profile) page = <ProfilePage />
   else if (path === ROUTES.settings) page = <SettingsPage backupOverdue={backupOverdue} retour={params.get('retour')} />
   else if (path === ROUTES.weight) page = <WeightPage />
+  else if (path === ROUTES.measurements) page = <MeasurementsPage />
   else if (path === ROUTES.nutrition) page = <NutritionPage key="repas" tab="repas" />
   else if (path === ROUTES.supplements) page = <NutritionPage key="complements" tab="complements" />
   else if (onLibrary(path, params))

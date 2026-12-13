@@ -10,6 +10,16 @@ export async function saveMeasurement(date: string, cm: Measurement['cm']): Prom
   })
 }
 
+/** Date de la dernière fiche, pour la ligne du profil. */
+export async function latestMeasurementDate(): Promise<string | undefined> {
+  return (await db.measurements.orderBy('date').last())?.date
+}
+
+/** Nombre de dates qui ont des photos, sans lire les vignettes. */
+export async function photoDateCount(): Promise<number> {
+  return (await db.photos.orderBy('date').uniqueKeys()).length
+}
+
 export async function deleteMeasurement(id: string): Promise<void> {
   await db.measurements.delete(id)
 }

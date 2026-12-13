@@ -8,6 +8,8 @@ import { toLocalDateKey } from '../lib/dates'
 import { parseDecimal } from '../lib/parseDecimal'
 import { ACTIVITY_LABELS, DEFAULT_FAT_PCT, DEFAULT_PROTEIN_G_PER_KG, DEFAULT_SURPLUS_KCAL } from '../nutrition/targets'
 import { addWeighIn, latestWeighIn } from '../weight/weightRepo'
+import { latestMeasurementDate, photoDateCount } from '../body/bodyRepo'
+import { fmtDay } from '../body/photos'
 import { recalculateTargets, saveProfile, setManualTargets } from './profileRepo'
 
 const fmtWeighIn = (kg: number, date: string) =>
@@ -85,6 +87,8 @@ const TARGET_FIELDS: { key: keyof Targets; label: string }[] = [
 export function ProfilePage() {
   const profile = useLiveQuery(() => db.profile.get('me'), [], null)
   const weighIn = useLiveQuery(latestWeighIn, [], null)
+  const lastMeasure = useLiveQuery(latestMeasurementDate, [], null)
+  const photoDates = useLiveQuery(photoDateCount, [], null)
   const [form, setForm] = useState<Form>(emptyForm)
   const [loaded, setLoaded] = useState(false)
   const [weightText, setWeightText] = useState('')
@@ -148,6 +152,19 @@ export function ProfilePage() {
         <li>
           <a href={`#${ROUTES.weight}`}>
             Poids <span className="muted link-detail">{weighIn === null ? '…' : weighIn ? fmtWeighIn(weighIn.kg, weighIn.date) : 'Aucune pesée'}</span>
+          </a>
+        </li>
+        <li>
+          <a href={`#${ROUTES.measurements}`}>
+            Mensurations <span className="muted link-detail">{lastMeasure === null ? '…' : lastMeasure ? fmtDay(lastMeasure) : 'Aucune mesure'}</span>
+          </a>
+        </li>
+        <li>
+          <a href={`#${ROUTES.photos}`}>
+            Photos{' '}
+            <span className="muted link-detail">
+              {photoDates === null ? '…' : photoDates ? `${photoDates} ${photoDates > 1 ? 'dates' : 'date'}` : 'Aucune photo'}
+            </span>
           </a>
         </li>
       </ul>

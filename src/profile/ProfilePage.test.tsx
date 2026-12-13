@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { putPhoto, saveMeasurement } from '../body/bodyRepo'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
@@ -76,6 +77,27 @@ test('ligne Poids sans pesée', async () => {
   const row = await screen.findByRole('link', { name: /^Poids/ })
   await vi.waitFor(() => expect(row).toHaveTextContent('Aucune pesée'))
   expect(row).toHaveAttribute('href', '#/reglages/profil/poids')
+})
+
+test('lignes Mensurations et Photos sans rien noté', async () => {
+  render(<ProfilePage />)
+  const measures = await screen.findByRole('link', { name: /^Mensurations/ })
+  await vi.waitFor(() => expect(measures).toHaveTextContent('Aucune mesure'))
+  expect(measures).toHaveAttribute('href', '#/reglages/profil/mensurations')
+  const photos = screen.getByRole('link', { name: /^Photos/ })
+  await vi.waitFor(() => expect(photos).toHaveTextContent('Aucune photo'))
+  expect(photos).toHaveAttribute('href', '#/reglages/profil/photos')
+})
+
+test('lignes Mensurations et Photos : dernière fiche, nombre de dates', async () => {
+  await saveMeasurement('2026-11-01', { bras: 35 })
+  await saveMeasurement('2026-12-12', { bras: 36 })
+  await putPhoto('2026-12-01', 'face', { data: 'a', thumb: 'a' })
+  await putPhoto('2026-12-01', 'dos', { data: 'b', thumb: 'b' })
+  await putPhoto('2026-12-12', 'face', { data: 'c', thumb: 'c' })
+  render(<ProfilePage />)
+  await vi.waitFor(() => expect(screen.getByRole('link', { name: /^Mensurations/ })).toHaveTextContent('12 déc. 2026'))
+  await vi.waitFor(() => expect(screen.getByRole('link', { name: /^Photos/ })).toHaveTextContent('2 dates'))
 })
 
 const WATER = 'Eau par jour (L, facultatif)'
