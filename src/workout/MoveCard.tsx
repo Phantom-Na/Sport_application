@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ROUTES } from '../app/router'
 import type { WorkoutMove } from '../db/types'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSeconds } from './format'
 import { clock } from './rest'
 import { beep, primeSound, useWakeLock } from './restSignals'
@@ -18,6 +19,8 @@ export function MoveCard({ move, label, onDone }: { move: WorkoutMove; label: st
   const [startedAt, setStartedAt] = useState<number>()
   const [now, setNow] = useState(() => Date.now())
   const ended = useRef(false)
+  // « Démarrer » devient « C'est fait » à la même place : le second toucher d'un double toucher ne doit pas finir le mouvement.
+  const [starting, guardStart] = useInFlight(TAP_GUARD_MS)
   const latestOnDone = useRef(onDone)
   useEffect(() => {
     latestOnDone.current = onDone
@@ -45,11 +48,15 @@ export function MoveCard({ move, label, onDone }: { move: WorkoutMove; label: st
     }
   }, [end])
 
-  const start = () => {
-    primeSound()
-    const t = Date.now()
-    setStartedAt(t)
-    setNow(t)
+  const start = () =>
+    guardStart(() => {
+      primeSound()
+      const t = Date.now()
+      setStartedAt(t)
+      setNow(t)
+    })
+  const finish = (status: 'fait' | 'passe') => {
+    if (!starting) onDone(status)
   }
   const left = end === undefined ? move.seconds : Math.max(0, Math.ceil((end - now) / 1000))
 
@@ -70,13 +77,13 @@ export function MoveCard({ move, label, onDone }: { move: WorkoutMove; label: st
         {clock(left)}
       </p>
       {/* Mêmes places avant et pendant le compte : rien ne saute sous le doigt. */}
-      <div className="row move-actions">
+      <div className="row move-actions" inert={starting}>
         {startedAt === undefined ? (
           <button type="button" className="primary" onClick={start}>Démarrer</button>
         ) : (
-          <button type="button" className="primary" onClick={() => onDone('fait')}>C’est fait</button>
+          <button type="button" className="primary" onClick={() => finish('fait')}>C’est fait</button>
         )}
-        <button type="button" onClick={() => onDone('passe')}>Passer</button>
+        <button type="button" onClick={() => finish('passe')}>Passer</button>
       </div>
     </section>
   )

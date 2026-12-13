@@ -418,6 +418,32 @@ describe('séries d’échauffement', () => {
   })
 })
 
+describe('relecture : échauffement et double toucher', () => {
+  const TWO = [ex('bench-press', 'Développé couché', 2), ex('dips', 'Dips', 1)]
+
+  test('« Annuler » l’échauffement puis un second toucher sur « Plus tard » : l’exercice reste à sa place', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: TWO })
+    render(<Routed />)
+    await tap('+ Série d’échauffement')
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus tard' }))
+    await new Promise((r) => setTimeout(r, 50))
+    expect((await currentWorkout())!.exercises.map((e) => e.exerciseId)).toEqual(['bench-press', 'dips'])
+  })
+
+  test('« Annuler la correction » d’un échauffement puis « Plus tard » aussitôt : l’exercice reste à sa place', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: TWO })
+    render(<Routed />)
+    await tap('+ Série d’échauffement')
+    await tap('Valider l’échauffement 1')
+    await tap(/^Corriger l’échauffement 1/)
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler la correction' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus tard' }))
+    await new Promise((r) => setTimeout(r, 50))
+    expect((await currentWorkout())!.exercises.map((e) => e.exerciseId)).toEqual(['bench-press', 'dips'])
+  })
+})
+
 describe('échauffement et étirements de séance', () => {
   const mv = (exerciseId: string, name: string) => ({ exerciseId, name, seconds: 30, images: [] })
 
@@ -454,6 +480,15 @@ describe('échauffement et étirements de séance', () => {
     await userEvent.dblClick(await screen.findByRole('button', { name: 'Passer' }))
     expect(await screen.findByText('Échauffement · 2 sur 3')).toBeInTheDocument()
     expect((await currentWorkout())!.warmUp!.map((m) => m.status)).toEqual(['passe', undefined, undefined])
+  })
+
+  test('« Démarrer » touché deux fois vite : le compte part, le mouvement n’est pas fini', async () => {
+    await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [BENCH], warmUp: [{ ...mv('rowing-machine', 'Rameur'), seconds: 300 }, mv('b', 'B')] })
+    render(<Routed />)
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Démarrer' }))
+    expect(screen.getByRole('button', { name: 'C’est fait' })).toBeInTheDocument()
+    expect(screen.getByText('Échauffement · 1 sur 2')).toBeInTheDocument()
+    expect((await currentWorkout())!.warmUp!.map((m) => m.status)).toEqual([undefined, undefined])
   })
 
   test('Terminer pendant les étirements : rien de plus demandé, séance terminée', async () => {

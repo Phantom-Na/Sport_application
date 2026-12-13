@@ -312,13 +312,16 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
             {warmEntry && (
               <>
                 <p className="muted small warm-note">Ne compte ni dans les séries ni dans les records.</p>
+                {/* Sous la garde : « Plus tard » prend sa place une fois la saisie fermée. */}
                 <button
                   type="button"
                   className="link-button"
-                  onClick={() => {
-                    setWarmFor(undefined)
-                    setDraft(undefined)
-                  }}
+                  onClick={() =>
+                    run(() => {
+                      setWarmFor(undefined)
+                      setDraft(undefined)
+                    })
+                  }
                 >
                   Annuler
                 </button>
@@ -327,7 +330,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
             {warmEdit !== undefined && (
               <>
                 <button type="button" className="link-button danger" onClick={removeWarm}>Retirer cet échauffement</button>
-                <button type="button" className="link-button" onClick={() => setEditingWarm(undefined)}>Annuler la correction</button>
+                <button type="button" className="link-button" onClick={() => run(() => setEditingWarm(undefined))}>Annuler la correction</button>
               </>
             )}
             {editing !== undefined && (
