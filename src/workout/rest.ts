@@ -36,8 +36,9 @@ export function restFor(workout: Workout, current: number): RestState | undefine
   const next = workout.exercises[current]
   if (!next) return undefined
   let last: { time: number; exerciseId: string; rest?: number } | undefined
+  // Un échauffement lance le repos comme une série.
   for (const e of workout.exercises)
-    for (const s of e.sets) {
+    for (const s of [...e.sets, ...(e.warmUpSets ?? [])]) {
       const time = Date.parse(s.at)
       if (!Number.isNaN(time) && (!last || time > last.time)) last = { time, exerciseId: e.exerciseId, rest: e.rest }
     }

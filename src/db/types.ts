@@ -155,6 +155,21 @@ export interface MetaRow {
 
 /** Programme et séances */
 export type LogMode = 'poids' | 'reps' | 'duree'
+/** Mouvement d'échauffement ou d'étirement : un exercice de la bibliothèque, tenu `seconds` secondes. */
+export interface ProgramMove {
+  exerciseId: string
+  name: string
+  seconds: number
+  /** Chemins des illustrations, copiés au choix (le module des séances se charge sans la bibliothèque). */
+  images: string[]
+}
+/** Les deux parties d'une séance faites au minuteur : avant la première série, après la dernière. */
+export type MoveBlock = 'warmUp' | 'stretches'
+/** Mouvement d'une séance réalisée : fait ou passé une fois pour toutes. */
+export interface WorkoutMove extends ProgramMove {
+  status?: 'fait' | 'passe'
+  at?: string
+}
 export interface ProgramExercise {
   exerciseId: string
   name: string
@@ -171,6 +186,8 @@ export interface ProgramSession {
   exercises: ProgramExercise[]
   /** Repos entre deux exercices de cette séance, en secondes (absent : 120 s). */
   restBetween?: number
+  warmUp?: ProgramMove[]
+  stretches?: ProgramMove[]
 }
 export interface WorkoutSet {
   weight?: number
@@ -184,6 +201,8 @@ export interface WorkoutExercise {
   mode: LogMode
   plannedSets: number
   sets: WorkoutSet[]
+  /** Séries d'échauffement : à part, elles ne comptent ni dans les séries, ni dans les records. */
+  warmUpSets?: WorkoutSet[]
   /** Copie du repos entre séries du modèle au démarrage. */
   rest?: number
 }
@@ -200,6 +219,8 @@ export interface Workout {
   exercises: WorkoutExercise[]
   /** Copie du repos entre exercices du modèle au démarrage. */
   restBetween?: number
+  warmUp?: WorkoutMove[]
+  stretches?: WorkoutMove[]
 }
 export interface ProgramSetting {
   key: 'weeklyGoal'

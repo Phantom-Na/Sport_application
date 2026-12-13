@@ -35,3 +35,30 @@ export function prefill(ex: WorkoutExercise, setIndex: number, lastTime: Workout
   const first = lastTime?.[0]
   return first ? valuesFor(ex.mode, first) : { ...START[ex.mode] }
 }
+
+/** Échauffements de la dernière séance finie où cet exercice, dans ce mode, en avait. */
+export function lastTimeWarmUps(exerciseId: string, mode: LogMode, workouts: Workout[]): WorkoutSet[] | undefined {
+  const finished = finishedInOrder(workouts)
+  for (let i = finished.length - 1; i >= 0; i--) {
+    const sets = finished[i].exercises.filter((e) => e.exerciseId === exerciseId && e.mode === mode).flatMap((e) => e.warmUpSets ?? [])
+    if (sets.length > 0) return sets
+  }
+  return undefined
+}
+
+/** Valeurs proposées pour le prochain échauffement de `ex`, et d'où elles viennent. */
+export function warmUpPrefill(ex: WorkoutExercise, lastWarmUps: WorkoutSet[] | undefined, lastTime: WorkoutSet[] | undefined): { values: SetValues; hint: string } {
+  const done = ex.warmUpSets ?? []
+  const previous = done[done.length - 1]
+  if (previous) return { values: valuesFor(ex.mode, previous), hint: `comme l’échauffement ${done.length}` }
+  const first = lastWarmUps?.[0]
+  if (first) return { values: valuesFor(ex.mode, first), hint: 'comme la dernière fois' }
+  const work = prefill({ ...ex, sets: [] }, 0, lastTime)
+  const values: SetValues =
+    ex.mode === 'poids'
+      ? { weight: Math.floor((work.weight ?? 0) / 2 / 2.5) * 2.5, reps: work.reps }
+      : ex.mode === 'reps'
+        ? { reps: Math.max(1, Math.ceil((work.reps ?? 1) / 2)) }
+        : work
+  return { values, hint: 'la moitié de ta série 1' }
+}

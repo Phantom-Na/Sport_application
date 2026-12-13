@@ -47,3 +47,8 @@ test('la dernière série est celle à l’heure la plus récente, tous exercice
 test('une série sans heure valable est ignorée', () => {
   expect(restFor(workout([exo('bench', 'Développé couché', [{ weight: 60, reps: 10, at: '' }])]), 0)).toBeUndefined()
 })
+
+test('après un échauffement → repos de l’exercice avant la série 1', () => {
+  const wk = workout([{ ...exo('bench', 'Développé couché', [], 120), warmUpSets: [set(at(18, 2))] }])
+  expect(restFor(wk, 0)).toEqual({ startedAt: Date.parse(at(18, 2)), duration: 120, kind: 'series', nextName: 'Développé couché', nextSet: 1 })
+})
