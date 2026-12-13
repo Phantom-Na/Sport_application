@@ -4,7 +4,7 @@ import { ROUTES, navigate } from '../app/router'
 import type { CustomExercise, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatSet, formatSets, plural } from './format'
-import { lastTimeSets, prefill } from './prefill'
+import { lastTimeSets, lastTimeWarmUps, prefill, warmUpPrefill } from './prefill'
 import { bestSet, finishedInOrder, recordFlags } from './progress'
 import { restFor } from './rest'
 import { RestBanner } from './RestBanner'
@@ -12,7 +12,7 @@ import { primeSound, usePrimeOnTouch } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
 import { isCustomExercise } from './customExercisesRepo'
-import { abandonWorkout, editSet, finishWorkout, moveToEnd, validateSet } from './workoutRepo'
+import { abandonWorkout, editSet, editWarmUp, finishWorkout, moveToEnd, removeWarmUp, validateSet, validateWarmUp } from './workoutRepo'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
 function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
@@ -41,6 +41,9 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   const [bonus, setBonus] = useState<Record<string, number>>({})
   const [focus, setFocus] = useState<string>()
   const [editing, setEditing] = useState<number>()
+  // Échauffement en cours de saisie (pour cet exercice) ou échauffement fait en correction.
+  const [warmFor, setWarmFor] = useState<string>()
+  const [editingWarm, setEditingWarm] = useState<{ exerciseId: string; index: number }>()
   const [draft, setDraft] = useState<{ key: string; raw: RawSet }>()
   const [cheer, setCheer] = useState<string>()
   // Un double toucher sur Valider ou Plus tard n'agit qu'une fois, et pas sur la série ou l'exercice qui prend la place.
@@ -65,27 +68,63 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   const best = ex && bestSet(ex.mode, past)
   const flags = ex ? recordFlags(ex.mode, past, ex.sets) : []
   const setIndex = ex ? (editing ?? ex.sets.length) : 0
+  const warmUps = ex?.warmUpSets ?? []
+  // Les échauffements se notent avant la première série de travail, sauf pour un exercice en durée.
+  const canWarm = !!ex && ex.mode !== 'duree' && ex.sets.length === 0 && editing === undefined
+  const warmEdit = ex && editingWarm?.exerciseId === ex.exerciseId && editingWarm.index < warmUps.length ? editingWarm.index : undefined
+  const warmEntry = canWarm && warmEdit === undefined && warmFor === ex?.exerciseId
+  const warmMode = warmEntry || warmEdit !== undefined
+  const warmIndex = warmEdit ?? warmUps.length
+  const warmSuggestion = ex && warmEntry ? warmUpPrefill(ex, lastTimeWarmUps(ex.exerciseId, ex.mode, history), lastTime) : undefined
   // Séries en plus encore à faire (touchées par erreur, elles se retirent tout de suite).
   const extra = ex ? slots(ex) - Math.max(ex.plannedSets, ex.sets.length) : 0
   // La saisie en cours appartient à un exercice précis : elle ne suit pas une autre carte qui prendrait sa place.
-  const slotKey = `${ex?.exerciseId}:${current}:${setIndex}:${editing !== undefined}`
-  const suggested = ex && (editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
+  const slotKey = `${ex?.exerciseId}:${current}:${setIndex}:${editing !== undefined}:${warmMode ? `w${warmIndex}${warmEdit !== undefined}` : ''}`
+  const suggested =
+    ex &&
+    (warmEdit !== undefined ? warmUps[warmEdit] : warmSuggestion ? warmSuggestion.values : editing !== undefined ? ex.sets[editing] : prefill(ex, setIndex, lastTime))
   const raw = draft?.key === slotKey ? draft.raw : suggested ? toRaw(suggested) : {}
   const values = ex && fromRaw(ex.mode, raw)
   // Repos en cours, déduit de l'heure de la dernière série validée et de l'exercice affiché.
   const rest = restFor(workout, current)
   const hint =
-    editing !== undefined ? 'correction' : setIndex > 0 ? `pré-rempli comme la série ${setIndex}` : lastTime ? 'comme la dernière fois' : 'valeurs de départ'
+    editing !== undefined || warmEdit !== undefined
+      ? 'correction'
+      : warmSuggestion
+        ? warmSuggestion.hint
+        : setIndex > 0
+          ? `pré-rempli comme la série ${setIndex}`
+          : lastTime
+            ? 'comme la dernière fois'
+            : 'valeurs de départ'
 
   const save = () =>
     run(async () => {
       if (!ex || !values) return
+      // Un échauffement ne compte nulle part : ni série, ni record.
+      if (warmMode) {
+        if (warmEdit !== undefined) await editWarmUp(workout.id, current, warmEdit, warmUps[warmEdit].at, values)
+        else await validateWarmUp(workout.id, current, ex.exerciseId, values, new Date())
+        setCheer(undefined)
+        setWarmFor(undefined)
+        setEditingWarm(undefined)
+        setDraft(undefined)
+        return
+      }
       const isRecord = editing === undefined && recordFlags(ex.mode, past, [...ex.sets, { ...values, at: '' }]).at(-1)
       if (editing !== undefined) await editSet(workout.id, current, editing, values)
       else await validateSet(workout.id, current, values, new Date())
       // Annonce qui reste visible même quand la carte passe à l'exercice suivant.
       setCheer(isRecord ? `Record battu : ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
       setEditing(undefined)
+      setDraft(undefined)
+    })
+
+  const removeWarm = () =>
+    run(async () => {
+      if (warmEdit === undefined) return
+      await removeWarmUp(workout.id, current, warmEdit, warmUps[warmEdit].at)
+      setEditingWarm(undefined)
       setDraft(undefined)
     })
 
@@ -155,6 +194,28 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
               Voir la démonstration
             </a>
           )}
+          {warmUps.length > 0 && (
+            <ol className="done-sets warm-sets" aria-label="Échauffements">
+              {warmUps.map((s, j) => (
+                <li key={s.at + j}>
+                  <button
+                    type="button"
+                    className={`set-row warm-row${warmEdit === j ? ' editing' : ''}`}
+                    aria-label={`Corriger l’échauffement ${j + 1} : ${formatSet(ex.mode, s)}`}
+                    onClick={() => {
+                      setEditing(undefined)
+                      setWarmFor(undefined)
+                      setEditingWarm(warmEdit === j ? undefined : { exerciseId: ex.exerciseId, index: j })
+                    }}
+                  >
+                    <span className="check" aria-hidden="true">✓</span>
+                    <span className="set-name">Échauffement {j + 1}</span>
+                    <strong>{formatSet(ex.mode, s)}</strong>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
           {ex.sets.length > 0 && (
             <ol className="done-sets">
               {ex.sets.map((s, j) => (
@@ -163,7 +224,10 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                     type="button"
                     className={`set-row${editing === j ? ' editing' : ''}`}
                     aria-label={`Corriger la série ${j + 1} : ${formatSet(ex.mode, s)}${flags[j] ? ', record' : ''}`}
-                    onClick={() => setEditing(editing === j ? undefined : j)}
+                    onClick={() => {
+                      setEditingWarm(undefined)
+                      setEditing(editing === j ? undefined : j)
+                    }}
                   >
                     <span className="check" aria-hidden="true">✓</span>
                     <span className="set-name">Série {j + 1}</span>
@@ -174,10 +238,22 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
               ))}
             </ol>
           )}
-          <div className="set-entry">
+          {canWarm && !warmMode && (
+            <button
+              type="button"
+              className="link-button warm-add"
+              onClick={() => {
+                setWarmFor(ex.exerciseId)
+                setDraft(undefined)
+              }}
+            >
+              + Série d’échauffement
+            </button>
+          )}
+          <div className={`set-entry${warmMode ? ' warm-entry' : ''}`}>
             <div className="entry-head">
-              <span className="cycle-num next" aria-hidden="true">{setIndex + 1}</span>
-              <strong>{`Série ${setIndex + 1} sur ${Math.max(slots(ex), ex.sets.length)}`}</strong>
+              <span className="cycle-num next" aria-hidden="true">{warmMode ? 'É' : setIndex + 1}</span>
+              <strong>{warmMode ? `Échauffement ${warmIndex + 1}` : `Série ${setIndex + 1} sur ${Math.max(slots(ex), ex.sets.length)}`}</strong>
               <span className="muted small">{hint}</span>
             </div>
             <SetInput mode={ex.mode} raw={raw} onChange={(r) => setDraft({ key: slotKey, raw: r })} />
@@ -187,17 +263,44 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
               disabled={!values}
               onClick={() => {
                 // L'iPhone n'autorise le bip de fin de repos qu'après un toucher : on le prépare ici.
-                if (editing === undefined) primeSound()
+                if (editing === undefined && warmEdit === undefined) primeSound()
                 save()
               }}
             >
-              {editing !== undefined ? `Enregistrer la série ${setIndex + 1}` : `Valider la série ${setIndex + 1}`}
+              {warmEdit !== undefined
+                ? `Enregistrer l’échauffement ${warmIndex + 1}`
+                : warmEntry
+                  ? `Valider l’échauffement ${warmIndex + 1}`
+                  : editing !== undefined
+                    ? `Enregistrer la série ${setIndex + 1}`
+                    : `Valider la série ${setIndex + 1}`}
             </button>
+            {warmEntry && (
+              <>
+                <p className="muted small warm-note">Ne compte ni dans les séries ni dans les records.</p>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => {
+                    setWarmFor(undefined)
+                    setDraft(undefined)
+                  }}
+                >
+                  Annuler
+                </button>
+              </>
+            )}
+            {warmEdit !== undefined && (
+              <>
+                <button type="button" className="link-button danger" onClick={removeWarm}>Retirer cet échauffement</button>
+                <button type="button" className="link-button" onClick={() => setEditingWarm(undefined)}>Annuler la correction</button>
+              </>
+            )}
             {editing !== undefined && (
               <button type="button" className="link-button" onClick={() => setEditing(undefined)}>Annuler la correction</button>
             )}
           </div>
-          {editing === undefined && extra > 0 && (
+          {editing === undefined && !warmMode && extra > 0 && (
             <button
               type="button"
               className="link-button"
@@ -206,7 +309,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
               {extra > 1 ? 'Retirer les séries en plus' : 'Retirer la série en plus'}
             </button>
           )}
-          {editing === undefined && (
+          {editing === undefined && !warmMode && (
             <div className="row workout-actions">
               <button type="button" onClick={() => setBonus({ ...bonus, [ex.exerciseId]: (bonus[ex.exerciseId] ?? 0) + 1 })}>+ Série en plus</button>
               {later.length > 0 && (

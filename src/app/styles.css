@@ -434,6 +434,11 @@ button.set-row .check { width: 28px; height: 28px; font-size: 15px; }
 .stepper-value input { width: 100%; min-height: 32px; padding: 0; border: 0; background: transparent; text-align: center; font-size: 22px; font-weight: 700; }
 .field-error { color: var(--danger); font-size: 14px; margin: 0; }
 .workout-actions { margin-top: 12px; }
+/* Séries d'échauffement : listées au-dessus des séries, plus discrètes ; elles ne comptent nulle part. */
+.warm-row { color: var(--muted); }
+.warm-row strong { font-weight: 600; }
+.warm-add { align-self: flex-start; }
+.warm-note { margin: 0; text-align: center; }
 .workout-actions button { flex: 1; }
 /* Minuteur de repos : reste en haut quand la page défile */
 .rest-band { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border-strong); }
