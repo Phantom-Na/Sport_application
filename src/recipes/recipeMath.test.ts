@@ -44,3 +44,39 @@ test('partGrams : une part arrondie à 0 g n\'existe pas', () => {
   expect(partGrams({ items, cookedGrams: 2, servings: 6 })).toBeNull()
   expect(partGrams({ items, cookedGrams: 3, servings: 6 })).toBe(1)
 })
+
+test('recette : nouvelles valeurs additionnées, marquées partielles si un ingrédient ne les a pas', () => {
+  const its: SavedMealItem[] = [
+    { foodRef: 'ciqual:1', foodName: 'A', grams: 100, per100: { kcal: 100, protein: 10, carbs: 10, fat: 1, fiber: 4, micros: { iron: 2 } } },
+    { foodRef: 'custom:x', foodName: 'B', grams: 100, per100: { kcal: 50, protein: 5, carbs: 5, fat: 1 } },
+  ]
+  const p = recipePer100({ items: its })
+  expect(p.fiber).toBe(2)
+  expect(p.micros?.iron).toBe(1)
+  expect(p.sugars).toBeNull()
+  expect(p.micros?.vitD).toBeNull()
+  expect(p.partial).toEqual(['fiber', 'iron'])
+})
+
+test('recette dans une recette : la marque partielle se propage', () => {
+  const inner: SavedMealItem = {
+    foodRef: 'custom:r',
+    foodName: 'R',
+    grams: 100,
+    per100: { kcal: 100, protein: 10, carbs: 10, fat: 1, fiber: 2, partial: ['fiber'] },
+  }
+  const full: SavedMealItem = { foodRef: 'ciqual:1', foodName: 'A', grams: 100, per100: { kcal: 100, protein: 10, carbs: 10, fat: 1, fiber: 4 } }
+  expect(recipePer100({ items: [inner, full] }).partial).toEqual(['fiber'])
+})
+
+test('recette : macro manquante dans un ingrédient → partielle', () => {
+  const its: SavedMealItem[] = [
+    { foodRef: 'ciqual:1', foodName: 'A', grams: 100, per100: { kcal: 100, protein: 10, carbs: 10, fat: 1 } },
+    { foodRef: 'ciqual:2', foodName: 'Sel', grams: 1, per100: { kcal: 0, protein: null, carbs: 0, fat: 0 } },
+  ]
+  expect(recipePer100({ items: its }).partial).toEqual(['protein'])
+})
+
+test('recette complète : pas de marque partielle', () => {
+  expect(recipePer100({ items: [pates, boeuf] }).partial).toBeUndefined()
+})

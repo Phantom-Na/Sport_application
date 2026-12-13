@@ -1,9 +1,27 @@
 export type FoodRef = `ciqual:${number}` | `custom:${string}`
+/** Vitamines et minéraux suivis (teneurs CIQUAL, en mg ou µg pour 100 g). */
+export const MICRO_KEYS = ['calcium', 'iron', 'magnesium', 'potassium', 'zinc', 'vitD', 'vitC', 'vitB12'] as const
+export type MicroKey = (typeof MICRO_KEYS)[number]
+/** Fibres, sucres et sel (g pour 100 g). */
+export const EXTRA_KEYS = ['fiber', 'sugars', 'salt'] as const
+export type ExtraKey = (typeof EXTRA_KEYS)[number]
+/** Valeurs du « Détail du jour ». */
+export type DetailKey = ExtraKey | MicroKey
+/** Valeurs qui peuvent manquer ou n'être qu'une somme partielle. */
+export type PartialKey = 'protein' | 'carbs' | 'fat' | DetailKey
+
+/** Valeurs pour 100 g. Une clé facultative absente ou `null` : non renseignée. */
 export interface Nutrients {
   kcal: number
   protein: number | null
   carbs: number | null
   fat: number | null
+  fiber?: number | null
+  sugars?: number | null
+  salt?: number | null
+  micros?: Partial<Record<MicroKey, number | null>>
+  /** Valeurs d'une recette où au moins un ingrédient n'avait pas la valeur : somme des seules connues. */
+  partial?: PartialKey[]
 }
 export type Sex = 'male' | 'female'
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'very_high'
@@ -24,6 +42,8 @@ export interface Profile {
   fatPct: number
   targets: Targets | null
   manualTargets: boolean
+  /** Eau par jour saisie à la main (ml) ; absente : calculée d'après le poids. */
+  waterMl?: number
 }
 export interface CustomFood {
   id: string
