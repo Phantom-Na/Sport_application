@@ -21,6 +21,8 @@ interface Form {
   surplusKcal: string
   proteinGPerKg: string
   fatPct: string
+  /** Litres, facultatif. */
+  water: string
 }
 
 const emptyForm: Form = {
@@ -31,6 +33,7 @@ const emptyForm: Form = {
   surplusKcal: String(DEFAULT_SURPLUS_KCAL),
   proteinGPerKg: String(DEFAULT_PROTEIN_G_PER_KG),
   fatPct: String(DEFAULT_FAT_PCT),
+  water: '',
 }
 
 const toText = (n: number) => String(n).replace('.', ',')
@@ -44,17 +47,31 @@ function formFromProfile(p: Profile): Form {
     surplusKcal: toText(p.surplusKcal),
     proteinGPerKg: toText(p.proteinGPerKg),
     fatPct: toText(p.fatPct),
+    water: p.waterMl === undefined ? '' : toText(p.waterMl / 1000),
   }
 }
+
+/** Eau par jour : vide → aucune (`undefined`) ; 0,5 à 10 L → millilitres ; sinon `null` (refusée). */
+function parseWater(text: string): number | undefined | null {
+  if (text.trim() === '') return undefined
+  const l = parseDecimal(text)
+  return l !== null && l >= WATER_MIN_L && l <= WATER_MAX_L ? Math.round(l * 1000) : null
+}
+
+const WATER_MIN_L = 0.5
+const WATER_MAX_L = 10
 
 function profileFields(f: Form): Omit<Profile, 'id' | 'targets' | 'manualTargets'> | null {
   const heightCm = parseDecimal(f.heightCm)
   const surplusKcal = parseDecimal(f.surplusKcal, { allowZero: true })
   const proteinGPerKg = parseDecimal(f.proteinGPerKg)
   const fatPct = parseDecimal(f.fatPct)
+  const waterMl = parseWater(f.water)
   if (!f.sex || !/^\d{4}-\d{2}-\d{2}$/.test(f.birthDate) || heightCm === null || surplusKcal === null || proteinGPerKg === null || fatPct === null)
     return null
-  return { sex: f.sex, birthDate: f.birthDate, heightCm, activity: f.activity, surplusKcal, proteinGPerKg, fatPct }
+  if (waterMl === null) return null
+  const fields = { sex: f.sex, birthDate: f.birthDate, heightCm, activity: f.activity, surplusKcal, proteinGPerKg, fatPct }
+  return waterMl === undefined ? fields : { ...fields, waterMl }
 }
 
 const TARGET_FIELDS: { key: keyof Targets; label: string }[] = [
@@ -155,6 +172,8 @@ export function ProfilePage() {
         <input id="p-protein" inputMode="decimal" value={form.proteinGPerKg} onChange={set('proteinGPerKg')} />
         <label htmlFor="p-fat">Lipides (%)</label>
         <input id="p-fat" inputMode="decimal" value={form.fatPct} onChange={set('fatPct')} />
+        <label htmlFor="p-water">Eau par jour (L, facultatif)</label>
+        <input id="p-water" inputMode="decimal" value={form.water} onChange={set('water')} />
         {weighIn === undefined && (
           <>
             <label htmlFor="p-weight">Poids actuel (kg)</label>

@@ -77,3 +77,44 @@ test('ligne Poids sans pesée', async () => {
   await vi.waitFor(() => expect(row).toHaveTextContent('Aucune pesée'))
   expect(row).toHaveAttribute('href', '#/reglages/profil/poids')
 })
+
+const WATER = 'Eau par jour (L, facultatif)'
+
+test('eau par jour : enregistrée avec le profil, vidée → retirée', async () => {
+  render(<ProfilePage />)
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Recalculer mes cibles' })).toBeEnabled())
+  await fillProfile()
+  await userEvent.type(screen.getByLabelText(WATER), '3,2')
+  await userEvent.tab()
+  await vi.waitFor(async () => expect((await db.profile.get('me'))?.waterMl).toBe(3200))
+  await userEvent.clear(screen.getByLabelText(WATER))
+  await userEvent.tab()
+  await vi.waitFor(async () => expect(await db.profile.get('me')).not.toHaveProperty('waterMl'))
+})
+
+test.each(['0,2', '11', 'abc'])('eau par jour « %s » : refusée, la valeur enregistrée ne change pas', async (text) => {
+  await db.profile.put({
+    id: 'me', sex: 'male', birthDate: '2001-06-15', heightCm: 180, activity: 'moderate',
+    surplusKcal: 300, proteinGPerKg: 2, fatPct: 25, targets: null, manualTargets: false, waterMl: 2000,
+  })
+  render(<ProfilePage />)
+  await screen.findByDisplayValue('180')
+  const water = screen.getByLabelText(WATER)
+  expect(water).toHaveValue('2')
+  await userEvent.clear(water)
+  await userEvent.type(water, text)
+  await userEvent.clear(screen.getByLabelText('Taille (cm)'))
+  await userEvent.type(screen.getByLabelText('Taille (cm)'), '181')
+  await userEvent.tab()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(await db.profile.get('me')).toMatchObject({ heightCm: 180, waterMl: 2000 })
+})
+
+test('eau par jour déjà saisie : affichée en litres', async () => {
+  await db.profile.put({
+    id: 'me', sex: 'male', birthDate: '2001-06-15', heightCm: 180, activity: 'moderate',
+    surplusKcal: 300, proteinGPerKg: 2, fatPct: 25, targets: null, manualTargets: false, waterMl: 2750,
+  })
+  render(<ProfilePage />)
+  expect(await screen.findByDisplayValue('2,75')).toBeInTheDocument()
+})

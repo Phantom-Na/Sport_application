@@ -33,7 +33,7 @@ test('une base v1 existante passe en v2 sans perdre ses repas', async () => {
   await v1.table('meals').add({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   v1.close()
   await db.open()
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.meals.get('m1')).toEqual({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   expect(await db.workouts.count()).toBe(0)
 })
@@ -52,7 +52,7 @@ test('une base v2 existante passe en v3 sans perdre ses repas ni son programme',
   await v2.table('programSessions').add({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   v2.close()
   await db.open()
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.meals.get('m1')).toEqual({ id: 'm1', date: '2026-12-01', name: 'Midi', time: '12:30' })
   expect(await db.programSessions.get('s1')).toEqual({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   expect(await db.supplements.count()).toBe(0)
@@ -73,7 +73,7 @@ test('une base v3 existante passe en v4 sans perdre son programme, sans exercice
   await v3.table('programSessions').add({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   v3.close()
   await db.open()
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.programSessions.get('s1')).toEqual({ id: 's1', name: 'Pecs', order: 0, exercises: [] })
   expect(await db.customExercises.count()).toBe(0)
 })
@@ -96,10 +96,33 @@ test('une base v4 existante passe en v5 sans perdre ses exercices perso, sans jo
   await v4.table('customExercises').add({ id: 'perso:p1', name: 'Presse', mode: 'poids' })
   v4.close()
   await db.open()
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.customExercises.get('perso:p1')).toEqual({ id: 'perso:p1', name: 'Presse', mode: 'poids' })
   expect(await db.dayTemplates.count()).toBe(0)
 })
 
 test('DATA_TABLES contient la table des journées types', () =>
   expect(DATA_TABLES.map((t) => t.name)).toContain('dayTemplates'))
+
+test('une base v5 existante passe en v6 sans perdre ses journées types, sans eau', async () => {
+  db.close()
+  await db.delete()
+  const v5 = new Dexie('sport')
+  v5.version(1).stores({
+    profile: 'id', customFoods: 'id', portions: 'id, foodRef', favorites: 'foodRef', meals: 'id, date',
+    entries: 'id, mealId, createdAt', savedMeals: 'id', expenditures: 'date', weighIns: 'id, date', meta: 'key',
+  })
+  v5.version(2).stores({ programSessions: 'id, order', workouts: 'id, status, startedAt', programSettings: 'key' })
+  v5.version(3).stores({ supplements: 'id, order', supplementIntakes: 'id, date, [date+supplementId]' })
+  v5.version(4).stores({ customExercises: 'id' })
+  v5.version(5).stores({ dayTemplates: 'id' })
+  await v5.open()
+  await v5.table('dayTemplates').add({ id: 't1', name: 'Journée type', meals: [] })
+  v5.close()
+  await db.open()
+  expect(db.verno).toBe(6)
+  expect(await db.dayTemplates.get('t1')).toEqual({ id: 't1', name: 'Journée type', meals: [] })
+  expect(await db.water.count()).toBe(0)
+})
+
+test('DATA_TABLES contient la table de l’eau', () => expect(DATA_TABLES.map((t) => t.name)).toContain('water'))

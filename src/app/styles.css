@@ -517,3 +517,10 @@ button.abandon { display: block; margin: 8px auto 12px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 .scan-code { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: 0.08em; text-align: center; margin: 4px 0 0; }
+
+/* Eau du jour : montant face à la cible, trois boutons qui tiennent à 320 px. */
+.water-card { padding-top: 6px; }
+.water-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.water-amount { font-weight: 700; white-space: nowrap; }
+.water-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.water-buttons button { min-height: 44px; padding: 0 6px; white-space: nowrap; }

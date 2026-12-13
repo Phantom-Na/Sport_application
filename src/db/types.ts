@@ -137,6 +137,11 @@ export interface Expenditure {
   date: string
   kcal: number
 }
+/** Eau bue un jour donné (date 'AAAA-MM-JJ'), en millilitres. */
+export interface WaterRow {
+  date: string
+  ml: number
+}
 export interface WeighIn {
   id: string
   date: string

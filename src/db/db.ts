@@ -15,6 +15,7 @@ import type {
   SavedMeal,
   Supplement,
   SupplementIntake,
+  WaterRow,
   WeighIn,
   Workout,
 } from './types'
@@ -37,6 +38,7 @@ export class SportDb extends Dexie {
   supplementIntakes!: EntityTable<SupplementIntake, 'id'>
   customExercises!: EntityTable<CustomExercise, 'id'>
   dayTemplates!: EntityTable<DayTemplate, 'id'>
+  water!: EntityTable<WaterRow, 'date'>
 
   constructor() {
     super('sport')
@@ -67,6 +69,9 @@ export class SportDb extends Dexie {
     this.version(5).stores({
       dayTemplates: 'id',
     })
+    this.version(6).stores({
+      water: 'date',
+    })
   }
 }
 
@@ -90,6 +95,7 @@ export const DATA_TABLES: Table[] = [
   db.supplementIntakes,
   db.customExercises,
   db.dayTemplates,
+  db.water,
 ]
 
 export async function requestPersistentStorage(): Promise<boolean> {
