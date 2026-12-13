@@ -76,7 +76,7 @@ test('Compléments : ajouter une whey reliée, puis la cocher dans le Journal', 
 
   await page.getByRole('link', { name: 'Journal de bord' }).click()
   await expect(page.getByRole('heading', { name: 'Compléments du jour' })).toBeVisible()
-  await expect(page.getByText('0 / 3')).toBeVisible()
+  await expect(page.getByText('0 / 3', { exact: true })).toBeVisible()
   await noHorizontalScroll(page)
   for (const name of ['Créatine pris', `${LONG} pris`, 'Whey pris']) {
     const row = await page.locator('label.supp-row', { has: page.getByRole('checkbox', { name, exact: true }) }).boundingBox()
@@ -87,7 +87,7 @@ test('Compléments : ajouter une whey reliée, puis la cocher dans le Journal', 
   // Toucher la ligne (pas seulement la case) coche le complément.
   await page.locator('label.supp-row', { hasText: 'Whey' }).click()
   await expect(page.getByRole('checkbox', { name: 'Whey pris' })).toBeChecked()
-  await expect(page.getByText('1 / 3')).toBeVisible()
+  await expect(page.getByText('1 / 3', { exact: true })).toBeVisible()
   await expect(page.getByText('+114 kcal · 23 g prot.')).toBeVisible()
   await expect(page.locator('.stat-value').first()).toHaveText(/^2\D?986$/)
 })
