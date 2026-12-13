@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { ProgramSession, Workout, WorkoutSet } from '../db/types'
+import type { MoveBlock, ProgramSession, Workout, WorkoutMove, WorkoutSet } from '../db/types'
 import { getWeeklyGoal } from './programRepo'
 
 export async function currentWorkout(): Promise<Workout | undefined> {
@@ -22,6 +22,9 @@ export async function startWorkout(session: ProgramSession, now: Date): Promise<
       restBetween: session.restBetween,
       // Un modèle enregistré avant l'interdiction des doublons peut contenir deux fois le même exercice : on n'en garde qu'un.
       exercises: session.exercises.filter((e, i, all) => all.findIndex((x) => x.exerciseId === e.exerciseId) === i).map((e) => ({ exerciseId: e.exerciseId, name: e.name, mode: e.mode, plannedSets: e.sets, sets: [], rest: e.rest })),
+      // Échauffement et étirements, copiés eux aussi ; pas de clé pour une partie vide.
+      ...(session.warmUp?.length ? { warmUp: session.warmUp.map((m) => ({ ...m })) } : {}),
+      ...(session.stretches?.length ? { stretches: session.stretches.map((m) => ({ ...m })) } : {}),
     })
   })
   return id
@@ -50,6 +53,52 @@ export async function editSet(id: string, exIndex: number, setIndex: number, set
       i === exIndex ? { ...e, sets: e.sets.map((s, j) => (j === setIndex ? { ...set, at: s.at } : s)) } : e,
     ),
   }))
+}
+
+/** Série d'échauffement, tant que l'exercice (vérifié à sa place) n'a aucune série de travail. */
+export async function validateWarmUp(id: string, exIndex: number, exerciseId: string, set: Omit<WorkoutSet, 'at'>, now: Date): Promise<void> {
+  await editRunning(id, (w) => {
+    const ex = w.exercises[exIndex]
+    if (ex?.exerciseId !== exerciseId || ex.sets.length > 0) return {}
+    return { exercises: w.exercises.map((e, i) => (i === exIndex ? { ...e, warmUpSets: [...(e.warmUpSets ?? []), { ...set, at: now.toISOString() }] } : e)) }
+  })
+}
+
+/** Corrige ou retire l'échauffement `warmIndex`, reconnu à son heure : un second toucher n'atteint pas le suivant. */
+function editWarmUps(id: string, exIndex: number, warmIndex: number, at: string, change: (list: WorkoutSet[]) => WorkoutSet[]): Promise<Workout> {
+  return editRunning(id, (w) => {
+    const list = w.exercises[exIndex]?.warmUpSets ?? []
+    if (list[warmIndex]?.at !== at) return {}
+    return { exercises: w.exercises.map((e, i) => (i === exIndex ? { ...e, warmUpSets: change(list) } : e)) }
+  })
+}
+
+export async function editWarmUp(id: string, exIndex: number, warmIndex: number, at: string, set: Omit<WorkoutSet, 'at'>): Promise<void> {
+  await editWarmUps(id, exIndex, warmIndex, at, (list) => list.map((s, j) => (j === warmIndex ? { ...set, at } : s)))
+}
+
+export async function removeWarmUp(id: string, exIndex: number, warmIndex: number, at: string): Promise<void> {
+  await editWarmUps(id, exIndex, warmIndex, at, (list) => list.filter((_, j) => j !== warmIndex))
+}
+
+const movesPatch = (block: MoveBlock, list: WorkoutMove[]): Partial<Workout> => (block === 'warmUp' ? { warmUp: list } : { stretches: list })
+
+/** Mouvement fait ou passé, une fois : rien s'il l'est déjà ou n'est plus à cette place. */
+export async function markMove(id: string, block: MoveBlock, index: number, exerciseId: string, status: 'fait' | 'passe', now: Date): Promise<void> {
+  await editRunning(id, (w) => {
+    const list: WorkoutMove[] = w[block] ?? []
+    if (list[index]?.exerciseId !== exerciseId || list[index].status) return {}
+    return movesPatch(block, list.map((m, i) => (i === index ? { ...m, status, at: now.toISOString() } : m)))
+  })
+}
+
+/** « Passer l'échauffement », « Passer les étirements » : tous les mouvements restants. */
+export async function skipMoves(id: string, block: MoveBlock, now: Date): Promise<void> {
+  await editRunning(id, (w) => {
+    const list: WorkoutMove[] = w[block] ?? []
+    if (list.every((m) => m.status)) return {}
+    return movesPatch(block, list.map((m) => (m.status ? m : { ...m, status: 'passe' as const, at: now.toISOString() })))
+  })
 }
 
 /** « Plus tard » : l'exercice passe en fin de séance. */

@@ -1,5 +1,6 @@
 import { db } from '../db/db'
-import type { LogMode, ProgramExercise, ProgramSession } from '../db/types'
+import type { LogMode, MoveBlock, ProgramExercise, ProgramMove, ProgramSession } from '../db/types'
+import { MOVE_MAX, MOVE_MIN } from './moves'
 import { REST_MAX, REST_STEP } from './rest'
 
 export const DEFAULT_WEEKLY_GOAL = 3
@@ -96,6 +97,38 @@ export async function setRest(sessionId: string, index: number, seconds: number)
 
 export async function setRestBetween(sessionId: string, seconds: number): Promise<void> {
   await db.programSessions.update(sessionId, { restBetween: restValue(seconds) })
+}
+
+async function editMoves(sessionId: string, block: MoveBlock, change: (list: ProgramMove[]) => ProgramMove[]): Promise<void> {
+  await db.transaction('rw', db.programSessions, async () => {
+    const s = await db.programSessions.get(sessionId)
+    if (!s) return
+    const list = change([...(s[block] ?? [])])
+    await db.programSessions.update(sessionId, block === 'warmUp' ? { warmUp: list } : { stretches: list })
+  })
+}
+
+/** Ajoute un mouvement à l'échauffement ou aux étirements ; une fois au plus par partie. */
+export async function addMove(sessionId: string, block: MoveBlock, move: ProgramMove): Promise<void> {
+  await editMoves(sessionId, block, (list) => (list.some((m) => m.exerciseId === move.exerciseId) ? list : [...list, move]))
+}
+
+/** Ne fait rien si le mouvement n'est plus à cette place (double toucher). */
+export async function removeMove(sessionId: string, block: MoveBlock, index: number, exerciseId: string): Promise<void> {
+  await editMoves(sessionId, block, (list) => (list[index]?.exerciseId === exerciseId ? list.filter((_, i) => i !== index) : list))
+}
+
+export async function shiftMove(sessionId: string, block: MoveBlock, index: number, delta: -1 | 1, exerciseId: string): Promise<void> {
+  await editMoves(sessionId, block, (list) => {
+    const j = index + delta
+    if (list[index]?.exerciseId !== exerciseId || j < 0 || j >= list.length) return list
+    ;[list[index], list[j]] = [list[j], list[index]]
+    return list
+  })
+}
+
+export async function setMoveSeconds(sessionId: string, block: MoveBlock, index: number, seconds: number): Promise<void> {
+  await editMoves(sessionId, block, (list) => list.map((m, i) => (i === index ? { ...m, seconds: clamp(seconds, MOVE_MIN, MOVE_MAX) } : m)))
 }
 
 export async function getWeeklyGoal(): Promise<number> {

@@ -1,8 +1,9 @@
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import {
-  addExercise, createSession, deleteSession, getWeeklyGoal, listSessions, moveExercise, moveSession,
-  removeExercise, renameSession, setMode, setRest, setRestBetween, setSets, setWeeklyGoal,
+  addExercise, addMove, createSession, deleteSession, getWeeklyGoal, listSessions, moveExercise, moveSession,
+  removeExercise, removeMove, renameSession, setMode, setMoveSeconds, setRest, setRestBetween, setSets, setWeeklyGoal,
+  shiftMove,
 } from './programRepo'
 
 beforeEach(resetDb)
@@ -105,4 +106,26 @@ test('un exercice déjà dans la séance n’est pas ajouté une deuxième fois'
   await addExercise(id, bench)
   await addExercise(id, bench)
   expect((await listSessions())[0].exercises).toHaveLength(1)
+})
+
+const move = (exerciseId: string, seconds = 30) => ({ exerciseId, name: exerciseId, seconds, images: [`exos/${exerciseId}-main.webp`] })
+
+test('mouvements : ajout sans doublon par partie, déplacer, retirer avec vérification, durée bornée', async () => {
+  const id = await createSession('Pecs')
+  await addMove(id, 'warmUp', move('a'))
+  await addMove(id, 'warmUp', move('b'))
+  await addMove(id, 'warmUp', move('a'))
+  await addMove(id, 'stretches', move('a'))
+  let s = (await listSessions())[0]
+  expect(s.warmUp?.map((m) => m.exerciseId)).toEqual(['a', 'b'])
+  expect(s.stretches?.map((m) => m.exerciseId)).toEqual(['a'])
+  await shiftMove(id, 'warmUp', 0, 1, 'a')
+  await shiftMove(id, 'warmUp', 0, 1, 'a') // plus à cette place : rien
+  await setMoveSeconds(id, 'warmUp', 0, 5)
+  await setMoveSeconds(id, 'warmUp', 1, 2000)
+  s = (await listSessions())[0]
+  expect(s.warmUp).toEqual([{ ...move('b'), seconds: 15 }, { ...move('a'), seconds: 900 }])
+  await removeMove(id, 'warmUp', 0, 'a') // pas à cette place : rien
+  await removeMove(id, 'warmUp', 1, 'a')
+  expect((await listSessions())[0].warmUp?.map((m) => m.exerciseId)).toEqual(['b'])
 })

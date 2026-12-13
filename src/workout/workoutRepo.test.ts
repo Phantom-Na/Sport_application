@@ -1,7 +1,10 @@
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { addExercise, createSession, listSessions, removeExercise, renameSession, setRest, setRestBetween, setWeeklyGoal } from './programRepo'
-import { abandonWorkout, currentWorkout, editSet, finishWorkout, listFinished, moveToEnd, startWorkout, validateSet } from './workoutRepo'
+import {
+  abandonWorkout, currentWorkout, editSet, editWarmUp, finishWorkout, listFinished, markMove, moveToEnd, removeWarmUp, skipMoves,
+  startWorkout, validateSet, validateWarmUp,
+} from './workoutRepo'
 
 beforeEach(resetDb)
 
@@ -121,4 +124,49 @@ test('une séance-modèle enregistrée avec un exercice en double ne le fait fai
   const twice = { ...s, exercises: [...s.exercises, s.exercises[0]] }
   await startWorkout(twice, t(18))
   expect((await currentWorkout())?.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'dips'])
+})
+
+const move = (exerciseId: string, seconds = 30) => ({ exerciseId, name: exerciseId, seconds, images: [`exos/${exerciseId}-main.webp`] })
+
+test('startWorkout copie échauffement et étirements ; sans eux, pas de clé', async () => {
+  const s = await template()
+  const withMoves = { ...s, warmUp: [move('high-knees')], stretches: [move('cat-cow')] }
+  const id = await startWorkout(withMoves, t(18))
+  expect(await db.workouts.get(id)).toMatchObject({ warmUp: [move('high-knees')], stretches: [move('cat-cow')] })
+  await abandonWorkout(id)
+  const id2 = await startWorkout(s, t(19))
+  expect(await db.workouts.get(id2)).not.toHaveProperty('warmUp')
+  expect(await db.workouts.get(id2)).not.toHaveProperty('stretches')
+})
+
+test('échauffements : ajout tant qu’aucune série, correction et retrait vérifiés par l’heure', async () => {
+  const id = await startWorkout(await template(), t(18))
+  await validateWarmUp(id, 0, 'bench', { weight: 40, reps: 10 }, t(18, 1))
+  await validateWarmUp(id, 0, 'dips', { weight: 40, reps: 10 }, t(18, 2)) // pas à cette place : rien
+  await validateWarmUp(id, 0, 'bench', { weight: 50, reps: 5 }, t(18, 3))
+  await editWarmUp(id, 0, 0, t(18, 1).toISOString(), { weight: 42.5, reps: 10 })
+  await removeWarmUp(id, 0, 1, t(18, 1).toISOString()) // pas la bonne heure : rien
+  let ex = (await currentWorkout())!.exercises[0]
+  expect(ex.warmUpSets).toEqual([{ weight: 42.5, reps: 10, at: t(18, 1).toISOString() }, { weight: 50, reps: 5, at: t(18, 3).toISOString() }])
+  expect(ex.sets).toEqual([])
+  await removeWarmUp(id, 0, 1, t(18, 3).toISOString())
+  await validateSet(id, 0, { weight: 60, reps: 10 }, t(18, 5))
+  await validateWarmUp(id, 0, 'bench', { weight: 40, reps: 10 }, t(18, 6)) // déjà une série : rien
+  ex = (await currentWorkout())!.exercises[0]
+  expect(ex.warmUpSets).toHaveLength(1)
+})
+
+test('mouvements : fait ou passé une fois, à sa place ; passer tout le reste', async () => {
+  const s = await template()
+  const id = await startWorkout({ ...s, warmUp: [move('a'), move('b'), move('c')] }, t(18))
+  await markMove(id, 'warmUp', 0, 'a', 'passe', t(18, 1))
+  await markMove(id, 'warmUp', 0, 'a', 'fait', t(18, 2)) // déjà passé : rien
+  await markMove(id, 'warmUp', 0, 'b', 'passe', t(18, 2)) // pas à cette place : rien
+  await markMove(id, 'warmUp', 1, 'b', 'fait', t(18, 3))
+  await skipMoves(id, 'warmUp', t(18, 4))
+  expect((await currentWorkout())!.warmUp).toEqual([
+    { ...move('a'), status: 'passe', at: t(18, 1).toISOString() },
+    { ...move('b'), status: 'fait', at: t(18, 3).toISOString() },
+    { ...move('c'), status: 'passe', at: t(18, 4).toISOString() },
+  ])
 })
