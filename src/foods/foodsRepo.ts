@@ -95,9 +95,9 @@ export async function removeBarcode(id: string): Promise<void> {
   })
 }
 
-/** Aliments perso sans code-barres, par ordre alphabétique. */
+/** Aliments perso sans code-barres (recettes exclues), par ordre alphabétique. */
 export async function listCustomFoodsWithoutBarcode(): Promise<CustomFood[]> {
-  const rows = await db.customFoods.filter((f) => !f.barcode).toArray()
+  const rows = await db.customFoods.filter((f) => !f.barcode && !f.recipe).toArray()
   return rows.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 

@@ -128,4 +128,10 @@ describe('code-barres des aliments perso', () => {
     await saveCustomFood({ name: 'avoine', per100: V })
     expect((await listCustomFoodsWithoutBarcode()).map((f) => f.name)).toEqual(['avoine', 'Éclair', 'Whey'])
   })
+
+  test("listCustomFoodsWithoutBarcode n'offre pas les recettes", async () => {
+    await saveCustomFood({ name: 'Whey', per100: V })
+    await db.customFoods.put({ id: 'r1', name: 'Bolo', per100: V, recipe: { items: [] } })
+    expect((await listCustomFoodsWithoutBarcode()).map((f) => f.name)).toEqual(['Whey'])
+  })
 })

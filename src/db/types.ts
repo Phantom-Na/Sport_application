@@ -31,6 +31,14 @@ export interface CustomFood {
   per100: Nutrients
   /** Code-barres du produit, sous sa forme enregistrée (voir scan/barcode.ts). Un code n'appartient qu'à un aliment. */
   barcode?: string
+  /** Présent : cet aliment est une recette ; `per100` en est calculé (voir recipes/recipesRepo.ts). */
+  recipe?: RecipeData
+}
+/** Ingrédients copiés (comme un repas enregistré), poids une fois cuit et nombre de parts, facultatifs. */
+export interface RecipeData {
+  items: SavedMealItem[]
+  cookedGrams?: number
+  servings?: number
 }
 export interface Portion {
   id: string
