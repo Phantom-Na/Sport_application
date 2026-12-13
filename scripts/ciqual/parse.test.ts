@@ -26,8 +26,9 @@ test('aliment sans énergie exclu, tri par nom', () => {
 
 test('valeurs converties', () => {
   const f = buildCiqualFile(fixtures, '2020')
-  expect(f.foods.find((r) => r[0] === 9811)).toEqual([9811, 'Pâtes sèches, cuites', 157, 5.51, null, 0])
-  expect(f.foods.find((r) => r[0] === 22000)).toEqual([22000, 'Œuf, cru', 140, 12.7, 0, 9.83])
+  // fibres 1,9 ; sucres « traces » → 0 ; sel « - » → null ; calcium absent → null ; fer « < 0,5 » → 0 ; B12 0,12
+  expect(f.foods.find((r) => r[0] === 9811)).toEqual([9811, 'Pâtes sèches, cuites', 157, 5.51, null, 0, 1.9, 0, null, null, 0, null, null, null, null, null, 0.12])
+  expect(f.foods.find((r) => r[0] === 22000)).toEqual([22000, 'Œuf, cru', 140, 12.7, 0, 9.83, null, null, null, null, null, null, null, null, null, null, null])
 })
 
 test('constituant introuvable → erreur explicite', () =>
@@ -41,3 +42,6 @@ test('choix des fichiers : ignore alim_grp', async () => {
   expect(pickFile(['alim.xml', 'const.xml'], 'alim')).toBe('alim.xml')
   expect(pickFile(['const.xml'], 'alim')).toBeUndefined()
 })
+
+test('constituant ajouté introuvable → erreur explicite', () =>
+  expect(() => buildCiqualFile({ ...fixtures, const: fixtures.const.replace('Fer (mg/100 g)', 'Autre') }, 'x')).toThrow(/Fer/))

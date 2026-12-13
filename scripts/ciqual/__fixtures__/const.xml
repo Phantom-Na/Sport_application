@@ -5,4 +5,15 @@
 <CONST><const_code> 25000 </const_code><const_nom_fr> Protéines, N x facteur de Jones (g/100 g) </const_nom_fr></CONST>
 <CONST><const_code> 31000 </const_code><const_nom_fr> Glucides (g/100 g) </const_nom_fr></CONST>
 <CONST><const_code> 40000 </const_code><const_nom_fr> Lipides (g/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 34100 </const_code><const_nom_fr> Fibres alimentaires (g/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 32000 </const_code><const_nom_fr> Sucres (g/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10004 </const_code><const_nom_fr> Sel chlorure de sodium (g/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10200 </const_code><const_nom_fr> Calcium (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10260 </const_code><const_nom_fr> Fer (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10120 </const_code><const_nom_fr> Magnésium (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10190 </const_code><const_nom_fr> Potassium (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 10300 </const_code><const_nom_fr> Zinc (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 52100 </const_code><const_nom_fr> Vitamine D (µg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 55100 </const_code><const_nom_fr> Vitamine C (mg/100 g) </const_nom_fr></CONST>
+<CONST><const_code> 56600 </const_code><const_nom_fr> Vitamine B12 (µg/100 g) </const_nom_fr></CONST>
 </TABLE>

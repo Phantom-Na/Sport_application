@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { CustomFood, FoodRef, Portion } from '../db/types'
+import type { CustomFood, FoodRef, Nutrients, Portion } from '../db/types'
 import type { CiqualFile, CiqualRow, Food } from './types'
 
 export class CiqualUnavailableError extends Error {
@@ -32,8 +32,15 @@ export function loadCiqual(): Promise<CiqualFile> {
   return ciqualPromise
 }
 
-export function rowToFood([code, name, kcal, protein, carbs, fat]: CiqualRow): Food {
-  return { ref: `ciqual:${code}`, name, per100: { kcal, protein, carbs, fat }, source: 'ciqual' }
+export function rowToFood(row: CiqualRow): Food {
+  const [code, name, kcal, protein, carbs, fat, fiber, sugars, salt, calcium, iron, magnesium, potassium, zinc, vitD, vitC, vitB12] = row
+  const per100: Nutrients = { kcal, protein, carbs, fat }
+  if (row.length >= 17) {
+    const v = (x: number | null | undefined) => x ?? null
+    Object.assign(per100, { fiber: v(fiber), sugars: v(sugars), salt: v(salt) })
+    per100.micros = { calcium: v(calcium), iron: v(iron), magnesium: v(magnesium), potassium: v(potassium), zinc: v(zinc), vitD: v(vitD), vitC: v(vitC), vitB12: v(vitB12) }
+  }
+  return { ref: `ciqual:${code}`, name, per100, source: 'ciqual' }
 }
 
 export function customToFood(c: CustomFood): Food {

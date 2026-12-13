@@ -78,6 +78,21 @@ test('rowToFood', () =>
     source: 'ciqual',
   }))
 
+test('rowToFood : 17 colonnes → nouvelles valeurs ; 6 colonnes → 4 valeurs seulement', () => {
+  expect(rowToFood([1, 'A', 100, 1, 2, 3, 4, 5, 0.1, 10, 1, 20, 300, 1.5, 0.2, 6, 0.3]).per100).toStrictEqual({
+    kcal: 100,
+    protein: 1,
+    carbs: 2,
+    fat: 3,
+    fiber: 4,
+    sugars: 5,
+    salt: 0.1,
+    micros: { calcium: 10, iron: 1, magnesium: 20, potassium: 300, zinc: 1.5, vitD: 0.2, vitC: 6, vitB12: 0.3 },
+  })
+  expect(rowToFood([1, 'A', 100, 1, 2, 3]).per100).toStrictEqual({ kcal: 100, protein: 1, carbs: 2, fat: 3 })
+  expect(rowToFood([1, 'A', 100, 1, 2, 3, null, null, null, null, null, null, null, null, null, null, null]).per100.micros?.iron).toBeNull()
+})
+
 test('loadCiqual en échec → CiqualUnavailableError', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
   await expect(loadCiqual()).rejects.toBeInstanceOf(CiqualUnavailableError)
