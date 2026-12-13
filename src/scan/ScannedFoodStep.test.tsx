@@ -163,3 +163,18 @@ test('double toucher sur Enregistrer : un seul aliment', async () => {
   expect(await db.portions.count()).toBe(1)
   expect(onSaved).toHaveBeenCalledTimes(1)
 })
+
+test('produit trouvé : fibres, sucres et sel préremplis', async () => {
+  setup({ kind: 'found', prefill: { name: 'Muesli', per100: { kcal: 370, protein: 9, carbs: 60, fat: 6, fiber: 6, sugars: 12.3, salt: 0.03 }, servingGrams: null } })
+  expect(screen.getByLabelText('Fibres (g / 100 g, facultatif)')).toHaveValue('6')
+  expect(screen.getByLabelText('Sucres (g / 100 g, facultatif)')).toHaveValue('12,3')
+  expect(screen.getByLabelText('Sel (g / 100 g, facultatif)')).toHaveValue('0,03')
+})
+
+test('produit sans fibres : champ vide, sans « à compléter », enregistrement possible', async () => {
+  const { onSaved } = setup({ kind: 'found', prefill: { name: 'Skyr', per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2, fiber: null, sugars: null, salt: null }, servingGrams: null } })
+  expect(screen.getByLabelText('Fibres (g / 100 g, facultatif)')).toHaveValue('')
+  expect(screen.queryByText(/à compléter/)).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: "Enregistrer l'aliment" }))
+  expect(onSaved).toHaveBeenCalled()
+})

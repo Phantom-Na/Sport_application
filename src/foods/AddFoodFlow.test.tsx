@@ -211,3 +211,23 @@ describe('scan', () => {
     expect(lookupProduct).not.toHaveBeenCalled()
   })
 })
+
+test('fibres dans l’en-tête de la quantité et dans l’aperçu', async () => {
+  await saveCustomFood({ name: 'Pain complet', per100: { kcal: 113, protein: 7, carbs: 20, fat: 1, fiber: 3 } })
+  await saveCustomFood({ name: 'Pain blanc', per100: { kcal: 270, protein: 8, carbs: 55, fat: 1 } })
+  setup()
+  await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'pain complet')
+  await userEvent.click(await screen.findByRole('button', { name: /^Pain complet/ }))
+  expect(screen.getByText('113 kcal / 100 g · 7 g prot. · 3 g fibres')).toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('Quantité (g)'), '300')
+  expect(screen.getByText(/≈ 339 kcal · 21 g prot\. · 9 g fibres$/)).toBeInTheDocument()
+})
+
+test('aliment sans fibres : pas de « fibres »', async () => {
+  await saveCustomFood({ name: 'Pain blanc', per100: { kcal: 270, protein: 8, carbs: 55, fat: 1 } })
+  setup()
+  await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'pain blanc')
+  await userEvent.click(await screen.findByRole('button', { name: /^Pain blanc/ }))
+  await userEvent.type(screen.getByLabelText('Quantité (g)'), '100')
+  expect(document.body.textContent).not.toMatch(/fibres/)
+})

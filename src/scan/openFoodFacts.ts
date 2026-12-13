@@ -3,7 +3,15 @@
 
 export interface OffPrefill {
   name: string
-  per100: { kcal: number | null; protein: number | null; carbs: number | null; fat: number | null }
+  per100: {
+    kcal: number | null
+    protein: number | null
+    carbs: number | null
+    fat: number | null
+    fiber?: number | null
+    sugars?: number | null
+    salt?: number | null
+  }
   servingGrams: number | null
 }
 
@@ -40,6 +48,7 @@ function inRange(n: number | null, max: number): number | null {
 }
 
 const tenth = (n: number | null) => (n === null ? null : Math.round(n * 10) / 10)
+const hundredth = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100)
 
 function cleanText(v: unknown): string {
   return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''
@@ -84,9 +93,13 @@ export function parseOffProduct(product: unknown): OffPrefill | null {
     protein: tenth(inRange(toNumber(n.proteins_100g), 100)),
     carbs: tenth(inRange(toNumber(n.carbohydrates_100g), 100)),
     fat: tenth(inRange(toNumber(n.fat_100g), 100)),
+    fiber: tenth(inRange(toNumber(n.fiber_100g), 100)),
+    sugars: tenth(inRange(toNumber(n.sugars_100g), 100)),
+    salt: hundredth(inRange(toNumber(n.salt_100g), 100)),
   }
   const name = productName(product)
-  const hasValue = Object.values(per100).some((v) => v !== null)
+  // Fibres, sucres ou sel seuls ne suffisent pas à reconnaître un produit.
+  const hasValue = [per100.kcal, per100.protein, per100.carbs, per100.fat].some((v) => v !== null)
   if (!name && !hasValue) return null
   return { name, per100, servingGrams: servingOf(product) }
 }

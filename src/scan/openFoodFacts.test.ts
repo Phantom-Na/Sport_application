@@ -23,7 +23,7 @@ const online = () => true
 test('nom FR, marque ajoutée, valeurs arrondies, portion', () => {
   expect(parseOffProduct(SKYR)).toEqual({
     name: "Skyr nature (Siggi's)",
-    per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2 },
+    per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2, fiber: null, sugars: null, salt: null },
     servingGrams: 150,
   })
 })
@@ -36,7 +36,7 @@ test('marque déjà dans le nom, kJ seuls, valeurs aberrantes ou en texte, porti
     serving_quantity_unit: 'oz',
     nutriments: { 'energy-kj_100g': 2252, proteins_100g: '6.3', carbohydrates_100g: -1, fat_100g: 250 },
   })
-  expect(p).toEqual({ name: 'Nutella Ferrero', per100: { kcal: 538, protein: 6.3, carbs: null, fat: null }, servingGrams: null })
+  expect(p).toEqual({ name: 'Nutella Ferrero', per100: { kcal: 538, protein: 6.3, carbs: null, fat: null, fiber: null, sugars: null, salt: null }, servingGrams: null })
   expect(parseOffProduct({ nutriments: { energy_100g: 1674 } })?.per100.kcal).toBe(400)
   expect(parseOffProduct({ product_name: 'x'.repeat(120) })?.name).toHaveLength(80)
   expect(parseOffProduct({ brands: 'Marque', nutriments: {} })).toBeNull()
@@ -50,11 +50,19 @@ test('nom FR vide, kcal aberrantes → kJ, portion en ml ou sans unité, valeurs
     serving_quantity: '250',
     serving_quantity_unit: 'ml',
   })
-  expect(p).toEqual({ name: 'Lait demi-écrémé', per100: { kcal: 46, protein: null, carbs: 4.8, fat: null }, servingGrams: 250 })
+  expect(p).toEqual({ name: 'Lait demi-écrémé', per100: { kcal: 46, protein: null, carbs: 4.8, fat: null, fiber: null, sugars: null, salt: null }, servingGrams: 250 })
   expect(parseOffProduct({ product_name: 'Barre', serving_quantity: 40 })?.servingGrams).toBe(40)
   expect(parseOffProduct({ product_name: 'Pack', serving_quantity: 1500, serving_quantity_unit: 'g' })?.servingGrams).toBeNull()
   expect(parseOffProduct(null)).toBeNull()
   expect(parseOffProduct('texte')).toBeNull()
+})
+
+test('fibres et sucres au dixième, sel au centième, bornes 0 à 100', () => {
+  const p = parseOffProduct({ product_name: 'Muesli', nutriments: { 'energy-kcal_100g': 370, fiber_100g: 6.04, sugars_100g: '12.34', salt_100g: 0.0325 } })
+  expect(p?.per100).toMatchObject({ fiber: 6, sugars: 12.3, salt: 0.03 })
+  const q = parseOffProduct({ product_name: 'Bizarre', nutriments: { fiber_100g: -2, sugars_100g: 140, salt_100g: 'abc' } })
+  expect(q?.per100).toMatchObject({ fiber: null, sugars: null, salt: null })
+  expect(parseOffProduct({ brands: 'Marque', nutriments: { fiber_100g: 3 } })).toBeNull()
 })
 
 test('classement trouvé, inconnu, pas de connexion, panne', async () => {
@@ -63,7 +71,11 @@ test('classement trouvé, inconnu, pas de connexion, panne', async () => {
 
   expect(await run(reply(200, { status: 'success', result: { id: 'product_found' }, product: SKYR }))).toEqual({
     kind: 'found',
-    prefill: { name: "Skyr nature (Siggi's)", per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2 }, servingGrams: 150 },
+    prefill: {
+      name: "Skyr nature (Siggi's)",
+      per100: { kcal: 63, protein: 11, carbs: 4, fat: 0.2, fiber: null, sugars: null, salt: null },
+      servingGrams: 150,
+    },
   })
   expect((await run(reply(200, { status: 'success_with_warnings', result: { id: 'product_found' }, product: SKYR }))).kind).toBe('found')
   expect(await run(reply(404, { status: 'failure', result: { id: 'product_not_found' } }))).toEqual({ kind: 'unknown' })

@@ -197,3 +197,13 @@ test("une part de moins de 1 g est refusée (poids cuit tapé en kg)", async () 
   await userEvent.type(screen.getByLabelText('Poids une fois cuit (g, facultatif)'), '2100')
   expect(save()).toBeEnabled()
 })
+
+test('résumé : fibres pour 100 g quand les ingrédients en ont, rien sinon', async () => {
+  const flocons: SavedMealItem = { foodRef: 'ciqual:9', foodName: 'Flocons', grams: 100, per100: { kcal: 370, protein: 13, carbs: 60, fat: 7, fiber: 9 } }
+  const lait: SavedMealItem = { foodRef: 'ciqual:8', foodName: 'Lait', grams: 200, per100: { kcal: 46, protein: 3.3, carbs: 4.8, fat: 1.6, fiber: 0 } }
+  const { unmount } = render(<RecipeEditor recipe={await stored('Porridge', [flocons, lait])} onDone={vi.fn()} />)
+  expect(screen.getByText(/^Pour 100 g : .* g lip\. · 3 g fibres$/)).toBeInTheDocument()
+  unmount()
+  render(<RecipeEditor recipe={await stored('Bolo', [pates])} onDone={vi.fn()} />)
+  expect(screen.getByText(/^Pour 100 g : .* g lip\.$/)).toBeInTheDocument()
+})

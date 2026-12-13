@@ -58,6 +58,17 @@ async function releaseBarcode(code: string, keepId: string): Promise<void> {
   for (const { barcode: _gone, ...rest } of holders) await db.customFoods.put(rest)
 }
 
+/** Valeurs pour 100 g d'un aliment perso : les 4 macros, puis fibres, sucres et sel facultatifs. */
+export interface CustomPer100 {
+  kcal: number
+  protein: number
+  carbs: number
+  fat: number
+  fiber?: number | null
+  sugars?: number | null
+  salt?: number | null
+}
+
 /**
  * Crée ou modifie un aliment perso. `barcode` donné : posé sur cet aliment et retiré de tout autre ;
  * absent : l'aliment garde le code qu'il avait.
@@ -65,14 +76,18 @@ async function releaseBarcode(code: string, keepId: string): Promise<void> {
 export async function saveCustomFood(input: {
   id?: string
   name: string
-  per100: { kcal: number; protein: number; carbs: number; fat: number }
+  per100: CustomPer100
   barcode?: string
 }): Promise<FoodRef> {
   const id = input.id ?? crypto.randomUUID()
   await db.transaction('rw', db.customFoods, async () => {
     const barcode = input.barcode ?? (input.id ? (await db.customFoods.get(id))?.barcode : undefined)
     if (input.barcode) await releaseBarcode(input.barcode, id)
-    const food: CustomFood = { id, name: input.name.trim(), per100: { ...input.per100 } }
+    const { fiber, sugars, salt, ...macros } = input.per100
+    const per100: Nutrients = { ...macros }
+    // Une valeur facultative vide n'est pas enregistrée (non renseignée).
+    for (const [k, v] of [['fiber', fiber], ['sugars', sugars], ['salt', salt]] as const) if (v != null) per100[k] = v
+    const food: CustomFood = { id, name: input.name.trim(), per100 }
     if (barcode) food.barcode = barcode
     await db.customFoods.put(food)
   })

@@ -87,6 +87,7 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
       <p className="muted small">
         {fmt(food.per100.kcal)} kcal / 100 g
         {food.per100.protein !== null && ` · ${fmt(food.per100.protein)} g prot.`}
+        {food.per100.fiber != null && ` · ${fmt(food.per100.fiber)} g fibres`}
       </p>
       <div className="chips">
         <button className={portion ? 'chip' : 'chip active'} aria-pressed={!portion} onClick={() => choose(null)}>
@@ -104,6 +105,7 @@ function QuantityStep({ food, onBack, onAdd }: { food: Food; onBack: () => void;
         <p className="muted">
           {portion && `${grams.toLocaleString('fr-FR')} g · `}≈ {fmt(preview.kcal)} kcal
           {preview.protein !== null && ` · ${fmt(preview.protein)} g prot.`}
+          {preview.fiber != null && ` · ${fmt(preview.fiber)} g fibres`}
         </p>
       )}
       {creating ? (

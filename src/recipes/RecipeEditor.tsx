@@ -41,7 +41,10 @@ function Summary({ per100, part }: { per100: Nutrients; part: number | null }) {
   const perPart = part === null ? null : scaleNutrients(per100, part)
   return (
     <div className="card recipe-summary" aria-live="polite">
-      <p>{`Pour 100 g : ${val(per100.kcal)} kcal · ${val(per100.protein)} g prot. · ${val(per100.carbs)} g gluc. · ${val(per100.fat)} g lip.`}</p>
+      <p>
+        {`Pour 100 g : ${val(per100.kcal)} kcal · ${val(per100.protein)} g prot. · ${val(per100.carbs)} g gluc. · ${val(per100.fat)} g lip.`}
+        {per100.fiber != null && ` · ${fmtInt(per100.fiber)} g fibres`}
+      </p>
       {perPart && part !== null && <p>{`Par part (${fmtInt(part)} g) : ${val(perPart.kcal)} kcal · ${val(perPart.protein)} g prot.`}</p>}
     </div>
   )
