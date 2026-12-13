@@ -61,15 +61,16 @@ function parseWater(text: string): number | undefined | null {
 const WATER_MIN_L = 0.5
 const WATER_MAX_L = 10
 
-function profileFields(f: Form): Omit<Profile, 'id' | 'targets' | 'manualTargets'> | null {
+/** Champs du profil ; une eau refusée garde `storedWaterMl` (l'eau est facultative : elle ne bloque pas le reste). */
+function profileFields(f: Form, storedWaterMl?: number): Omit<Profile, 'id' | 'targets' | 'manualTargets'> | null {
   const heightCm = parseDecimal(f.heightCm)
   const surplusKcal = parseDecimal(f.surplusKcal, { allowZero: true })
   const proteinGPerKg = parseDecimal(f.proteinGPerKg)
   const fatPct = parseDecimal(f.fatPct)
-  const waterMl = parseWater(f.water)
+  const parsed = parseWater(f.water)
+  const waterMl = parsed === null ? storedWaterMl : parsed
   if (!f.sex || !/^\d{4}-\d{2}-\d{2}$/.test(f.birthDate) || heightCm === null || surplusKcal === null || proteinGPerKg === null || fatPct === null)
     return null
-  if (waterMl === null) return null
   const fields = { sex: f.sex, birthDate: f.birthDate, heightCm, activity: f.activity, surplusKcal, proteinGPerKg, fatPct }
   return waterMl === undefined ? fields : { ...fields, waterMl }
 }
@@ -89,6 +90,9 @@ export function ProfilePage() {
   const [weightText, setWeightText] = useState('')
   const [targetTexts, setTargetTexts] = useState<Record<keyof Targets, string> | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  // L'erreur de l'eau attend qu'on quitte le champ (« 0 » avant « 0,5 »).
+  const [waterLeft, setWaterLeft] = useState(false)
+  const waterError = waterLeft && parseWater(form.water) === null
 
   useEffect(() => {
     if (profile === null || loaded) return
@@ -104,14 +108,14 @@ export function ProfilePage() {
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
 
   const persist = async (next: Form) => {
-    const fields = profileFields(next)
+    const fields = profileFields(next, profile?.waterMl)
     if (!fields) return
     await saveProfile({ id: 'me', ...fields, targets: profile?.targets ?? null, manualTargets: profile?.manualTargets ?? false })
   }
 
   const onRecalculate = async () => {
     setMessage(null)
-    const fields = profileFields(form)
+    const fields = profileFields(form, profile?.waterMl)
     if (!fields) {
       setMessage('Complète ton profil pour calculer tes cibles.')
       return
@@ -173,7 +177,23 @@ export function ProfilePage() {
         <label htmlFor="p-fat">Lipides (%)</label>
         <input id="p-fat" inputMode="decimal" value={form.fatPct} onChange={set('fatPct')} />
         <label htmlFor="p-water">Eau par jour (L, facultatif)</label>
-        <input id="p-water" inputMode="decimal" value={form.water} onChange={set('water')} />
+        <input
+          id="p-water"
+          inputMode="decimal"
+          value={form.water}
+          aria-invalid={waterError}
+          aria-describedby={waterError ? 'p-water-error' : undefined}
+          onChange={(e) => {
+            setWaterLeft(false)
+            set('water')(e)
+          }}
+          onBlur={() => setWaterLeft(true)}
+        />
+        {waterError && (
+          <p id="p-water-error" className="field-error" role="alert">
+            Eau par jour : de 0,5 à 10 L, ou laisse vide.
+          </p>
+        )}
         {weighIn === undefined && (
           <>
             <label htmlFor="p-weight">Poids actuel (kg)</label>

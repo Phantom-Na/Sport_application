@@ -30,10 +30,13 @@ function DetailRow({ spec, t }: { spec: RowSpec; t: OptionalTotal }) {
     <li className="detail-row">
       <div className="detail-line">
         <span className="detail-name">{`${spec.label}${star}`}</span>
-        <span className="detail-amount">
-          {!t.known ? 'non renseigné' : spec.target ? `${fmtAmount(t.total)} / ${fmtAmount(spec.target)} ${spec.unit}` : `${fmtAmount(t.total)} ${spec.unit}`}
+        {/* Montant et % restent ensemble : faute de place (320 px, 4 chiffres), ils passent sous le nom. */}
+        <span className="detail-figures">
+          <span className="detail-amount">
+            {!t.known ? 'non renseigné' : spec.target ? `${fmtAmount(t.total)} / ${fmtAmount(spec.target)} ${spec.unit}` : `${fmtAmount(t.total)} ${spec.unit}`}
+          </span>
+          {pct !== null && <span className="detail-pct">{`${pct} %`}</span>}
         </span>
-        {pct !== null && <span className="detail-pct">{`${pct} %`}</span>}
       </div>
       {t.known && spec.note && <p className="muted small detail-note">{spec.note}</p>}
       {pct !== null && (

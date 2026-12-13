@@ -52,3 +52,49 @@ test('lentilles au déjeuner : fibres, eau, puis détail du jour avec le fer en 
   await expect(page.getByRole('heading', { level: 1, name: /10 décembre 2026/ })).toBeVisible()
   await expect(water).toHaveText(/^0,25 \/ /)
 })
+
+test('détail du jour à 320 px : un total à 4 chiffres ne chevauche ni le nom ni le %', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./#/reglages/profil')
+  await page.getByLabel('Sexe').selectOption('male')
+  await page.getByLabel('Date de naissance').fill('2000-01-01')
+  await page.getByLabel('Taille (cm)').fill('180')
+  await page.getByLabel('Eau par jour (L, facultatif)').click()
+
+  await page.goto('./#/aujourdhui?d=2026-12-11')
+  await page.getByRole('button', { name: '+ Nouveau repas' }).click()
+  await page.getByRole('button', { name: 'Déjeuner', exact: true }).click()
+  await mealCard(page, 'Déjeuner').getByRole('button', { name: '+ Aliment' }).click()
+  await page.getByLabel('Rechercher un aliment').fill('lentille blonde bouillie')
+  await page.getByRole('button', { name: /^Lentille blonde, bouillie/ }).click()
+  await page.getByLabel('Quantité (g)').fill('1500')
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  await page.getByRole('button', { name: 'Terminé' }).click()
+
+  await page.getByRole('link', { name: 'Détail du jour ›' }).click()
+  const potassium = page.locator('li.detail-row', { has: page.locator('.detail-name', { hasText: /^Potassium\*?$/ }) })
+  await expect(potassium.locator('.detail-amount')).toHaveText(/^\d\s\d{3} \/ 3\s500 mg$/)
+  // Chaque morceau d'une ligne reste dans la carte et n'empiète pas sur son voisin de la même rangée.
+  const clashes = await page.locator('.detail-line').evaluateAll((lines) =>
+    lines.flatMap((line) => {
+      const box = line.getBoundingClientRect()
+      // La boîte d'un texte peut rétrécir sous son contenu : on mesure le texte lui-même.
+      const parts = [...line.children].map((c) => {
+        const range = document.createRange()
+        range.selectNodeContents(c)
+        return { text: c.textContent, r: range.getBoundingClientRect() }
+      })
+      const out = parts.filter((p) => p.r.right > box.right + 0.5).map((p) => `${p.text} sort de la ligne`)
+      for (let i = 0; i < parts.length; i++)
+        for (let j = i + 1; j < parts.length; j++) {
+          const a = parts[i].r
+          const b = parts[j].r
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)
+            out.push(`${parts[i].text} chevauche ${parts[j].text}`)
+        }
+      return out
+    }),
+  )
+  expect(clashes).toEqual([])
+  await fitsWidth(page, 'le détail du jour')
+})

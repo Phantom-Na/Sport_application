@@ -92,7 +92,7 @@ test('eau par jour : enregistrée avec le profil, vidée → retirée', async ()
   await vi.waitFor(async () => expect(await db.profile.get('me')).not.toHaveProperty('waterMl'))
 })
 
-test.each(['0,2', '11', 'abc'])('eau par jour « %s » : refusée, la valeur enregistrée ne change pas', async (text) => {
+test.each(['0,2', '11', 'abc'])('eau par jour « %s » : refusée et signalée, le reste du profil s’enregistre', async (text) => {
   await db.profile.put({
     id: 'me', sex: 'male', birthDate: '2001-06-15', heightCm: 180, activity: 'moderate',
     surplusKcal: 300, proteinGPerKg: 2, fatPct: 25, targets: null, manualTargets: false, waterMl: 2000,
@@ -106,8 +106,35 @@ test.each(['0,2', '11', 'abc'])('eau par jour « %s » : refusée, la valeur enr
   await userEvent.clear(screen.getByLabelText('Taille (cm)'))
   await userEvent.type(screen.getByLabelText('Taille (cm)'), '181')
   await userEvent.tab()
-  await new Promise((r) => setTimeout(r, 50))
-  expect(await db.profile.get('me')).toMatchObject({ heightCm: 180, waterMl: 2000 })
+  await vi.waitFor(async () => expect(await db.profile.get('me')).toMatchObject({ heightCm: 181, waterMl: 2000 }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Eau par jour : de 0,5 à 10 L, ou laisse vide.')
+  expect(water).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('eau par jour en cours de frappe : pas d’erreur avant de quitter le champ', async () => {
+  render(<ProfilePage />)
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Recalculer mes cibles' })).toBeEnabled())
+  await userEvent.type(screen.getByLabelText(WATER), '0')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText(WATER), ',5')
+  await userEvent.tab()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('eau par jour refusée : Recalculer calcule quand même les cibles et garde l’eau enregistrée', async () => {
+  await db.weighIns.add({ id: 'w', date: '2026-12-01', kg: 75 })
+  await db.profile.put({
+    id: 'me', sex: 'male', birthDate: '2001-06-15', heightCm: 180, activity: 'moderate',
+    surplusKcal: 300, proteinGPerKg: 2, fatPct: 25, targets: null, manualTargets: false, waterMl: 2000,
+  })
+  render(<ProfilePage />)
+  await screen.findByDisplayValue('180')
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Recalculer mes cibles' })).toBeEnabled())
+  await userEvent.clear(screen.getByLabelText(WATER))
+  await userEvent.type(screen.getByLabelText(WATER), '2000')
+  await userEvent.click(screen.getByRole('button', { name: 'Recalculer mes cibles' }))
+  expect(await screen.findByText('Cibles mises à jour.')).toBeInTheDocument()
+  expect(await db.profile.get('me')).toMatchObject({ waterMl: 2000, targets: { kcal: expect.any(Number) } })
 })
 
 test('eau par jour déjà saisie : affichée en litres', async () => {
