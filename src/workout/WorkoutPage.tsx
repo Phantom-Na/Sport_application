@@ -7,14 +7,16 @@ import { formatSet, formatSets, plural } from './format'
 import { MoveCard } from './MoveCard'
 import { pendingIndex } from './moves'
 import { lastTimeSets, lastTimeWarmUps, prefill, warmUpPrefill } from './prefill'
-import { bestSet, finishedInOrder, recordFlags } from './progress'
+import { bestSet, finishedInOrder, owedSets, recordFlags } from './progress'
 import { restFor } from './rest'
 import { RestBanner } from './RestBanner'
 import { primeSound, usePrimeOnTouch } from './restSignals'
 import { SetInput, fromRaw, toRaw, type RawSet } from './SetInput'
 import { useProgramData } from './useProgramData'
 import { isCustomExercise } from './customExercisesRepo'
-import { abandonWorkout, editSet, editWarmUp, finishWorkout, markMove, moveToEnd, removeWarmUp, skipMoves, validateSet, validateWarmUp } from './workoutRepo'
+import {
+  abandonWorkout, editSet, editWarmUp, finishWorkout, markMove, moveToEnd, removeWarmUp, setUnavailable, skipMoves, validateSet, validateWarmUp,
+} from './workoutRepo'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
 function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
@@ -55,15 +57,16 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   usePrimeOnTouch()
 
   const slots = (e: WorkoutExercise) => e.plannedSets + (bonus[e.exerciseId] ?? 0)
-  const open = (e: WorkoutExercise) => e.sets.length < slots(e)
+  // Un exercice à la machine indisponible n'attend plus de série, tant qu'on ne le reprend pas.
+  const open = (e: WorkoutExercise) => !e.unavailable && e.sets.length < slots(e)
   const focused = focus ? workout.exercises.findIndex((e) => e.exerciseId === focus && open(e)) : -1
   const current = focused >= 0 ? focused : workout.exercises.findIndex(open)
   const ex = current >= 0 ? workout.exercises[current] : undefined
   const custom = ex && isCustomExercise(ex.exerciseId)
   const notes = custom ? customs.find((c) => c.id === ex.exerciseId)?.notes : undefined
-  const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
+  const planned = workout.exercises.reduce((n, e) => n + owedSets(e), 0)
   const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
-  const allDone = workout.exercises.every((e) => e.sets.length >= e.plannedSets)
+  const allDone = workout.exercises.every((e) => e.sets.length >= owedSets(e))
   // Mouvement au minuteur : l'échauffement passe avant la carte d'exercice ; les étirements, une fois aucune série à faire.
   const warmAt = ex ? pendingIndex(workout.warmUp) : -1
   const stretchAt = ex ? -1 : pendingIndex(workout.stretches)
@@ -145,6 +148,23 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
       await moveToEnd(workout.id, current, ex.exerciseId)
     })
 
+  // « Machine indisponible » : l'exercice sort de la séance sans la rendre incomplète ; « Reprendre » le rouvre.
+  const markUnavailable = () =>
+    run(async () => {
+      if (!ex) return
+      setFocus(undefined)
+      setDraft(undefined)
+      await setUnavailable(workout.id, current, ex.exerciseId, true)
+    })
+  const resume = (e: WorkoutExercise, i: number) =>
+    run(async () => {
+      await setUnavailable(workout.id, i, e.exerciseId, false)
+      setFocus(e.exerciseId)
+      setEditing(undefined)
+      setWarmFor(undefined)
+      setDraft(undefined)
+    })
+
   const noSets = workout.exercises.every((e) => e.sets.length === 0)
   const finish = () =>
     runOnce(async () => {
@@ -180,7 +200,8 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   const later = workout.exercises
     .map((e, i) => ({ e, i }))
     .filter(({ e, i }) => (block === 'warmUp' || i !== current) && open(e) && e.sets.length < e.plannedSets)
-  const finished = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && e.sets.length >= e.plannedSets)
+  const finished = workout.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== current && !e.unavailable && e.sets.length >= e.plannedSets)
+  const unavailable = workout.exercises.map((e, i) => ({ e, i })).filter(({ e }) => e.unavailable)
 
   return (
     <main className="page">
@@ -356,6 +377,11 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
               )}
             </div>
           )}
+          {editing === undefined && !warmMode && ex.sets.length < ex.plannedSets && (
+            <button type="button" className="wide unavailable-button" onClick={markUnavailable}>
+              <span className="unavailable-x" aria-hidden="true">✕</span> Machine indisponible
+            </button>
+          )}
         </section>
       )}
 
@@ -368,6 +394,26 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                 <span className="cycle-num">{i + 1}</span>
                 <span className="cycle-text">{e.name}</span>
                 <span className="muted small">{plural(e.plannedSets - e.sets.length, 'série')}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {unavailable.length > 0 && (
+        <>
+          <h2 className="section-title" id="unavailable-title">Machine indisponible</h2>
+          <ul className="card cycle-list" aria-labelledby="unavailable-title">
+            {unavailable.map(({ e, i }) => (
+              <li key={`${i}-${e.exerciseId}`} className="plain-item">
+                <span className="unavailable-x" aria-hidden="true">✕</span>
+                <span className="cycle-text">
+                  {e.name}
+                  <span className="muted small">{e.sets.length > 0 ? formatSets(e.mode, e.sets) : 'Pas fait'}</span>
+                </span>
+                <button type="button" aria-label={`Reprendre ${e.name}`} onClick={() => resume(e, i)}>
+                  Reprendre
+                </button>
               </li>
             ))}
           </ul>

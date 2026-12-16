@@ -227,6 +227,8 @@ export interface WorkoutExercise {
   warmUpSets?: WorkoutSet[]
   /** Copie du repos entre séries du modèle au démarrage. */
   rest?: number
+  /** « Machine indisponible » : les séries qui restaient ne sont plus dues, la séance peut être terminée sans elles. */
+  unavailable?: true
 }
 export type WorkoutStatus = 'en-cours' | 'terminee' | 'incomplete'
 /** Séance réalisée : copie figée du modèle au démarrage. */

@@ -2,8 +2,8 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { addExercise, createSession, listSessions, removeExercise, renameSession, setRest, setRestBetween, setWeeklyGoal } from './programRepo'
 import {
-  abandonWorkout, currentWorkout, editSet, editWarmUp, finishWorkout, listFinished, markMove, moveToEnd, removeWarmUp, skipMoves,
-  startWorkout, validateSet, validateWarmUp,
+  abandonWorkout, currentWorkout, editSet, editWarmUp, finishWorkout, listFinished, markMove, moveToEnd, removeWarmUp, setUnavailable,
+  skipMoves, startWorkout, validateSet, validateWarmUp,
 } from './workoutRepo'
 
 beforeEach(resetDb)
@@ -93,6 +93,32 @@ test('fin : terminée si chaque exercice a ses séries (séries en plus permises
   await validateSet(id2, 0, { weight: 50, reps: 10 }, t(20, 5))
   expect((await finishWorkout(id2, t(20, 30))).status).toBe('incomplete')
   expect((await listFinished()).map((w) => w.status)).toEqual(['terminee', 'incomplete'])
+})
+
+test('machine indisponible : les séries restantes ne sont plus dues, la séance est terminée', async () => {
+  const id = await startWorkout(await template(), t(18))
+  for (let i = 0; i < 3; i++) await validateSet(id, 0, { weight: 50, reps: 10 }, t(18, 10))
+  await validateSet(id, 1, { weight: 20, reps: 10 }, t(18, 20))
+  await setUnavailable(id, 1, 'dips', true)
+  expect((await currentWorkout())?.exercises[1].unavailable).toBe(true)
+  const done = await finishWorkout(id, t(19))
+  expect(done.status).toBe('terminee')
+  // La série faite avant que la machine soit prise reste notée.
+  expect(done.exercises[1].sets).toHaveLength(1)
+})
+
+test('machine indisponible : se retire, vérifie la place de l’exercice, rien sur un exercice déjà fait', async () => {
+  const id = await startWorkout(await template(), t(18))
+  await setUnavailable(id, 1, 'bench', true)
+  expect((await currentWorkout())?.exercises.map((e) => e.unavailable)).toEqual([undefined, undefined])
+  await setUnavailable(id, 1, 'dips', true)
+  await setUnavailable(id, 1, 'dips', false)
+  // Retirée, la marque ne laisse pas de clé : la séance redevient incomplète tant que les séries manquent.
+  expect((await currentWorkout())?.exercises[1]).not.toHaveProperty('unavailable')
+  for (let i = 0; i < 3; i++) await validateSet(id, 0, { weight: 50, reps: 10 }, t(18, 10))
+  await setUnavailable(id, 0, 'bench', true)
+  expect((await currentWorkout())?.exercises[0]).not.toHaveProperty('unavailable')
+  expect((await finishWorkout(id, t(19))).status).toBe('incomplete')
 })
 
 test('abandonner supprime la séance en cours seulement', async () => {

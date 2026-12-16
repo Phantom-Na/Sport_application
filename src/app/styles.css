@@ -442,6 +442,9 @@ button.set-row .check { width: 28px; height: 28px; font-size: 15px; }
 .warm-add { align-self: flex-start; }
 .warm-note { margin: 0; text-align: center; }
 .workout-actions button { flex: 1; }
+/* Machine indisponible : une croix à la place de la coche ; l'exercice ne doit plus ses séries. */
+button.unavailable-button { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; min-height: 48px; font-size: 17px; }
+.unavailable-x { width: 24px; height: 24px; border-radius: 50%; background: var(--track); color: var(--danger); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none; }
 /* Minuteur de repos : reste en haut quand la page défile */
 .rest-band { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border-strong); }
 .rest-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }

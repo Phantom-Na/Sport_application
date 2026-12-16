@@ -1,4 +1,4 @@
-import type { LogMode, Workout, WorkoutSet } from '../db/types'
+import type { LogMode, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { addDays, toLocalDateKey, weekdayMondayFirst } from '../lib/dates'
 
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
@@ -24,6 +24,9 @@ export function weekKey(iso: string): string {
 }
 
 const dayKey = (iso: string) => toLocalDateKey(new Date(iso))
+
+/** Séries dues pour un exercice : celles prévues, ou seulement celles déjà faites quand la machine est indisponible. */
+export const owedSets = (e: WorkoutExercise): number => (e.unavailable ? Math.min(e.sets.length, e.plannedSets) : e.plannedSets)
 
 /** `set` bat-il la meilleure série `best` ? (spec 6.5) */
 export function isBetter(mode: LogMode, set: WorkoutSet, best: WorkoutSet | undefined): boolean {

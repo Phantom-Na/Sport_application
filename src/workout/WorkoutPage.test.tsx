@@ -119,6 +119,51 @@ test('« Plus tard » passe à l’exercice suivant, « + Série en plus » ajou
   await vi.waitFor(async () => expect((await currentWorkout())?.exercises.map((e) => [e.exerciseId, e.sets.length])).toEqual([['dips', 2], ['bench-press', 0]]))
 })
 
+test('« Machine indisponible » : l’exercice sort de la séance, qui compte quand même (+100 XP)', async () => {
+  const id = await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1), ex('dips', 'Dips', 2)] })
+  render(<Routed />)
+  await screen.findByRole('region', { name: /Exercice en cours/ })
+  expect(screen.getByText('Exercice 1 sur 2 · 0 / 3 séries')).toBeInTheDocument()
+  await tap('Machine indisponible')
+  expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
+  // Les séries de l'exercice sauté ne sont plus dues.
+  expect(screen.getByText('Exercice 2 sur 2 · 0 / 2 séries')).toBeInTheDocument()
+  const skipped = within(screen.getByRole('list', { name: 'Machine indisponible' }))
+  expect(skipped.getByText('Développé couché')).toBeInTheDocument()
+  expect(skipped.getByText('Pas fait')).toBeInTheDocument()
+  expect(screen.queryByRole('list', { name: 'Ensuite' })).toBeNull()
+  await validate(1)
+  await validate(2)
+  expect(await screen.findByText('Toutes les séries sont faites')).toBeInTheDocument()
+  const confirm = vi.spyOn(window, 'confirm')
+  await tap('Terminer la séance')
+  await vi.waitFor(() => expect(location.hash).toBe(`#/programme/seance?fin=${id}`))
+  expect(confirm).not.toHaveBeenCalled()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+  expect(screen.getByText('+100 XP')).toBeInTheDocument()
+  expect(screen.getByText('Pecs · 2 séries sur 2 · 0 min')).toBeInTheDocument()
+  expect(screen.getByText('Machine indisponible : Développé couché')).toBeInTheDocument()
+})
+
+test('« Machine indisponible » se reprend quand la machine se libère ; absent pour un exercice déjà fait', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 2), ex('dips', 'Dips', 1)] })
+  render(<Routed />)
+  await validate(1)
+  await tap('Machine indisponible')
+  expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
+  // La série faite avant que la machine soit prise reste notée.
+  expect(within(screen.getByRole('list', { name: 'Machine indisponible' })).getByText('20 kg × 10')).toBeInTheDocument()
+  await tap('Reprendre Développé couché')
+  expect(await screen.findByRole('heading', { level: 2, name: 'Développé couché' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Valider la série 2' })).toBeInTheDocument()
+  expect(screen.queryByRole('list', { name: 'Machine indisponible' })).toBeNull()
+  await vi.waitFor(async () => expect((await currentWorkout())?.exercises[0]).not.toHaveProperty('unavailable'))
+  await validate(2)
+  await tap('Rouvrir Développé couché')
+  expect(await screen.findByRole('button', { name: 'Valider la série 3' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Machine indisponible' })).toBeNull()
+})
+
 const restRegion = () => screen.queryByRole('region', { name: 'Repos' })
 
 test('repos entre séries : part de la série validée, avec le repos de l’exercice ; rien après la dernière série', async () => {

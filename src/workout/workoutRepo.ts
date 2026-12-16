@@ -1,6 +1,7 @@
 import { db } from '../db/db'
 import type { MoveBlock, ProgramSession, Workout, WorkoutMove, WorkoutSet } from '../db/types'
 import { getWeeklyGoal } from './programRepo'
+import { owedSets } from './progress'
 
 export async function currentWorkout(): Promise<Workout | undefined> {
   return db.workouts.where('status').equals('en-cours').first()
@@ -111,10 +112,32 @@ export async function moveToEnd(id: string, exIndex: number, exerciseId: string)
   })
 }
 
+/**
+ * « Machine indisponible » : les séries qui restaient ne sont plus dues ; `false` la retire quand la machine se libère.
+ * Rien si l'exercice n'est plus à cette place (double toucher) ou s'il a déjà toutes ses séries.
+ */
+export async function setUnavailable(id: string, exIndex: number, exerciseId: string, unavailable: boolean): Promise<void> {
+  await editRunning(id, (w) => {
+    const target = w.exercises[exIndex]
+    if (target?.exerciseId !== exerciseId || !!target.unavailable === unavailable) return {}
+    if (unavailable && target.sets.length >= target.plannedSets) return {}
+    return {
+      exercises: w.exercises.map((e, i) => {
+        if (i !== exIndex) return e
+        if (unavailable) return { ...e, unavailable: true as const }
+        const freed = { ...e }
+        delete freed.unavailable
+        return freed
+      }),
+    }
+  })
+}
+
 export async function finishWorkout(id: string, now: Date): Promise<Workout> {
   return editRunning(id, (w) => ({
     endedAt: now.toISOString(),
-    status: w.exercises.every((e) => e.sets.length >= e.plannedSets) ? 'terminee' : 'incomplete',
+    // Un exercice à la machine indisponible ne doit que les séries faites avant : la séance compte quand même.
+    status: w.exercises.every((e) => e.sets.length >= owedSets(e)) ? 'terminee' : 'incomplete',
   }))
 }
 

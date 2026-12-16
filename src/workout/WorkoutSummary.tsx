@@ -3,7 +3,7 @@ import { ROUTES, navigate } from '../app/router'
 import { fmt, formatElapsed, formatSet, plural } from './format'
 import { doneCount } from './moves'
 import { Planet } from './Planet'
-import { PLANETS, RANK_XP, computeProgress, finishedInOrder, rankOf } from './progress'
+import { PLANETS, RANK_XP, computeProgress, finishedInOrder, owedSets, rankOf } from './progress'
 import { RankCard } from './RankCard'
 import { useProgramData } from './useProgramData'
 
@@ -52,7 +52,9 @@ export function WorkoutSummary({ id }: { id: string }) {
   const before = rankOf(progress.totalXp - gain.xp)
   const after = rankOf(progress.totalXp)
   const complete = workout.status === 'terminee'
-  const planned = workout.exercises.reduce((n, e) => n + e.plannedSets, 0)
+  // Les séries d'un exercice à la machine indisponible ne sont plus dues : elles ne manquent pas au compte.
+  const planned = workout.exercises.reduce((n, e) => n + owedSets(e), 0)
+  const unavailable = workout.exercises.filter((e) => e.unavailable).map((e) => e.name)
   const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
   // Mouvements faits, pour les parties que la séance avait ; ils ne comptent pas dans l'XP.
   const moves = [
@@ -67,6 +69,7 @@ export function WorkoutSummary({ id }: { id: string }) {
         <h1 className="summary-title">{complete ? 'Séance terminée' : 'Séance enregistrée'}</h1>
         <p className="muted">{`${workout.name} · ${done} séries sur ${planned} · ${formatElapsed(workout.startedAt, workout.endedAt)}`}</p>
         {moves.length > 0 && <p className="muted small summary-moves">{moves.join(' · ')}</p>}
+        {unavailable.length > 0 && <p className="muted small summary-moves">{`Machine indisponible : ${unavailable.join(', ')}`}</p>}
       </div>
       <section className="card highlight" aria-label="Expérience gagnée">
         <div className="xp-head">
