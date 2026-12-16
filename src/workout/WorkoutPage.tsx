@@ -162,6 +162,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
       setFocus(e.exerciseId)
       setEditing(undefined)
       setWarmFor(undefined)
+      setEditingWarm(undefined)
       setDraft(undefined)
     })
 
@@ -214,7 +215,9 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
           ? `${block === 'warmUp' ? 'Échauffement' : 'Étirements'} · ${moveAt + 1} sur ${moves.length}`
           : ex
             ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned} séries`
-            : 'Toutes les séries sont faites'}
+            : noSets
+              ? 'Aucune série faite'
+              : 'Toutes les séries sont faites'}
       </p>
       <span className="xp-bar" aria-hidden="true">
         <i style={{ width: `${planned ? Math.round((100 * done) / planned) : 0}%` }} />
@@ -439,6 +442,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                     setBonus({ ...bonus, [e.exerciseId]: Math.max(bonus[e.exerciseId] ?? 0, e.sets.length + 1 - e.plannedSets) })
                     setFocus(e.exerciseId)
                     setEditing(undefined)
+                    setEditingWarm(undefined)
                     setDraft(undefined)
                   }}
                 >
@@ -450,7 +454,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
         </>
       )}
 
-      <button type="button" className={`wide ${allDone ? 'primary' : 'ghost-button'}`} onClick={finish}>Terminer la séance</button>
+      <button type="button" className={`wide ${allDone && !noSets ? 'primary' : 'ghost-button'}`} onClick={finish}>Terminer la séance</button>
       <button type="button" className="link-button danger abandon" onClick={abandon}>Abandonner</button>
     </main>
   )

@@ -145,10 +145,25 @@ test('« Machine indisponible » : l’exercice sort de la séance, qui compte q
   expect(screen.getByText('Machine indisponible : Développé couché')).toBeInTheDocument()
 })
 
+test('toutes les machines indisponibles, aucune série : rien n’est présenté comme fait', async () => {
+  await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
+  render(<Routed />)
+  await tap('+ Série d’échauffement')
+  expect(screen.queryByRole('button', { name: 'Machine indisponible' })).toBeNull()
+  await tap('Annuler')
+  await tap('Machine indisponible')
+  expect(await screen.findByText('Aucune série faite')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Terminer la séance' })).not.toHaveClass('primary')
+})
+
 test('« Machine indisponible » se reprend quand la machine se libère ; absent pour un exercice déjà fait', async () => {
   await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 2), ex('dips', 'Dips', 1)] })
   render(<Routed />)
   await validate(1)
+  // Ni pendant une correction, ni pendant la saisie d'un échauffement.
+  await tap(/Corriger la série 1/)
+  expect(screen.queryByRole('button', { name: 'Machine indisponible' })).toBeNull()
+  await tap('Annuler la correction')
   await tap('Machine indisponible')
   expect(await screen.findByRole('heading', { level: 2, name: 'Dips' })).toBeInTheDocument()
   // La série faite avant que la machine soit prise reste notée.

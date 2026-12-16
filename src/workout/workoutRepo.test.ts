@@ -107,6 +107,13 @@ test('machine indisponible : les séries restantes ne sont plus dues, la séance
   expect(done.exercises[1].sets).toHaveLength(1)
 })
 
+test('machine indisponible sur un exercice ne suffit pas : un autre exercice inachevé laisse la séance incomplète', async () => {
+  const id = await startWorkout(await template(), t(18))
+  await validateSet(id, 0, { weight: 50, reps: 10 }, t(18, 10))
+  await setUnavailable(id, 1, 'dips', true)
+  expect((await finishWorkout(id, t(19))).status).toBe('incomplete')
+})
+
 test('machine indisponible : se retire, vérifie la place de l’exercice, rien sur un exercice déjà fait', async () => {
   const id = await startWorkout(await template(), t(18))
   await setUnavailable(id, 1, 'bench', true)
