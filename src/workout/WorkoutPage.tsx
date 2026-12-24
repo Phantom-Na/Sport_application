@@ -128,7 +128,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
       if (editing !== undefined) await editSet(workout.id, current, editing, values)
       else await validateSet(workout.id, current, values, new Date())
       // Annonce qui reste visible même quand la carte passe à l'exercice suivant.
-      setCheer(isRecord ? `Record battu : ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
+      setCheer(isRecord ? `Record battu${NBSP}: ${ex.name} ${formatSet(ex.mode, values)}` : undefined)
       setEditing(undefined)
       setDraft(undefined)
     })
@@ -244,7 +244,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
         <section className="card exercise-card" aria-label={`Exercice en cours : ${ex.name}`} inert={busy}>
           <h2 className="exercise-title">{ex.name}</h2>
           <p className="muted small">
-            {lastTime ? `La dernière fois : ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : 'Première fois : ta série servira de référence.'}
+            {lastTime ? `La dernière fois${NBSP}: ${formatSets(ex.mode, lastTime)}${best ? ` — record ${formatSet(ex.mode, best)}` : ''}` : `Première fois${NBSP}: ta série servira de référence.`}
           </p>
           {custom ? (
             notes && <p className="muted small exercise-notes">{notes}</p>

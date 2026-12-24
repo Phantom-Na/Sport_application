@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../app/App'
 import pkg from '../../package.json'
+import { SettingsPage } from './SettingsPage'
 
 beforeEach(() => {
   location.hash = '#/reglages'
@@ -53,4 +54,10 @@ test.each(['#/reglages/profil', '#/reglages/sauvegarde', '#/reglages/a-propos'])
   location.hash = hash
   render(<App />)
   expect(await screen.findByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/reglages')
+})
+
+test('sauvegarde en retard : « À faire » fait partie du lien, séparé du mot Sauvegarde', async () => {
+  render(<SettingsPage backupOverdue />)
+  const link = screen.getByRole('link', { name: 'Sauvegarde À faire' })
+  expect(link).toHaveAttribute('href', '#/reglages/sauvegarde')
 })
