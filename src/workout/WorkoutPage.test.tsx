@@ -76,6 +76,7 @@ test('pré-rempli depuis la dernière fois ; un record → pastille et +10', asy
   expect(doneList.getByText('Record')).toBeInTheDocument()
   await tap('Terminer la séance')
   expect(await screen.findByText('+110 XP')).toBeInTheDocument()
+  expect(screen.getByText('Pecs · 1 série sur 1 · 0 min')).toBeInTheDocument()
   expect(screen.getByText('1 record battu')).toBeInTheDocument()
   expect(screen.getByText('Développé couché 62,5 kg × 10')).toBeInTheDocument()
 })
@@ -148,6 +149,7 @@ test('« Machine indisponible » : l’exercice sort de la séance, qui compte q
 test('toutes les machines indisponibles, aucune série : rien n’est présenté comme fait', async () => {
   await begin({ id: 'a', name: 'Pecs', order: 0, exercises: [ex('bench-press', 'Développé couché', 1)] })
   render(<Routed />)
+  expect(await screen.findByText('Exercice 1 sur 1 · 0 / 1 série')).toBeInTheDocument()
   await tap('+ Série d’échauffement')
   expect(screen.queryByRole('button', { name: 'Machine indisponible' })).toBeNull()
   await tap('Annuler')

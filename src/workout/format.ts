@@ -33,16 +33,16 @@ const num = (n: number | undefined) => (n ?? 0).toLocaleString('fr-FR', { maximu
 
 /** « 62,5 kg × 10 », « 12 rép. », « 45 s » */
 export function formatSet(mode: LogMode, set: Omit<WorkoutSet, 'at'>): string {
-  if (mode === 'poids') return `${num(set.weight)} kg × ${set.reps ?? 0}`
-  if (mode === 'reps') return `${set.reps ?? 0} rép.`
+  if (mode === 'poids') return `${num(set.weight)}${NBSP}kg × ${set.reps ?? 0}`
+  if (mode === 'reps') return `${set.reps ?? 0}${NBSP}rép.`
   return formatSeconds(set.seconds ?? 0)
 }
 
 /** « 60 kg × 10 · 10 · 9 » quand le poids ne change pas, sinon chaque série. */
 export function formatSets(mode: LogMode, sets: Omit<WorkoutSet, 'at'>[]): string {
   if (mode === 'poids' && sets.length > 1 && sets.every((s) => s.weight === sets[0].weight))
-    return `${num(sets[0].weight)} kg × ${sets.map((s) => s.reps ?? 0).join(' · ')}`
-  if (mode === 'reps' && sets.length > 1) return `${sets.map((s) => s.reps ?? 0).join(' · ')} rép.`
+    return `${num(sets[0].weight)}${NBSP}kg × ${sets.map((s) => s.reps ?? 0).join(' · ')}`
+  if (mode === 'reps' && sets.length > 1) return `${sets.map((s) => s.reps ?? 0).join(' · ')}${NBSP}rép.`
   return sets.map((s) => formatSet(mode, s)).join(' · ')
 }
 

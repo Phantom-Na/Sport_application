@@ -2,6 +2,7 @@ import { ROUTES } from '../app/router'
 import { fmt } from './format'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, rankOf } from './progress'
+import { NBSP } from '../lib/text'
 
 /** Avancée vers l'échelon suivant, de 0 à 1 (pleine au Soleil). */
 export function rankShare(xp: number): number {
@@ -21,8 +22,8 @@ export function XpBar({ share }: { share: number }) {
 /** « 6 100 XP · encore 1 400 XP avant Neptune » ; au Soleil, « Échelon maximal atteint ». */
 export function rankProgressText(xp: number): string {
   const rank = rankOf(xp)
-  if (rank === RANK_XP.length - 1) return `${fmt(xp)} XP · Échelon maximal atteint`
-  return `${fmt(xp)} XP · encore ${fmt(RANK_XP[rank + 1] - xp)} XP avant ${PLANETS[rank + 1]}`
+  if (rank === RANK_XP.length - 1) return `${fmt(xp)}${NBSP}XP · Échelon maximal atteint`
+  return `${fmt(xp)}${NBSP}XP · encore ${fmt(RANK_XP[rank + 1] - xp)}${NBSP}XP avant ${PLANETS[rank + 1]}`
 }
 
 /** Carte « Ton échelon » (maquettes 1 et 3) ; avec `link`, elle ouvre le sous-onglet Échelon. */

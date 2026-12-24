@@ -23,16 +23,16 @@ export function AboutPage() {
       {ciqualVersion !== undefined && (
         <p className="muted">
           {ciqualVersion
-            ? `Source des données nutritionnelles : Anses. Table de composition nutritionnelle des aliments Ciqual ${ciqualVersion}.`
-            : "Source des données nutritionnelles : Anses. Table de composition nutritionnelle des aliments Ciqual (table d'aliments non chargée)."}
+            ? `Source des données nutritionnelles\u00a0: Anses. Table de composition nutritionnelle des aliments Ciqual ${ciqualVersion}.`
+            : "Source des données nutritionnelles\u00a0: Anses. Table de composition nutritionnelle des aliments Ciqual (table d'aliments non chargée)."}
         </p>
       )}
       <p className="muted">
         Illustrations et données des exercices&nbsp;: <a href="https://repdb.co" rel="nofollow noopener" target="_blank">Exercise data by RepDB (repdb.co)</a>
       </p>
-      <p className="muted">Silhouette des muscles : Open-Muscle-Map, © 2026 PerspicaciousGuy, licence MIT.</p>
-      <p className="muted">Produits scannés : Open Food Facts, licence ODbL.</p>
-      <p className="muted">Lecture des codes-barres : zxing-cpp (licence Apache 2.0), via zxing-wasm (licence MIT).</p>
+      <p className="muted">Silhouette des muscles&nbsp;: Open-Muscle-Map, © 2026 PerspicaciousGuy, licence MIT.</p>
+      <p className="muted">Produits scannés&nbsp;: Open Food Facts, licence ODbL.</p>
+      <p className="muted">Lecture des codes-barres&nbsp;: zxing-cpp (licence Apache 2.0), via zxing-wasm (licence MIT).</p>
     </main>
   )
 }

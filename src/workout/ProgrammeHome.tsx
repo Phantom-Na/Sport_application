@@ -15,7 +15,7 @@ export const weekLine = (done: number, goal: number) => `${done} / ${goal} séan
 function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>): string {
   const list = exerciseProgressList(workouts, names)
   const best = bestGain(list)
-  if (best) return `Meilleure progression : ${best.name} ${formatDelta(best.mode, best.delta)}`
+  if (best) return `Meilleure progression${NBSP}: ${best.name} ${formatDelta(best.mode, best.delta)}`
   if (list.length > 0) return plural(list.length, 'exercice suivi', 'exercices suivis')
   return 'Termine une séance pour suivre tes charges'
 }

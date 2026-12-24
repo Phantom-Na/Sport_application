@@ -1,7 +1,7 @@
 import type { LogMode, Workout, WorkoutSet } from '../db/types'
 import { formatSeconds, plural } from './format'
 import { bestSet, finishedInOrder, historyKey } from './progress'
-import { NBSP } from '../lib/text'
+import { NBSP, spoken } from '../lib/text'
 
 /** Une séance finie pour un exercice : sa charge (poids, répétitions ou durée max) et ses séries. */
 export interface LoadPoint {
@@ -113,9 +113,6 @@ function spokenSeconds(total: number): string {
   if (m === 0) return plural(s, 'seconde')
   return s ? `${plural(m, 'minute')} ${plural(s, 'seconde')}` : plural(m, 'minute')
 }
-
-/** Texte seulement lu par VoiceOver : il ne passe jamais à la ligne, les espaces insécables de l'affichage n'y servent pas. */
-export const spoken = (text: string) => text.replace(/\u00a0/g, ' ')
 
 /** Valeur lue par VoiceOver, sans abréviation : « 9 répétitions », « 1 minute 30 secondes », « 22,5 kg ». */
 export function spokenValue(mode: LogMode, value: number): string {

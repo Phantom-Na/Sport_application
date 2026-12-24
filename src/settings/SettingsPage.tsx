@@ -18,6 +18,7 @@ export function SettingsPage({ backupOverdue = false, retour = null }: { backupO
             {/* « À faire » dans le lien, avant le chevron, comme les détails de Profil et cibles. */}
             <a href={`#${l.path}`}>
               {l.label}
+              {l.path === ROUTES.backup && backupOverdue && ' '}
               {l.path === ROUTES.backup && backupOverdue && <span className="muted link-detail">À faire</span>}
             </a>
           </li>

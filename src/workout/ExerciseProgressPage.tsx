@@ -4,6 +4,7 @@ import { formatSet, formatSets, longDate, shortDate } from './format'
 import { LoadChart } from './LoadChart'
 import { exerciseProgressList, formatDelta, formatPercent, formatValue, type ExerciseProgress } from './loadProgress'
 import { customNames, useProgramData } from './useProgramData'
+import { NBSP } from '../lib/text'
 
 /** Termine la phrase par un point, sans doubler celui de « rép. ». */
 const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
@@ -38,7 +39,7 @@ function Detail({ progress: p }: { progress: ExerciseProgress }) {
         {p.points.length === 1 ? (
           <p className="muted">Refais-le une fois pour voir ta progression.</p>
         ) : (
-          <p>{sentence(`Tu es maintenant à ${value(p.current)} : ${change}`)}</p>
+          <p>{sentence(`Tu es maintenant à ${value(p.current)}${NBSP}: ${change}`)}</p>
         )}
       </section>
       {p.points.length > 1 && (
@@ -46,7 +47,7 @@ function Detail({ progress: p }: { progress: ExerciseProgress }) {
           <LoadChart progress={p} />
         </section>
       )}
-      <p className="card">{`Record : ${formatSet(p.mode, p.best)}`}</p>
+      <p className="card">{`Record${NBSP}: ${formatSet(p.mode, p.best)}`}</p>
       <h2 className="label">Séances</h2>
       <ol className="card session-history" aria-label="Séances">
         {[...p.points].reverse().map((s) => (

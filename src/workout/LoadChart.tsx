@@ -1,5 +1,6 @@
 import { plural, shortDate } from './format'
-import { formatValue, spoken, spokenValue, type ExerciseProgress } from './loadProgress'
+import { formatValue, spokenValue, type ExerciseProgress } from './loadProgress'
+import { spoken } from '../lib/text'
 
 const W = 320
 const H = 180

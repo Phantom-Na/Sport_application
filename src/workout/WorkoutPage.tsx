@@ -17,7 +17,7 @@ import { isCustomExercise } from './customExercisesRepo'
 import {
   abandonWorkout, editSet, editWarmUp, finishWorkout, markMove, moveToEnd, removeWarmUp, setUnavailable, skipMoves, validateSet, validateWarmUp,
 } from './workoutRepo'
-import { NBSP } from '../lib/text'
+import { NBSP, spoken } from '../lib/text'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
 function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
@@ -260,7 +260,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                   <button
                     type="button"
                     className={`set-row warm-row${warmEdit === j ? ' editing' : ''}`}
-                    aria-label={`Corriger l’échauffement ${j + 1} : ${formatSet(ex.mode, s)}`}
+                    aria-label={spoken(`Corriger l’échauffement ${j + 1} : ${formatSet(ex.mode, s)}`)}
                     onClick={() => {
                       setEditing(undefined)
                       setWarmFor(undefined)
@@ -282,7 +282,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                   <button
                     type="button"
                     className={`set-row${editing === j ? ' editing' : ''}`}
-                    aria-label={`Corriger la série ${j + 1} : ${formatSet(ex.mode, s)}${flags[j] ? ', record' : ''}`}
+                    aria-label={spoken(`Corriger la série ${j + 1} : ${formatSet(ex.mode, s)}${flags[j] ? ', record' : ''}`)}
                     onClick={() => {
                       setEditingWarm(undefined)
                       setEditing(editing === j ? undefined : j)

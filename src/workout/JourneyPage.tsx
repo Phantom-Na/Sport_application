@@ -1,11 +1,12 @@
 import { BackLink, PageHeader } from '../app/nav'
 import type { Workout } from '../db/types'
 import { ROUTES } from '../app/router'
-import { fmt, plural, shortDate } from './format'
+import { fmt, shortDate } from './format'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, computeProgress } from './progress'
 import { RankCard, XpBar, rankShare } from './RankCard'
 import { useProgramData } from './useProgramData'
+import { NBSP } from '../lib/text'
 
 const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
 
@@ -30,8 +31,8 @@ function Journey({ workouts }: { workouts: Workout[] }) {
       <RankCard xp={totalXp} />
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
-        <span><strong>{sessions}</strong><span className="muted small">{plural(sessions, 'séance').replace(/^\d+\s/, '')}</span></span>
-        <span><strong>{records}</strong><span className="muted small">{plural(records, 'record').replace(/^\d+\s/, '')}</span></span>
+        <span><strong>{sessions}</strong><span className="muted small">{sessions > 1 ? 'séances' : 'séance'}</span></span>
+        <span><strong>{records}</strong><span className="muted small">{records > 1 ? 'records' : 'record'}</span></span>
       </div>
       <ol className="card journey">
         {PLANETS.map((name, i) => {
@@ -45,10 +46,10 @@ function Journey({ workouts }: { workouts: Workout[] }) {
                 {state === 'current' ? (
                   <>
                     <XpBar share={rankShare(totalXp)} />
-                    <span className="accent small">{i === last ? `${fmt(totalXp)} XP · Échelon maximal atteint` : `${fmt(totalXp)} XP · prochain à ${fmt(RANK_XP[i + 1])} XP`}</span>
+                    <span className="accent small">{i === last ? `${fmt(totalXp)}${NBSP}XP · Échelon maximal atteint` : `${fmt(totalXp)}${NBSP}XP · prochain à ${fmt(RANK_XP[i + 1])}${NBSP}XP`}</span>
                   </>
                 ) : (
-                  <span className="muted small">{state === 'future' ? `À ${fmt(RANK_XP[i])} XP` : at ? `Atteint le ${shortDate(at, now)}` : 'Au départ'}</span>
+                  <span className="muted small">{state === 'future' ? `À ${fmt(RANK_XP[i])}${NBSP}XP` : at ? `Atteint le ${shortDate(at, now)}` : 'Au départ'}</span>
                 )}
               </span>
               {state === 'past' && <span className="check" aria-label="atteint">✓</span>}
