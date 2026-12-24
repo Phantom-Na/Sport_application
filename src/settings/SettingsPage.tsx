@@ -15,8 +15,11 @@ export function SettingsPage({ backupOverdue = false, retour = null }: { backupO
       <ul className="list settings-list">
         {LINKS.map((l) => (
           <li key={l.path}>
-            <a href={`#${l.path}`}>{l.label}</a>
-            {l.path === ROUTES.backup && backupOverdue && <span className="muted">À faire</span>}
+            {/* « À faire » dans le lien, avant le chevron, comme les détails de Profil et cibles. */}
+            <a href={`#${l.path}`}>
+              {l.label}
+              {l.path === ROUTES.backup && backupOverdue && <span className="muted link-detail">À faire</span>}
+            </a>
           </li>
         ))}
       </ul>

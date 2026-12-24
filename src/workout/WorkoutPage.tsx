@@ -17,6 +17,7 @@ import { isCustomExercise } from './customExercisesRepo'
 import {
   abandonWorkout, editSet, editWarmUp, finishWorkout, markMove, moveToEnd, removeWarmUp, setUnavailable, skipMoves, validateSet, validateWarmUp,
 } from './workoutRepo'
+import { NBSP } from '../lib/text'
 
 /** Toutes les séries déjà faites de cet exercice dans ce mode (séances finies). */
 function pastSets(ex: WorkoutExercise, workouts: Workout[]): WorkoutSet[] {
@@ -214,7 +215,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
         {block
           ? `${block === 'warmUp' ? 'Échauffement' : 'Étirements'} · ${moveAt + 1} sur ${moves.length}`
           : ex
-            ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned} séries`
+            ? `Exercice ${current + 1} sur ${workout.exercises.length} · ${done} / ${planned}${NBSP}${planned > 1 ? 'séries' : 'série'}`
             : noSets
               ? 'Aucune série faite'
               : 'Toutes les séries sont faites'}

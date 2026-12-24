@@ -51,12 +51,12 @@ test('bestGain : le plus grand gain en kg, sinon en répétitions, sinon en dur�
 })
 
 test('formats : valeur, écart signé, pourcentage', () => {
-  expect(formatValue('poids', 22.5)).toBe('22,5 kg')
-  expect(formatValue('reps', 9)).toBe('9 rép.')
+  expect(formatValue('poids', 22.5)).toBe('22,5\u00a0kg')
+  expect(formatValue('reps', 9)).toBe('9\u00a0rép.')
   expect(formatValue('duree', 90)).toBe('1 min 30 s')
-  expect(formatDelta('poids', 10)).toBe('+10 kg')
-  expect(formatDelta('poids', -2.5)).toBe('−2,5 kg')
-  expect(formatDelta('reps', 4)).toBe('+4 rép.')
+  expect(formatDelta('poids', 10)).toBe('+10\u00a0kg')
+  expect(formatDelta('poids', -2.5)).toBe('−2,5\u00a0kg')
+  expect(formatDelta('reps', 4)).toBe('+4\u00a0rép.')
   expect(formatDelta('duree', 15)).toBe('+15 s')
   expect(formatDelta('duree', -75)).toBe('−1 min 15 s')
   expect(formatDelta('poids', 0)).toBe('Stable')

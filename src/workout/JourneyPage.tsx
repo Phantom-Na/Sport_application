@@ -30,8 +30,8 @@ function Journey({ workouts }: { workouts: Workout[] }) {
       <RankCard xp={totalXp} />
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
-        <span><strong>{sessions}</strong><span className="muted small">{plural(sessions, 'séance').replace(/^\d+ /, '')}</span></span>
-        <span><strong>{records}</strong><span className="muted small">{plural(records, 'record').replace(/^\d+ /, '')}</span></span>
+        <span><strong>{sessions}</strong><span className="muted small">{plural(sessions, 'séance').replace(/^\d+\s/, '')}</span></span>
+        <span><strong>{records}</strong><span className="muted small">{plural(records, 'record').replace(/^\d+\s/, '')}</span></span>
       </div>
       <ol className="card journey">
         {PLANETS.map((name, i) => {

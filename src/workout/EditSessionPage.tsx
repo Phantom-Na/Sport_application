@@ -125,7 +125,7 @@ function SessionEditor({ session }: { session: ProgramSession }) {
         </>
       )}
       <a className="button-link ghost" href={`#${ROUTES.pickExercise}?seance=${id}`}>+ Ajouter un exercice</a>
-      <p className="muted small center">Il se choisit dans la bibliothèque « Exercices ».</p>
+      <p className="muted small center">Il se choisit dans la bibliothèque «&nbsp;Exercices&nbsp;».</p>
       <MoveList session={session} block="stretches" />
     </>
   )

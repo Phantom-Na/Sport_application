@@ -1,5 +1,5 @@
 import { plural, shortDate } from './format'
-import { formatValue, spokenValue, type ExerciseProgress } from './loadProgress'
+import { formatValue, spoken, spokenValue, type ExerciseProgress } from './loadProgress'
 
 const W = 320
 const H = 180
@@ -36,7 +36,7 @@ export function LoadChart({ progress }: { progress: ExerciseProgress }) {
       viewBox={`0 0 ${W} ${H}`}
       className="load-chart"
       role="img"
-      aria-label={`De ${spokenValue(mode, start)} à ${spokenValue(mode, current)} en ${plural(points.length, 'séance')}`}
+      aria-label={spoken(`De ${spokenValue(mode, start)} à ${spokenValue(mode, current)} en ${plural(points.length, 'séance')}`)}
     >
       {levels.map((v) => (
         <g key={v}>

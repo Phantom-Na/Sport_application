@@ -67,7 +67,7 @@ export function WorkoutSummary({ id }: { id: string }) {
       <div className="summary-head">
         <p className="label">{complete ? 'Bravo !' : 'C’est noté'}</p>
         <h1 className="summary-title">{complete ? 'Séance terminée' : 'Séance enregistrée'}</h1>
-        <p className="muted">{`${workout.name} · ${done} séries sur ${planned} · ${formatElapsed(workout.startedAt, workout.endedAt)}`}</p>
+        <p className="muted">{`${workout.name} · ${plural(done, 'série')} sur ${planned} · ${formatElapsed(workout.startedAt, workout.endedAt)}`}</p>
         {moves.length > 0 && <p className="muted small summary-moves">{moves.join(' · ')}</p>}
         {unavailable.length > 0 && <p className="muted small summary-moves">{`Machine indisponible : ${unavailable.join(', ')}`}</p>}
       </div>

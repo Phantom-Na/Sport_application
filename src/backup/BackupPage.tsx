@@ -86,7 +86,7 @@ export function BackupPage() {
       <BackLink to={ROUTES.settings} />
       <h1>Sauvegarde</h1>
       {meta && isBackupOverdue(meta, new Date()) && (
-        <p className="banner">Pense à sauvegarder tes données : ta dernière sauvegarde date de plus de 7 jours.</p>
+        <p className="banner">Pense à sauvegarder tes données&nbsp;: ta dernière sauvegarde date de plus de 7 jours.</p>
       )}
       <p className="muted">
         Tes données restent uniquement sur ce téléphone. Sauvegarde-les régulièrement (dans Fichiers, par AirDrop ou par e-mail) pour ne

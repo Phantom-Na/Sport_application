@@ -1,6 +1,7 @@
 import type { LogMode, Workout, WorkoutSet } from '../db/types'
 import { formatSeconds, plural } from './format'
 import { bestSet, finishedInOrder, historyKey } from './progress'
+import { NBSP } from '../lib/text'
 
 /** Une séance finie pour un exercice : sa charge (poids, répétitions ou durée max) et ses séries. */
 export interface LoadPoint {
@@ -85,8 +86,8 @@ const num = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2,
 
 /** « 22,5 kg », « 9 rép. », « 1 min 30 s » */
 export function formatValue(mode: LogMode, value: number): string {
-  if (mode === 'poids') return `${num(value)} kg`
-  if (mode === 'reps') return `${value} rép.`
+  if (mode === 'poids') return `${num(value)}${NBSP}kg`
+  if (mode === 'reps') return `${value}${NBSP}rép.`
   return formatSeconds(value)
 }
 
@@ -113,11 +114,14 @@ function spokenSeconds(total: number): string {
   return s ? `${plural(m, 'minute')} ${plural(s, 'seconde')}` : plural(m, 'minute')
 }
 
+/** Texte seulement lu par VoiceOver : il ne passe jamais à la ligne, les espaces insécables de l'affichage n'y servent pas. */
+export const spoken = (text: string) => text.replace(/\u00a0/g, ' ')
+
 /** Valeur lue par VoiceOver, sans abréviation : « 9 répétitions », « 1 minute 30 secondes », « 22,5 kg ». */
 export function spokenValue(mode: LogMode, value: number): string {
-  if (mode === 'reps') return plural(value, 'répétition')
-  if (mode === 'duree') return spokenSeconds(value)
-  return formatValue(mode, value)
+  if (mode === 'reps') return spoken(plural(value, 'répétition'))
+  if (mode === 'duree') return spoken(spokenSeconds(value))
+  return spoken(formatValue(mode, value))
 }
 
 /** Écart lu par VoiceOver : « +5 répétitions », « stable ». */

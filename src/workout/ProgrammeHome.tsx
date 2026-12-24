@@ -7,6 +7,7 @@ import { fmt, plural } from './format'
 import { bestGain, exerciseProgressList, formatDelta } from './loadProgress'
 import { PLANETS, computeProgress, weekSessions } from './progress'
 import { customNames, useProgramData } from './useProgramData'
+import { NBSP } from '../lib/text'
 
 export const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
 
@@ -39,7 +40,7 @@ export function ProgrammeHome() {
           <Planet name={planet} size={52} />
           <span className="hub-text">
             <strong>Échelon</strong>
-            {progress && <span>{`${planet} · ${rank + 1} sur ${PLANETS.length} · ${fmt(progress.totalXp)} XP`}</span>}
+            {progress && <span>{`${planet} · ${rank + 1} sur ${PLANETS.length} · ${fmt(progress.totalXp)}${NBSP}XP`}</span>}
           </span>
           <span className="hub-chevron" aria-hidden="true">›</span>
         </a>

@@ -11,6 +11,11 @@ import { WeightChart } from './WeightChart'
 
 const fmtKg = (kg: number) => `${kg.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg`
 const fmtDate = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+/** Date de la liste : sans l'année quand c'est celle en cours, pour tenir sur une ligne sur un petit iPhone. */
+const listDate = (key: string) =>
+  key.slice(0, 4) === String(new Date().getFullYear())
+    ? new Date(`${key}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+    : fmtDate(key)
 
 export function WeightPage() {
   const weighIns = useLiveQuery(listWeighIns) ?? []
@@ -62,8 +67,8 @@ export function WeightPage() {
         <ul className="list">
           {[...weighIns].reverse().map((w) => (
             <li key={w.id}>
-              <span>{fmtDate(w.date)}</span>
-              <strong>{fmtKg(w.kg)}</strong>
+              <span>{listDate(w.date)}</span>
+              <strong className="nowrap">{fmtKg(w.kg)}</strong>
               <button className="danger" aria-label={`Supprimer la pesée du ${fmtDate(w.date)}`} onClick={() => onDelete(w)}>
                 Supprimer
               </button>

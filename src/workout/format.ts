@@ -1,8 +1,10 @@
 import type { LogMode, ProgramSession, WorkoutSet } from '../db/types'
+import { NBSP } from '../lib/text'
 
 /** 7 640 → « 7 640 » (espace fine insécable, comme l'iPhone). */
 export const fmt = (n: number) => n.toLocaleString('fr-FR')
-export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n > 1 ? many : word}`
+/** « 1 série », « 3 séries » : le nombre reste collé à son mot en fin de ligne. */
+export const plural = (n: number, word: string, many = `${word}s`) => `${n}${NBSP}${n > 1 ? many : word}`
 /** « 6 exercices · 18 séries » */
 export const sessionSummary = (s: ProgramSession) =>
   `${plural(s.exercises.length, 'exercice')} · ${plural(s.exercises.reduce((sum, e) => sum + e.sets, 0), 'série')}`

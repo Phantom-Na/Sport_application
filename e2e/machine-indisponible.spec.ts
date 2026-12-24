@@ -34,7 +34,7 @@ test('machine indisponible : l’exercice est sauté, la séance compte quand m�
   await page.getByRole('button', { name: 'Machine indisponible' }).click()
 
   await expect(page.getByRole('heading', { level: 2, name: 'Développé couché à la barre' })).toBeVisible()
-  await expect(page.getByText('Exercice 2 sur 2 · 0 / 1 séries')).toBeVisible()
+  await expect(page.getByText('Exercice 2 sur 2 · 0 / 1 série')).toBeVisible()
   const skipped = page.getByRole('list', { name: 'Machine indisponible' })
   await expect(skipped.getByText('Presse à cuisses')).toBeVisible()
   await fitsWidth(page, 'la liste « Machine indisponible »')
