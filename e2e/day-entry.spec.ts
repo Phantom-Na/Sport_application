@@ -54,7 +54,7 @@ test('une journée type de 5 repas se saisit en moins de 2 minutes', async ({ pa
     chars += text.length
   }
   const card = (p: Page, name: string) =>
-    p.locator('section.meal', { has: p.getByRole('button', { name: `Options du repas ${name}`, exact: true }) })
+    p.locator('section.meal', { has: p.getByRole('button', { name, exact: true }) })
 
   const started = Date.now()
   for (const meal of DAY) {
@@ -76,7 +76,8 @@ test('une journée type de 5 repas se saisit en moins de 2 minutes', async ({ pa
   }
   const wallSeconds = (Date.now() - started) / 1000
 
-  await expect(page.locator('section.meal')).toHaveCount(5)
+  // Les repas proposés mais pas encore notés sont en pointillés.
+  await expect(page.locator('section.meal:not(.to-fill)')).toHaveCount(5)
   const humanSeconds = taps * TAP_S + chars * CHAR_S + scans * SCAN_S
   console.log(`gestes : ${taps} touchers, ${chars} caractères, ${scans} recherches → ~${Math.round(humanSeconds)} s estimées (navigateur : ${wallSeconds.toFixed(1)} s)`)
   expect(humanSeconds).toBeLessThan(120)

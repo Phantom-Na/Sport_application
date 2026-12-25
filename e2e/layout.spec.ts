@@ -51,6 +51,7 @@ test('Mes aliments : les noms longs restent lisibles, pas une lettre par ligne',
 
 test('Journal : modifier les grammes garde le nom lisible et les boutons dans l’écran', async ({ page }) => {
   await seed(page)
+  await page.getByRole('button', { name: 'Déjeuner', exact: true }).click()
   await page.getByRole('button', { name: 'Modifier Poulet, filet, cuit' }).click()
   expect(await width(page, '.entry-edit .entry-name', 'Poulet, filet, cuit')).toBeGreaterThan(120)
   const del = await page.locator('.entry-edit').getByRole('button', { name: 'Supprimer' }).boundingBox()
@@ -59,18 +60,21 @@ test('Journal : modifier les grammes garde le nom lisible et les boutons dans l�
 
 test('Journal : la dépense et les lignes d’aliments font au moins 44 px de haut', async ({ page }) => {
   await seed(page)
+  await page.getByRole('button', { name: 'Détails de la journée' }).click()
+  await page.getByRole('button', { name: 'Déjeuner', exact: true }).click()
   const input = await page.getByLabel('Dépense totale du jour (kcal)').boundingBox()
   expect(input?.height).toBeGreaterThanOrEqual(44)
   const row = await page.getByRole('button', { name: 'Modifier Poulet, filet, cuit' }).boundingBox()
   expect(row?.height).toBeGreaterThanOrEqual(44)
 })
 
-test('Journal : « Reste » et la dépense sont alignés à la même hauteur', async ({ page }) => {
+test('Journal : le libellé et la case de la dépense sont alignés à la même hauteur', async ({ page }) => {
   await seed(page)
-  const reste = await page.locator('.stat-value').first().boundingBox()
+  await page.getByRole('button', { name: 'Détails de la journée' }).click()
+  const libelle = await page.getByText('Dépense du jour', { exact: true }).boundingBox()
   const depense = await page.getByLabel('Dépense totale du jour (kcal)').boundingBox()
   const centre = (b: { y: number; height: number } | null) => (b ? b.y + b.height / 2 : 0)
-  expect(Math.abs(centre(reste) - centre(depense))).toBeLessThanOrEqual(3)
+  expect(Math.abs(centre(libelle) - centre(depense))).toBeLessThanOrEqual(3)
 })
 
 test('Sauvegarde : « Restaurer une sauvegarde » est un vrai bouton qui ouvre le choix du fichier', async ({ page }) => {

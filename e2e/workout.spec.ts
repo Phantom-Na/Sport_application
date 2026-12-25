@@ -30,7 +30,7 @@ test('mon programme : créer une séance, la faire, la reprendre après un recha
   await expect(page.getByRole('heading', { name: 'Séance terminée' })).toBeVisible()
   await expect(page.getByText('+100 XP')).toBeVisible()
   await page.getByRole('button', { name: 'Terminer' }).click()
-  await expect(page.getByText('1 / 3 séances cette semaine').or(page.getByText('1 / 3'))).toBeVisible()
+  await expect(page.getByText('1 séance sur 3 cette semaine')).toBeVisible()
 })
 
 test('mon programme s’ouvre hors ligne après une première visite', async ({ page, context }) => {
@@ -107,6 +107,8 @@ test('double toucher sur « Valider » : le second toucher ne modifie pas la sé
   await page.getByRole('button', { name: 'Commencer' }).click()
   for (const n of [1, 2]) {
     const valider = page.getByRole('button', { name: `Valider la série ${n}` })
+    // Au milieu de l'écran, loin de la barre d'onglets, comme sous le pouce.
+    await valider.evaluate((b) => b.scrollIntoView({ block: 'center' }))
     const box = (await valider.boundingBox())!
     await valider.click()
     // L'écran s'est mis à jour (le bouton a glissé) : le second toucher tombe là où était « Valider ».

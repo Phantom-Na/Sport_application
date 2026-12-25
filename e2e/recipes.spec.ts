@@ -7,7 +7,7 @@ async function fitsWidth(page: Page, where: string) {
 }
 
 const mealCard = (page: Page, name: string) =>
-  page.locator('section.meal', { has: page.getByRole('button', { name: `Options du repas ${name}`, exact: true }) })
+  page.locator('section.meal', { has: page.getByRole('button', { name, exact: true }) })
 
 test('recette à 6 parts ajoutée au déjeuner, journée enregistrée puis remise le lendemain (320 px)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
@@ -53,11 +53,12 @@ test('recette à 6 parts ajoutée au déjeuner, journée enregistrée puis remis
   await fitsWidth(page, "Aujourd'hui")
 
   await page.getByRole('button', { name: 'Jour suivant' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /11 décembre 2026/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /11 décembre/ })).toBeVisible()
   await expect(page.locator('section.meal')).toHaveCount(0)
   await page.getByRole('button', { name: 'Remettre une journée type' }).click()
   await fitsWidth(page, 'la liste des journées types')
   await page.getByRole('button', { name: /^Journée type/ }).click()
+  await page.getByRole('button', { name: 'Déjeuner', exact: true }).click()
   await expect(mealCard(page, 'Déjeuner').getByText('Bolognaise maison')).toBeVisible()
 
   await page.goto('./#/nutrition')

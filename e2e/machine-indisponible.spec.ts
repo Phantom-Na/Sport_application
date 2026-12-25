@@ -50,5 +50,5 @@ test('machine indisponible : l’exercice est sauté, la séance compte quand m�
   await expect(page.getByText('Machine indisponible : Presse à cuisses')).toBeVisible()
   await fitsWidth(page, 'l’écran de fin')
   await page.getByRole('button', { name: 'Terminer' }).click()
-  await expect(page.getByText('1 / 3')).toBeVisible()
+  await expect(page.getByText('1 séance sur 3 cette semaine')).toBeVisible()
 })

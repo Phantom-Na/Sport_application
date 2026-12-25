@@ -156,7 +156,8 @@ a.back {
 .day-date { position: relative; flex: 1; min-width: 0; min-height: 44px; }
 .day-date h1 { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .day-weekday { font-family: Figtree, -apple-system, sans-serif; font-size: 15px; font-weight: 600; color: var(--muted); }
-.day-weekday::after { content: ' ▾'; font-size: 13px; }
+/* La flèche se voit mais ne se lit pas à voix haute. */
+.day-weekday::after { content: ' ▾'; content: ' ▾' / ''; font-size: 13px; }
 .day-full { font-size: clamp(20px, 7.4vw, 30px); line-height: 1.08; }
 .day-picker {
   position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0;
@@ -226,6 +227,10 @@ a.targets-link { position: relative; z-index: 1; display: inline-flex; align-ite
 .macro.prot { background: var(--prot-bg); color: var(--prot-text); }
 .macro.carbs { background: var(--carbs-bg); color: var(--carbs-text); }
 .macro.fat { background: var(--fat-bg); color: var(--fat-text); }
+/* Amenée à l'écran à sa création : au-dessus de la barre d'onglets. */
+.tile.meal { scroll-margin: 80px 0 112px; }
+.meal-edit { flex-wrap: wrap; margin-bottom: 8px; }
+.meal-edit > input:first-child { flex: 1 1 100%; }
 .tile.to-fill { background: none; outline: 1.5px dashed var(--muted); outline-offset: -1.5px; }
 .add-hint { flex: none; color: var(--accent-text); font-weight: 700; font-size: 15px; white-space: nowrap; }
 
@@ -283,16 +288,14 @@ button.icon { min-width: 44px; padding: 0; border: none; background: transparent
 .meal .list > li { border-bottom: 0; border-top: 1px solid var(--border); }
 .meal-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .meal-actions { display: flex; gap: 8px; margin: 8px 0 4px; flex-wrap: wrap; }
-.meal-actions > button {
-  flex: 1; background: transparent;
-  font-family: var(--display); font-weight: 600; font-size: 15px;
-}
+.meal-actions > button { flex: 1 1 auto; padding: 0 10px; background: transparent; font-size: 15px; white-space: nowrap; }
 button.entry {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
   width: 100%; min-height: 44px; border: none; background: none; padding: 6px 0; text-align: left; font-size: 14px; border-radius: 0;
 }
 .entry-name { flex: 1; overflow-wrap: anywhere; }
-.entry-edit input { width: 90px; flex: none; }
+.entry-edit input { width: 76px; flex: none; }
+.entry-edit button { padding: 0 12px; }
 /* Ligne en modification : le nom sur toute la largeur, la quantité et les boutons dessous (sinon le nom se tasse lettre par lettre). */
 .list > li.entry-edit { flex-wrap: wrap; justify-content: flex-start; padding: 6px 0; }
 .entry-edit .entry-name { flex: 1 1 100%; }

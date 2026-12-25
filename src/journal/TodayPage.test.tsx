@@ -237,7 +237,9 @@ describe('compléments du jour', () => {
     await saveSupplement({ name: 'Gainer', food: { foodRef: 'custom:g', foodName: 'Gainer maison', grams: 100, per100: { kcal: 300, protein: null, carbs: null, fat: null } } })
     render(<TodayPage />)
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Gainer pris' }))
-    expect(await screen.findByText('+300 kcal')).toBeInTheDocument()
+    // La ligne change de tuile une fois cochée : on attend la case cochée, pas l'ancienne ligne.
+    expect(await screen.findByRole('checkbox', { name: 'Gainer pris', checked: true })).toBeInTheDocument()
+    expect(screen.getByText('+300 kcal')).toBeInTheDocument()
     await openDay()
     expect(await screen.findByText('* certaines valeurs non renseignées sont comptées 0')).toBeInTheDocument()
   })
