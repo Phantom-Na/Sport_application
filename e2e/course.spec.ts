@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { NONE, count, defects, open } from './sport'
+import { NONE, count, defects, note, open } from './sport'
 
 test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR', hasTouch: true })
 
@@ -15,7 +15,7 @@ const RUNS = [
 
 test('noter une course depuis le Journal, lire son bilan, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
   await open(page, 390, { runs: [run('old', 8, 5.25, 1799)] })
-  await page.getByRole('link', { name: 'Noter une course' }).click()
+  await note(page, 'Course à pied')
   await page.getByLabel('Distance en kilomètres').fill('8')
   await page.getByLabel('Minutes').fill('43')
   await page.getByLabel('Secondes').fill('12')
@@ -81,11 +81,11 @@ test('supprimer une course, puis revenir en arrière : la page Course à pied, p
 for (const width of [320, 390]) {
   test(`à ${width} px, rien ne dépasse et tout se touche sur les écrans de la course`, async ({ page }) => {
     await open(page, width, { runs: RUNS })
-    // « Course » et « Vélo » côte à côte, sous « + Nouveau repas ».
-    const box = async (role: 'button' | 'link', name: string) => (await page.getByRole(role, { name }).boundingBox())!
-    const [meal, course, bike] = [await box('button', '+ Nouveau repas'), await box('link', 'Noter une course'), await box('link', 'Noter une sortie à vélo')]
-    expect([meal.height, course.height, bike.height, bike.y - course.y, Math.round(bike.width - course.width)]).toEqual([52, 52, 52, 0, 0])
-    expect(course.y).toBeGreaterThan(meal.y + meal.height)
+    // « + Noter un sport » sous « + Nouveau repas », de la même taille.
+    const box = async (name: string) => (await page.getByRole('button', { name }).boundingBox())!
+    const [meal, sport] = [await box('+ Nouveau repas'), await box('+ Noter un sport')]
+    expect([meal.height, sport.height, Math.round(sport.width - meal.width)]).toEqual([52, 52, 0])
+    expect(sport.y).toBeGreaterThan(meal.y + meal.height)
     await expect(page.getByRole('link', { name: /^Course · 21,35/ })).toBeVisible()
     expect(await defects(page), 'journal').toEqual(NONE)
 

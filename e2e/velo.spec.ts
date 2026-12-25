@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { NONE, count, defects, open } from './sport'
+import { NONE, count, defects, note, open } from './sport'
 
 test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR', hasTouch: true })
 
@@ -14,7 +14,7 @@ const RIDES = [
 
 test('noter une sortie depuis le Journal, franchir un sommet, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
   await open(page, 390, { rides: [ride('old', '2026-12-08', 60, 10_800, 1400)] })
-  await page.getByRole('link', { name: 'Noter une sortie à vélo' }).click()
+  await note(page, 'Vélo')
   await page.getByLabel('Distance en kilomètres').fill('42,5')
   await page.getByLabel('Heures').fill('1')
   await page.getByLabel('Minutes').fill('48')

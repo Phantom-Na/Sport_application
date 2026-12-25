@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-type Table = 'runs' | 'rides'
+type Table = 'runs' | 'rides' | 'swims'
 
 /** Ouvre l'appli le jeudi 10 décembre 2026 à 19 h, avec ces sorties et ces objectifs de la semaine. */
 export async function open(page: Page, width: number, tables: Partial<Record<Table, object[]>>, hash = '') {
@@ -18,6 +18,7 @@ export async function open(page: Page, width: number, tables: Partial<Record<Tab
       for (const [name, rows] of Object.entries(tables)) for (const row of rows) tx.objectStore(name).put(row)
       tx.objectStore('programSettings').put({ key: 'weeklyRunKm', value: 15 })
       tx.objectStore('programSettings').put({ key: 'weeklyRideKm', value: 80 })
+      tx.objectStore('programSettings').put({ key: 'weeklySwimKm', value: 4 })
       tx.oncomplete = () => ok()
     })
     db.close()
@@ -55,5 +56,11 @@ export const defects = (page: Page) =>
     const small = [...document.querySelectorAll('main button, main a, main input, nav a')].filter((e) => shown(e) && touched(e).getBoundingClientRect().height < 43.5)
     return { scroll: Math.max(0, document.documentElement.scrollWidth - innerWidth), out: out.map((e) => `${e.className || e.tagName} : ${name(e)}`), small: small.map(name) }
   })
+
+/** Depuis le Journal : « + Noter un sport », puis ce sport. */
+export async function note(page: Page, sport: string) {
+  await page.getByRole('button', { name: '+ Noter un sport' }).click()
+  await page.getByRole('dialog', { name: 'Quel sport ?' }).getByRole('link', { name: sport }).click()
+}
 
 export const NONE = { scroll: 0, out: [], small: [] }
