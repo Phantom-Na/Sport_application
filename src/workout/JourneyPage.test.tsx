@@ -111,17 +111,20 @@ describe('un échelon par sport', () => {
     expect(screen.getByRole('group', { name: 'Totaux' }).textContent).toBe('420XP au total4séances2records')
   })
 
-  test('football : douze divisions, ses matchs et ses entraînements, retour à sa page', async () => {
+  test('football : quinze divisions, ses matchs et ses entraînements, retour à sa page', async () => {
     await db.football.bulkAdd([training(8), training(10), match(13, 2, 1, 1)])
     open('sport=football')
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/football')
     const list = await screen.findByRole('list')
     expect(within(list).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
-      '1 Départemental 3', '2 Départemental 2', '3 Départemental 1', '4 Régional 3', '5 Régional 2', '6 Régional 1',
-      '7 National 2', '8 National 1', '9 Ligue 3', '10 Ligue 2', '11 Ligue 1', '12 Ligue des champions',
+      '1 Départemental 6', '2 Départemental 5', '3 Départemental 4', '4 Départemental 3', '5 Départemental 2', '6 Départemental 1',
+      '7 Régional 3', '8 Régional 2', '9 Régional 1', '10 National 2', '11 National 1', '12 Ligue 3', '13 Ligue 2', '14 Ligue 1', '15 Ligue des champions',
     ])
-    expect(row('Départemental 2').getByText('Toi')).toBeInTheDocument()
-    expect([...list.querySelectorAll('svg[data-rank] text')].map((t) => t.textContent)).toEqual(['D3', 'D2', 'D1', 'R3', 'R2', 'R1', 'N2', 'N1', 'L3', 'L2', 'L1'])
+    expect(row('Départemental 5').getByText('Toi')).toBeInTheDocument()
+    expect(document.body).toHaveTextContent('Ton échelon · 2 sur 15')
+    expect(row('Départemental 4').getByText(/^À 500\sXP$/)).toBeInTheDocument()
+    expect(row('Ligue des champions').getByText(/^À 22\s000\sXP$/)).toBeInTheDocument()
+    expect([...list.querySelectorAll('svg[data-rank] text')].map((t) => t.textContent)).toEqual(['D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'R3', 'R2', 'R1', 'N2', 'N1', 'L3', 'L2', 'L1'])
     expect(list.querySelector('svg[data-rank="Ligue des champions"]')).not.toBeNull()
     expect(screen.getByRole('group', { name: 'Totaux' }).textContent).toBe('410XP au total1match2entraînements')
   })

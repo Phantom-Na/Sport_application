@@ -1,10 +1,10 @@
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { fmt, shortDate } from './format'
-import { RANK_XP, computeProgress, type Climb } from './progress'
+import { computeProgress, type Climb } from './progress'
 import { JourneyList, Totals } from './JourneyList'
 import { RankCard, rankShare } from './RankCard'
-import { RANK_NAMES, RankIcon, type Sport } from './ranks'
+import { RANK_NAMES, RankIcon, levelsOf, type Sport } from './ranks'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { footballProgress } from '../football/football'
 import { runProgress } from '../running/runs'
@@ -57,7 +57,7 @@ const SPORTS: Record<Sport, { theme?: string; back: string; from: string; climb:
   },
 }
 
-/** Échelon d'un sport : l'échelon actuel, les totaux et le parcours des 12 échelons (maquette 5). */
+/** Échelon d'un sport : l'échelon actuel, les totaux et le parcours de tous les échelons (maquette 5). */
 export function JourneyPage({ sport }: { sport: Sport }) {
   const data = useProgramData()
   const { theme, back, from, climb } = SPORTS[sport]
@@ -72,10 +72,11 @@ export function JourneyPage({ sport }: { sport: Sport }) {
 
 function Journey({ sport, totalXp, rank, reachedAt, totals }: Climb & { sport: Sport; totals: Total[] }) {
   const now = new Date()
-  const last = RANK_XP.length - 1
+  const levels = levelsOf(sport)
+  const last = levels.length - 1
   const text = (i: number) => {
-    if (i > rank) return `À ${fmt(RANK_XP[i])}${NBSP}XP`
-    if (i === rank) return `${fmt(totalXp)}${NBSP}XP · ${i === last ? 'Échelon maximal atteint' : `prochain à ${fmt(RANK_XP[i + 1])}${NBSP}XP`}`
+    if (i > rank) return `À ${fmt(levels[i])}${NBSP}XP`
+    if (i === rank) return `${fmt(totalXp)}${NBSP}XP · ${i === last ? 'Échelon maximal atteint' : `prochain à ${fmt(levels[i + 1])}${NBSP}XP`}`
     const at = reachedAt[i]
     return at ? `Atteint le ${shortDate(at, now)}` : 'Au départ'
   }
@@ -90,7 +91,7 @@ function Journey({ sport, totalXp, rank, reachedAt, totals }: Climb & { sport: S
           icon: <RankIcon sport={sport} rank={i} size={sport === 'musculation' ? SIZES[i] : SAME_SIZE} dim={i > rank} />,
         }))}
         current={rank}
-        share={rankShare(totalXp)}
+        share={rankShare(totalXp, sport)}
         reached="atteint"
       />
     </>

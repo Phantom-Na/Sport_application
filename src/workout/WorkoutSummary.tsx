@@ -24,7 +24,7 @@ function RankRing({ xp }: { xp: number }) {
       <span className="rank-dial">
         <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} fill="none" strokeWidth="13" aria-hidden="true">
           <circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="var(--track)" />
-          <circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="var(--bar)" strokeLinecap="round" strokeDasharray={`${rankShare(xp) * round} ${round}`} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
+          <circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="var(--bar)" strokeLinecap="round" strokeDasharray={`${rankShare(xp, 'musculation') * round} ${round}`} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
         </svg>
         {/* Saturne déborde de son diamètre avec ses anneaux. */}
         <Planet name={name} size={name === 'Saturne' ? 96 : 146} />

@@ -22,8 +22,13 @@ ce texte l'emporte.
 
 ## 3. Échelons et expérience
 
-Dans l'ordre : Départemental 3, 2, 1 ; Régional 3, 2, 1 ; National 2, National 1 ; Ligue 3, Ligue 2, Ligue 1 ; Ligue des
-champions. Un écusson par échelon : D3… L1, ★. Mêmes paliers que les autres sports (`RANK_XP`), expérience à part.
+Dans l'ordre : Départemental 6, 5, 4, 3, 2, 1 ; Régional 3, 2, 1 ; National 2, National 1 ; Ligue 3, Ligue 2, Ligue 1 ; Ligue des
+champions. Un écusson par échelon : D6… L1, ★. Expérience à part des autres sports.
+
+L'utilisateur a demandé après la publication : « Et pour le football je veux que tu rajoutes avant le départemental 3,
+départemental 4, 5 et 6 ». Quinze échelons donc, avec leurs propres paliers (`FOOTBALL_RANK_XP`) : 0, 200, 500, 1 000, 1 700,
+2 600, 3 700, 5 000, 6 600, 8 500, 10 700, 13 200, 16 000, 18 900, 22 000. Le sommet reste à 22 000 XP comme ailleurs : trois
+divisions de plus font des marches plus petites, pas une montée plus longue. Les séances déjà notées gardent leurs XP.
 
 - **+100** par match ou entraînement, une fois par jour comme en musculation et en course.
 - **+10** par but et par passe décisive, à chaque match.
@@ -48,7 +53,7 @@ champions. Un écusson par échelon : D3… L1, ★. Mêmes paliers que les autr
 | Football : semaine, « + Noter un match ou un entraînement », échelon, « Ta saison », séances | `#/programme/football` |
 | Noter ou modifier | `#/programme/football/noter` |
 | Bilan, avec « Nouvel échelon ! » quand la séance le fait franchir | `#/programme/football/fin` |
-| Échelon : l'actuel, les totaux (XP, matchs, entraînements), les 12 | `#/programme/echelon?sport=football` |
+| Échelon : l'actuel, les totaux (XP, matchs, entraînements), les 15 | `#/programme/echelon?sport=football` |
 
 « Ta saison » compte les matchs, victoires, buts et passes du 1er juillet au 30 juin et dit laquelle (« 2026-2027 ») : les
 chiffres repartent de zéro en juillet, la liste et l'expérience restent.

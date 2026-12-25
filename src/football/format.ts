@@ -3,7 +3,7 @@ import type { Football } from '../db/types'
 import { NBSP } from '../lib/text'
 import type { Week } from '../running/WeekLine'
 import { fmt, plural } from '../workout/format'
-import { RANK_XP, WEEK_XP, rankOf } from '../workout/progress'
+import { FOOTBALL_RANK_XP, WEEK_XP, rankOf } from '../workout/progress'
 
 type Match = NonNullable<Football['match']>
 
@@ -44,7 +44,7 @@ export function footballWeekText(days: number, goal: number, earned: boolean): s
 
 /** « 2 240 XP · prochain à 2 800 » */
 export function nextRankText(xp: number): string {
-  const next = RANK_XP[rankOf(xp) + 1]
+  const next = FOOTBALL_RANK_XP[rankOf(xp, FOOTBALL_RANK_XP) + 1]
   return `${fmt(xp)}${NBSP}XP · ${next === undefined ? 'échelon maximal' : `prochain à ${fmt(next)}`}`
 }
 

@@ -5,7 +5,7 @@ import { OutingDone, useOuting } from '../running/OutingDone'
 import { XpCard } from '../running/XpCard'
 import { plural } from '../workout/format'
 import { NewRank } from '../workout/NewRank'
-import { SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
+import { SESSION_XP, WEEK_XP } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
 import { GOAL_XP, daysPlayed, footballProgress, weekBonusWon, type FootballGain } from './football'
 import { footballWeek, footballWeekText, outcome, scoreText } from './format'
@@ -38,7 +38,7 @@ export function FootballDonePage({ params }: { params: URLSearchParams }) {
   const { outing, outings, others, isToday, day, thisWeek } = done
   const { totalXp, rank, gains } = footballProgress(outings)
   const gain = gains.get(outing.id)!
-  const before = rankOf(footballProgress(others).totalXp)
+  const before = footballProgress(others).rank
   const days = daysPlayed(outings, outing.date)
   const won = weekBonusWon(outings, outing.date)
   // Une semaine passée garde l'objectif d'alors.

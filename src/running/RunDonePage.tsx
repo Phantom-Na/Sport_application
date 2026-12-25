@@ -1,7 +1,6 @@
 import { ROUTES } from '../app/router'
 import { NBSP } from '../lib/text'
 import { NewRank } from '../workout/NewRank'
-import { rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
 import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, kmNumber } from './format'
 import { BeatenRecords, OutingDone, kmWeekOf, useOuting } from './OutingDone'
@@ -16,7 +15,7 @@ export function RunDonePage({ params }: { params: URLSearchParams }) {
   const { meters, goalKm, week } = kmWeekOf(done)
   const { totalXp, rank, gains } = runProgress(runs)
   const gain = gains.get(run.id)!
-  const before = rankOf(runProgress(others).totalXp)
+  const before = runProgress(others).rank
   const earned = weekBonus(runs, run.date)
   return (
     <OutingDone

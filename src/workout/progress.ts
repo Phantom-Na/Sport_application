@@ -4,29 +4,31 @@ import { addDays, toLocalDateKey, weekStartKey } from '../lib/dates'
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
 export type PlanetName = (typeof PLANETS)[number]
 
-/** XP cumulée pour atteindre chacun des 12 échelons, la même pour tous les sports. */
+/** XP cumulée pour atteindre chacun des 12 échelons d'un sport. */
 export const RANK_XP: readonly number[] = [0, 400, 1000, 1800, 2800, 4000, 5500, 7500, 10000, 13000, 17000, 22000]
+/** Le football a 15 divisions : des marches plus petites, jusqu'au même sommet. */
+export const FOOTBALL_RANK_XP: readonly number[] = [0, 200, 500, 1000, 1700, 2600, 3700, 5000, 6600, 8500, 10700, 13200, 16000, 18900, 22000]
 
 export const SESSION_XP = 100
 export const WEEK_XP = 100
 export const RECORD_XP = 10
 
-export function rankOf(xp: number): number {
+export function rankOf(xp: number, levels = RANK_XP): number {
   let rank = 0
-  for (let i = 0; i < RANK_XP.length; i++) if (xp >= RANK_XP[i]) rank = i
+  for (let i = 0; i < levels.length; i++) if (xp >= levels[i]) rank = i
   return rank
 }
 
 /** Monte les échelons gain après gain, du plus ancien au plus récent. */
-export function climb(steps: { at: string; xp: number }[]): Climb {
-  const reachedAt: (string | null)[] = RANK_XP.map(() => null)
+export function climb(steps: { at: string; xp: number }[], levels = RANK_XP): Climb {
+  const reachedAt: (string | null)[] = levels.map(() => null)
   let totalXp = 0
   for (const { at, xp } of steps) {
-    const before = rankOf(totalXp)
+    const before = rankOf(totalXp, levels)
     totalXp += xp
-    for (let i = before + 1; i <= rankOf(totalXp); i++) reachedAt[i] = at
+    for (let i = before + 1; i <= rankOf(totalXp, levels); i++) reachedAt[i] = at
   }
-  return { totalXp, rank: rankOf(totalXp), reachedAt }
+  return { totalXp, rank: rankOf(totalXp, levels), reachedAt }
 }
 
 /** Lundi (date locale AAAA-MM-JJ) de la semaine contenant l'instant `iso`. */

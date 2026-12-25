@@ -32,11 +32,13 @@ describe('expérience', () => {
   })
 
   test('échelon, jour où il est atteint, matchs et entraînements ; une séance retirée fait redescendre', () => {
-    const list = [training(8), training(10), match(13, 2, 0)]
+    const list = [training(8), training(10), match(13, 2, 0), training(15)]
     const { totalXp, rank, reachedAt, matches, trainings } = footballProgress(list)
-    expect([totalXp, rank, matches, trainings]).toEqual([400, 1, 1, 2])
-    expect(reachedAt[1]).toBe(new Date('2026-12-13T15:00:00').toISOString())
-    expect(footballProgress(list.slice(1)).rank).toBe(0)
+    expect([totalXp, rank, matches, trainings]).toEqual([500, 2, 1, 3])
+    expect(reachedAt.slice(1, 3)).toEqual([list[1], list[3]].map((f) => new Date(`${f.date}T${f.time}:00`).toISOString()))
+    expect(footballProgress(list.slice(1)).rank).toBe(1)
+    // Quinze divisions, à leurs propres paliers.
+    expect(reachedAt).toHaveLength(15)
     expect(footballProgress([])).toMatchObject({ totalXp: 0, rank: 0, matches: 0, trainings: 0 })
   })
 })

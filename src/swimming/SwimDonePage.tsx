@@ -4,7 +4,6 @@ import { BeatenRecords, OutingDone, kmWeekOf, useOuting } from '../running/Outin
 import { KmXpCard } from '../running/XpCard'
 import { fmt, formatMeters } from '../workout/format'
 import { NewRank } from '../workout/NewRank'
-import { rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
 import { SWIM_RECORD_NAMES, formatSwimRecord, swimBonusLine } from './format'
 import { MIN_COUNTED_SWIM, paceOf100, swimProgress, swimWeekBonus } from './swims'
@@ -17,7 +16,7 @@ export function SwimDonePage({ params }: { params: URLSearchParams }) {
   const { meters, goalKm, week } = kmWeekOf(done)
   const { totalXp, rank, gains } = swimProgress(swims)
   const gain = gains.get(swim.id)!
-  const before = rankOf(swimProgress(others).totalXp)
+  const before = swimProgress(others).rank
   const earned = swimWeekBonus(swims, swim.date)
   return (
     <OutingDone

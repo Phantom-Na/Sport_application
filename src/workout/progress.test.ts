@@ -1,4 +1,4 @@
-import { computeProgress, rankOf, recordFlags, weekDays, weekKey, weekSessions, isBetter } from './progress'
+import { FOOTBALL_RANK_XP, RANK_XP, computeProgress, rankOf, recordFlags, weekDays, weekKey, weekSessions, isBetter } from './progress'
 import { at, kg, w } from './testWorkouts'
 
 test('seuils des échelons', () => {
@@ -7,6 +7,7 @@ test('seuils des échelons', () => {
   expect(rankOf(400)).toBe(1)
   expect(rankOf(5500)).toBe(6)
   expect(rankOf(99999)).toBe(11)
+  expect([199, 200, 999, 1000, 22_000].map((xp) => rankOf(xp, FOOTBALL_RANK_XP))).toEqual([0, 1, 2, 3, 14])
 })
 
 test('séance terminée +100 ; incomplète 0 ; deuxième terminée le même jour 0 (records comptés)', () => {
@@ -117,4 +118,12 @@ test('weekDays : du lundi au dimanche, jours comptés et aujourd’hui', () => {
   expect(days.filter((d) => d.counted).map((d) => d.key)).toEqual(['2026-12-07', '2026-12-09'])
   expect(days.filter((d) => d.today).map((d) => d.key)).toEqual(['2026-12-13'])
   expect(weekSessions(list, new Date(2026, 11, 13, 23, 30))).toBe(2)
+})
+
+test('paliers : toujours plus hauts, des marches toujours plus grandes, et le même sommet partout', () => {
+  for (const levels of [RANK_XP, FOOTBALL_RANK_XP]) {
+    const steps = levels.slice(1).map((xp, i) => xp - levels[i])
+    expect(steps).toEqual([...steps].sort((a, b) => a - b))
+    expect([levels[0], levels.at(-1)]).toEqual([0, 22_000])
+  }
 })

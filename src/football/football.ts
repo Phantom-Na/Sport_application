@@ -2,7 +2,7 @@ import type { Football } from '../db/types'
 import { weekStartKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { runsInOrder, startOf } from '../running/runs'
-import { SESSION_XP, WEEK_XP, climb, type Climb } from '../workout/progress'
+import { FOOTBALL_RANK_XP, SESSION_XP, WEEK_XP, climb, type Climb } from '../workout/progress'
 import type { FootballInput } from './footballRepo'
 
 /** Pour chaque but et chaque passe décisive. */
@@ -42,7 +42,7 @@ export function footballProgress(list: Football[]): Climb & { gains: Map<string,
   const gains = footballGains(list)
   const steps = runsInOrder(list).map((f) => ({ at: startOf(f).toISOString(), xp: gains.get(f.id)!.xp }))
   const matches = list.filter((f) => f.match).length
-  return { ...climb(steps), gains, matches, trainings: list.length - matches }
+  return { ...climb(steps, FOOTBALL_RANK_XP), gains, matches, trainings: list.length - matches }
 }
 
 /** Jours joués dans la semaine (lundi–dimanche) du jour donné. */

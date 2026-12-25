@@ -23,14 +23,14 @@ const open = async (list: Football[], query: string) => {
 }
 
 test('un match juste enregistré : le score, les chiffres, l’expérience ligne par ligne, l’échelon et la semaine', async () => {
-  const list = [training(22), match(24, 3, 1, 2, 1, { id: 'm', feeling: 'dur' })]
+  const list = [training(8), training(22), match(24, 3, 1, 2, 1, { id: 'm', feeling: 'dur' })]
   expect(await open(list, 'id=m&nouveau=1&retour=%2Faujourdhui')).toHaveTextContent('Match enregistré')
   expect(plain(screen.getByRole('group', { name: 'Ton match' }))).toBe('3 – 1gagné90min2buts1passe')
   expect(screen.getByText('Ressenti : dur')).toBeInTheDocument()
   expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+230 XPMatch joué+1002 buts+201 passe décisive+10Objectif de la semaine : 2 séances+100')
-  expect(screen.getByText('330 XP · encore 70 XP avant Départemental 2')).toBeInTheDocument()
+  expect(screen.getByText('430 XP · encore 70 XP avant Départemental 4')).toBeInTheDocument()
   // Le chiffre d'une division ne passe pas seul à la ligne.
-  expect(document.body.textContent).toContain('avant Départemental\u00a02')
+  expect(document.body.textContent).toContain('avant Départemental\u00a04')
   expect(region('Ta semaine')).toBe('2 séances sur 2 cette semaineBonus de la semaine gagné (+100 XP)')
   expect(screen.queryByRole('dialog')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
@@ -63,13 +63,13 @@ test('deuxième séance du jour, un match sans but ni passe : on n’en parle pa
 })
 
 describe('nouvel échelon', () => {
-  const before = [training(8), training(10)]
+  const before = [training(8), training(10), training(15)]
 
   test('la fête, une seule fois', async () => {
     await open([...before, match(24, 2, 1, 0, 0, { id: 'm' })], 'id=m&nouveau=1')
     const party = screen.getByRole('dialog', { name: 'Nouvel échelon !' })
-    expect(party.textContent).toContain('Départemental\u00a01, dans')
-    expect(plain(party)).toContain('Départemental 2Échelon 2 sur 12Tu as passé le cap des 400 XP.Prochain échelon : Départemental 1, dans 600 XP.')
+    expect(party.textContent).toContain('Départemental\u00a03, dans')
+    expect(plain(party)).toContain('Départemental 4Échelon 3 sur 15Tu as passé le cap des 500 XP.Prochain échelon : Départemental 3, dans 500 XP.')
     await userEvent.click(within(party).getByRole('button', { name: 'Continuer' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))

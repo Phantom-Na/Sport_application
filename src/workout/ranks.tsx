@@ -1,6 +1,6 @@
 import { Crest } from '../football/Crest'
 import { Planet } from './Planet'
-import { PLANETS } from './progress'
+import { FOOTBALL_RANK_XP, PLANETS, RANK_XP } from './progress'
 
 export type Sport = 'musculation' | 'course' | 'natation' | 'football'
 
@@ -38,6 +38,9 @@ const SEA_ANIMALS = [
 
 /** Les échelons du football : les divisions françaises, et leur écusson. */
 const DIVISIONS = [
+  ['Départemental 6', 'D6'],
+  ['Départemental 5', 'D5'],
+  ['Départemental 4', 'D4'],
   ['Départemental 3', 'D3'],
   ['Départemental 2', 'D2'],
   ['Départemental 1', 'D1'],
@@ -52,13 +55,16 @@ const DIVISIONS = [
   ['Ligue des champions', ''],
 ] as const
 
-/** Les 12 échelons de chaque sport, atteints aux mêmes XP (`RANK_XP`). */
+/** Les échelons de chaque sport, du premier au dernier. */
 export const RANK_NAMES: Record<Sport, readonly string[]> = {
   musculation: PLANETS,
   course: ANIMALS.map(([name]) => name),
   natation: SEA_ANIMALS.map(([name]) => name),
   football: DIVISIONS.map(([name]) => name),
 }
+
+/** L'XP qu'il faut pour chacun d'eux. */
+export const levelsOf = (sport: Sport) => (sport === 'football' ? FOOTBALL_RANK_XP : RANK_XP)
 
 /** Le sport d'une adresse (`?sport=`) ; la musculation si elle n'en dit rien. */
 export const sportOf = (param: string | null): Sport => (Object.keys(RANK_NAMES) as Sport[]).find((sport) => sport === param) ?? 'musculation'

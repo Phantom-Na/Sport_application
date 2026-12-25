@@ -11,7 +11,7 @@ const days = (n: number) => Array.from({ length: n }, (_, i) => training(`s${i}`
 const LIST = [match('a', '2026-12-01', 12, 10, 7, 5, { feeling: 'normal' }), training('b', '2026-12-05', { feeling: 'facile', minutes: 120 }), match('today', '2026-12-10', 24, 19, 11, 13, { feeling: 'dur' })]
 
 test('noter un match depuis le Journal, changer d’échelon, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
-  await open(page, 390, { football: [training('o1', '2026-12-01'), training('o2', '2026-12-03')] })
+  await open(page, 390, { football: [training('o1', '2026-12-01')] })
   await note(page, 'Football')
   await page.getByLabel('Temps de jeu en minutes').fill('90')
   await page.getByLabel('Buts de ton équipe').fill('3')
@@ -21,7 +21,7 @@ test('noter un match depuis le Journal, changer d’échelon, revenir au Journal
   await expect(page.getByLabel('Départ')).toHaveValue('17:30')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   const party = page.getByRole('dialog', { name: 'Nouvel échelon !' })
-  await expect(party).toContainText('Départemental 2')
+  await expect(party).toContainText('Départemental 5')
   await party.getByRole('button', { name: 'Continuer' }).click()
 
   await page.goBack()
@@ -31,7 +31,7 @@ test('noter un match depuis le Journal, changer d’échelon, revenir au Journal
   await expect(page.locator('.line', { has: tile }).locator('.line-time')).toHaveText('17:30')
   await tile.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Match du 10 décembre' })).toBeVisible()
-  expect([await count(page, 'football'), await count(page, 'runs')]).toEqual([3, 0])
+  expect([await count(page, 'football'), await count(page, 'runs')]).toEqual([2, 0])
 })
 
 test('corriger un match en entraînement, puis le supprimer', async ({ page }) => {
@@ -79,9 +79,9 @@ for (const width of [320, 390]) {
 
   test(`à ${width} px, le nom de la division en cours tient sur une ligne avec son numéro`, async ({ page }) => {
     for (const [football, name] of [
-      [[], 'Départemental 3'],
-      [[training('o1', '2026-11-25'), training('o2', '2026-11-26'), training('o3', '2026-12-01')], 'Départemental 2'],
-      [days(9), 'Départemental 1'],
+      [[], 'Départemental 6'],
+      [[training('o1', '2026-11-25'), training('o2', '2026-12-01')], 'Départemental 5'],
+      [days(9), 'Départemental 3'],
     ] as const) {
       await open(page, width, { football: [...football] }, '#/programme/echelon?sport=football')
       const row = page.locator('.journey > li.current')
@@ -99,9 +99,9 @@ for (const width of [320, 390]) {
   })
 
   test(`à ${width} px, la fête des divisions au nom long tient dans l’écran`, async ({ page }) => {
-    // Tout juste 400 XP, puis tout juste 22 000 : « Départemental 2 » et « Ligue des champions ».
+    // Tout juste 200 XP, puis tout juste 22 000 : « Départemental 5 » et « Ligue des champions ».
     for (const [football, name] of [
-      [[training('o1', '2026-12-01'), training('o2', '2026-12-03'), training('new', '2026-12-10')], 'Départemental 2'],
+      [[training('o1', '2026-12-01'), training('new', '2026-12-10')], 'Départemental 5'],
       [[...days(189), match('new', '2026-12-10', 30, 0, 20, 10)], 'Ligue des champions'],
     ] as const) {
       await open(page, width, { football: [...football] }, '#/programme/football/fin?id=new&nouveau=1')
