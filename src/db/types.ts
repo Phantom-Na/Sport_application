@@ -248,7 +248,7 @@ export interface Workout {
 }
 /** Objectifs de la semaine : séances de musculation, kilomètres de course et de vélo. */
 export interface ProgramSetting {
-  key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm'
+  key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm' | 'weeklySwimKm'
   value: number
 }
 export type RunFeeling = 'facile' | 'normal' | 'dur'
@@ -268,6 +268,11 @@ export interface Run {
 export interface Ride extends Run {
   /** Mètres grimpés (dénivelé positif), s'il y en a. */
   climb?: number
+}
+/** Séance de natation, notée comme une course. */
+export interface Swim extends Run {
+  /** En mer ou en lac ; absent : en piscine. */
+  openWater?: true
 }
 /** Exercice créé par l'utilisateur (identifiant `perso:<uuid>`). */
 export interface CustomExercise {

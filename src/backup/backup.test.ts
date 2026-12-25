@@ -1,4 +1,5 @@
 import { db } from '../db/db'
+import type { Swim } from '../db/types'
 import type { ProgramSession, Supplement, SupplementIntake, Workout } from '../db/types'
 import { resetDb } from '../test/resetDb'
 import { backupFileName, exportAll, importReplaceAll, isBackupOverdue, parseBackup, type BackupFile } from './backup'
@@ -89,7 +90,7 @@ test('la sauvegarde contient séances-modèles, séances et objectif', async () 
   await db.workouts.add(workout)
   await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(9)
+  expect(b.schemaVersion).toBe(10)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.programSessions.toArray()).toEqual([session])
@@ -168,7 +169,7 @@ test('la sauvegarde emporte les journées types', async () => {
   }
   await db.dayTemplates.add(day)
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(9)
+  expect(b.schemaVersion).toBe(10)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.dayTemplates.toArray()).toEqual([day])
@@ -185,7 +186,7 @@ test('une sauvegarde de version 4 se restaure sans journée type', async () => {
 test('la sauvegarde emporte l’eau', async () => {
   await db.water.put({ date: '2026-12-13', ml: 1250 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(9)
+  expect(b.schemaVersion).toBe(10)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.water.toArray()).toEqual([{ date: '2026-12-13', ml: 1250 }])
@@ -204,7 +205,7 @@ test('la sauvegarde emporte les mesures, les photos et leurs images', async () =
   await db.photos.add({ id: 'p1', date: '2026-12-12', pose: 'face', thumb: 'data:image/jpeg;base64,PETIT', bytes: 27 })
   await db.photoFiles.add({ id: 'p1', data: 'data:image/jpeg;base64,GRAND' })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(9)
+  expect(b.schemaVersion).toBe(10)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.measurements.toArray()).toEqual([{ id: 'm1', date: '2026-12-12', cm: { bras: 36.5, taille: 82 } }])
@@ -230,7 +231,7 @@ test('la sauvegarde emporte les courses et leur objectif', async () => {
   await db.runs.add(run)
   await db.programSettings.put({ key: 'weeklyRunKm', value: 15 })
   const b = parseBackup(JSON.stringify(await exportAll(new Date())))
-  expect(b.schemaVersion).toBe(9)
+  expect(b.schemaVersion).toBe(10)
   await resetDb()
   await importReplaceAll(b)
   expect(await db.runs.toArray()).toEqual([run])
@@ -263,4 +264,25 @@ test('une sauvegarde de version 8 se restaure avec ses courses, sans sortie à v
   await importReplaceAll(parseBackup(JSON.stringify(v8)))
   expect(await db.runs.toArray()).toEqual([run])
   expect(await db.rides.count()).toBe(0)
+})
+
+const swim: Swim = { id: 'n1', date: '2026-12-24', time: '12:15', meters: 1800, seconds: 2304, openWater: true, weeklyGoalKm: 4 }
+
+test('la sauvegarde emporte la natation et son objectif', async () => {
+  await db.swims.add(swim)
+  await db.programSettings.put({ key: 'weeklySwimKm', value: 4 })
+  const b = parseBackup(JSON.stringify(await exportAll(new Date())))
+  await resetDb()
+  await importReplaceAll(b)
+  expect(await db.swims.toArray()).toEqual([swim])
+  expect(await db.programSettings.get('weeklySwimKm')).toEqual({ key: 'weeklySwimKm', value: 4 })
+})
+
+test('une sauvegarde de version 9 se restaure avec ses courses et ses sorties, sans natation', async () => {
+  await db.swims.add(swim)
+  const v9 = { format: 'sport-backup', schemaVersion: 9, exportedAt: '2026-12-25T10:00:00.000Z', data: { runs: [run], rides: [ride] } }
+  await importReplaceAll(parseBackup(JSON.stringify(v9)))
+  expect(await db.runs.toArray()).toEqual([run])
+  expect(await db.rides.toArray()).toEqual([ride])
+  expect(await db.swims.count()).toBe(0)
 })
