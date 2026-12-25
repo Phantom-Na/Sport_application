@@ -39,3 +39,11 @@ test('retour vers le jour affiché et roue des réglages', async () => {
     `#/reglages?retour=${encodeURIComponent('/aujourdhui/semaine?d=2026-12-03')}`,
   )
 })
+
+test('aujourd’hui s’ouvre sans date dans l’adresse : l’appli laissée ouverte la nuit montre le nouveau jour', async () => {
+  vi.useFakeTimers({ now: new Date(2026, 11, 3, 21), toFake: ['Date'] })
+  render(<WeekPage endDate="2026-12-03" />)
+  expect(await screen.findByRole('link', { name: /^jeu\. 3/ })).toHaveAttribute('href', '#/aujourdhui')
+  expect(screen.getByRole('link', { name: /^mer\. 2/ })).toHaveAttribute('href', '#/aujourdhui?d=2026-12-02')
+  vi.useRealTimers()
+})

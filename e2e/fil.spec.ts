@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR' })
+test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR', hasTouch: true })
 
 const DAY = '2026-12-10' // un jeudi
 const at = (day: number, time: string) => new Date(`2026-12-${String(day).padStart(2, '0')}T${time}:00+01:00`).toISOString()
@@ -30,7 +30,7 @@ const DATA = {
   workouts: [workout('w1', PECS, 1, 60), workout('w2', DOS, 8, 50)],
 }
 
-async function openHome(page: Page, width: number) {
+async function openHome(page: Page, width: number, more: Partial<Record<keyof typeof DATA, unknown[]>> = {}) {
   await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
   await page.clock.setFixedTime(new Date(at(10, '16:00')))
   await page.goto('./')
@@ -48,7 +48,7 @@ async function openHome(page: Page, width: number) {
       tx.onerror = () => ko(tx.error)
     })
     db.close()
-  }, DATA)
+  }, { ...DATA, ...more })
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Compléments', exact: true })).toBeVisible()
 }
@@ -122,3 +122,72 @@ test('commencer la séance depuis le Journal, la finir, la rouvrir et revenir au
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Jeudi 10 décembre' })).toBeVisible()
 })
+
+/** Deux touchers rapides au même point de l'écran, comme un doigt : le second tombe sur ce qui vient d'arriver là. */
+async function doubleTap(page: Page, x: number, y: number) {
+  await page.touchscreen.tap(x, y)
+  await page.waitForTimeout(170)
+  await page.touchscreen.tap(x, y)
+  await page.waitForTimeout(450)
+}
+const middle = async (page: Page, selector: string, nth = 0) => {
+  const b = (await page.locator(selector).nth(nth).boundingBox())!
+  return [b.x + b.width / 2, b.y + b.height / 2] as const
+}
+const stored = (page: Page, table: string) =>
+  page.evaluate(async (table) => {
+    const db: IDBDatabase = await new Promise((ok) => {
+      const r = indexedDB.open('sport')
+      r.onsuccess = () => ok(r.result)
+    })
+    const rows = await new Promise<any[]>((ok) => {
+      const r = db.transaction(table).objectStore(table).getAll()
+      r.onsuccess = () => ok(r.result)
+    })
+    db.close()
+    return rows
+  }, table)
+
+test('toucher les calories restantes ouvre puis referme la tuile du haut', async ({ page }) => {
+  await openHome(page, 390)
+  const [x, y] = await middle(page, '.calories-left strong')
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByLabel('Dépense totale du jour (kcal)')).toBeVisible()
+  await page.getByLabel('Dépense totale du jour (kcal)').click()
+  await expect(page.getByLabel('Dépense totale du jour (kcal)')).toBeFocused()
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByLabel('Dépense totale du jour (kcal)')).toHaveCount(0)
+})
+
+test('double toucher sur un complément : lui seul est coché, puis lui seul est décoché', async ({ page }) => {
+  const supplements = ['Créatine', 'Magnésium', 'Oméga 3'].map((name, order) => ({ id: `s${order}`, name, order }))
+  await openHome(page, 390, { supplements, supplementIntakes: [] })
+  await doubleTap(page, ...(await middle(page, 'label.supp-row', 1)))
+  expect((await stored(page, 'supplementIntakes')).map((i) => i.name)).toEqual(['Magnésium'])
+
+  await page.getByRole('checkbox', { name: 'Créatine pris' }).click()
+  await expect(page.locator('section[aria-label="Compléments pris"] label')).toHaveCount(2)
+  await page.waitForTimeout(450)
+  await doubleTap(page, ...(await middle(page, 'section[aria-label="Compléments pris"] label', 0)))
+  expect(await stored(page, 'supplementIntakes')).toHaveLength(1)
+})
+
+for (const scroll of [0, 100, 150]) {
+  test(`double toucher sur « Commencer » (page descendue de ${scroll} px) : la séance s'ouvre intacte`, async ({ page }) => {
+    await openHome(page, 390)
+    // L'écran de séance déjà chargé, il s'affiche aussitôt.
+    await page.getByRole('link', { name: 'Programme' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Programme' })).toBeVisible()
+    await page.getByRole('link', { name: 'Journal' }).click()
+    const start = page.getByRole('button', { name: 'Commencer' })
+    await expect(start).toBeVisible()
+    await page.waitForTimeout(450)
+    await page.evaluate((y) => window.scrollTo(0, y), scroll)
+    const b = (await start.boundingBox())!
+    await doubleTap(page, b.x + b.width / 2, b.y + b.height / 2)
+    await expect(page.getByRole('heading', { level: 1, name: PECS.name })).toBeVisible()
+    const running = (await stored(page, 'workouts')).filter((w) => w.status === 'en-cours')
+    expect(running).toHaveLength(1)
+    expect(running[0].exercises.map((e: any) => [e.exerciseId, e.sets.length, e.unavailable ?? false])).toEqual([['bench-press', 0, false], ['dips', 0, false]])
+  })
+}

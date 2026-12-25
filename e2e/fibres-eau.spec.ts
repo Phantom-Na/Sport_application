@@ -33,7 +33,8 @@ test('lentilles au déjeuner : fibres, eau, puis détail du jour avec le fer en 
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
   await page.getByRole('button', { name: 'Terminé' }).click()
 
-  await page.getByRole('button', { name: 'Détails de la journée' }).click()
+  // En haut à gauche : sans cible, le lien « Définis ta cible » occupe le milieu de la tuile.
+  await page.getByRole('button', { name: 'Détails de la journée' }).click({ position: { x: 20, y: 20 } })
   await expect(page.locator('.fiber-line')).toHaveText(/^Fibres \d+ \/ 30 g$/)
   const water = page.getByTestId('water-amount')
   await page.getByRole('button', { name: '+ 25 cl' }).click()
@@ -73,7 +74,7 @@ test('détail du jour à 320 px : un total à 4 chiffres ne chevauche ni le nom 
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
   await page.getByRole('button', { name: 'Terminé' }).click()
 
-  await page.getByRole('button', { name: 'Détails de la journée' }).click()
+  await page.getByRole('button', { name: 'Détails de la journée' }).click({ position: { x: 20, y: 20 } })
   await page.getByRole('link', { name: 'Détail du jour ›' }).click()
   const potassium = page.locator('li.detail-row', { has: page.locator('.detail-name', { hasText: /^Potassium\*?$/ }) })
   await expect(potassium.locator('.detail-amount')).toHaveText(/^\d\s\d{3} \/ 3\s500 mg$/)

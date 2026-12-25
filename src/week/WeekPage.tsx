@@ -3,6 +3,7 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { fmtInt } from '../journal/format'
 import { addDays, toLocalDateKey, weekdayMondayFirst } from '../lib/dates'
+import { useNow } from '../lib/useNow'
 import { useTargets } from '../profile/profileRepo'
 import { loadWeek } from './weekSummary'
 
@@ -19,14 +20,18 @@ function MiniBar({ value, target, className = '' }: { value: number; target: num
   )
 }
 
+/** Le Journal d'un jour ; aujourd'hui sans date, pour qu'une appli laissée ouverte la nuit montre le nouveau jour. */
+const dayLink = (date: string, today: string) => (date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`)
+
 export function WeekPage({ endDate }: { endDate: string }) {
   const days = useLiveQuery(() => loadWeek(endDate), [endDate])
   const targets = useTargets()
+  const today = toLocalDateKey(useNow())
   const loggedCount = days?.filter((d) => d.logged).length ?? 0
 
   return (
     <main className="page">
-      <BackLink to={endDate === toLocalDateKey(new Date()) ? ROUTES.today : `${ROUTES.today}?d=${endDate}`} />
+      <BackLink to={dayLink(endDate, today)} />
       <PageHeader title="7 derniers jours" from={`${ROUTES.week}?d=${endDate}`} />
       <p className="muted">
         Du {dayLabel(addDays(endDate, -6))} au {dayLabel(endDate)} · {loggedCount}/7 jours notés
@@ -34,7 +39,7 @@ export function WeekPage({ endDate }: { endDate: string }) {
       <ul className="list week-list">
         {days?.map((d) => (
           <li key={d.date}>
-            <a className="week-day" href={`#${ROUTES.today}?d=${d.date}`}>
+            <a className="week-day" href={`#${dayLink(d.date, today)}`}>
               <span className="week-day-name">{dayLabel(d.date)}</span>
               {d.logged ? (
                 <span className="week-day-values">

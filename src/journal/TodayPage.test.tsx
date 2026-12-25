@@ -358,3 +358,22 @@ describe("aujourd'hui", () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Samedi 21 novembre' })).toBeInTheDocument()
   })
 })
+
+test('revenir sur le jour d’un repas créé plus tôt ne fait plus défiler la page jusqu’à lui', async () => {
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  try {
+    render(<TodayPage />)
+    await userEvent.click(await screen.findByRole('button', { name: '+ Nouveau repas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Collation' }))
+    await mealTile('Collation')
+    expect(scroll).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Jour précédent' }))
+    await vi.waitFor(() => expect(screen.queryByRole('heading', { name: 'Collation' })).toBeNull())
+    await userEvent.click(screen.getByRole('button', { name: 'Jour suivant' }))
+    await mealTile('Collation')
+    expect(scroll).toHaveBeenCalledTimes(1)
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  }
+})

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Meal } from '../db/types'
 import { SettingsButton } from '../app/nav'
@@ -74,6 +74,8 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   // Repas ouverts, et le dernier créé, à amener à l'écran.
   const [openMeals, setOpenMeals] = useState<ReadonlySet<string>>(new Set())
   const [created, setCreated] = useState<{ id: string; at: number }>()
+  // Revenir plus tard sur ce jour ne fait pas défiler la page jusqu'à lui.
+  useEffect(() => setCreated(undefined), [date])
   // Le second toucher d'un double toucher sur « + Ajouter » ne crée pas un second repas…
   const [, runCreate] = useInFlight(TAP_GUARD_MS)
   const toggleMeal = (id: string) => {
