@@ -26,7 +26,8 @@ export interface TodayExtensions {
   /** Le « + » d'une tuile de repas fermée. */
   mealQuickAdd?: (meal: Meal) => ReactNode
   mealMenuExtra?: (meal: Meal) => ReactNode
-  newMealExtra?: (ctx: { date: string; time: string; done: () => void }) => ReactNode
+  /** `done(id)` ferme le formulaire et amène à l'écran le repas ajouté, déjà rempli : sa tuile reste fermée. */
+  newMealExtra?: (ctx: { date: string; time: string; done: (created: string) => void }) => ReactNode
   /** Actions sur la journée entière, sous « + Nouveau repas ». */
   dayActions?: (ctx: { date: string; hasFood: boolean }) => ReactNode
 }
@@ -230,7 +231,14 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
             setAdding(false)
             if (id) showCreated(id)
           }}
-          extra={ext.newMealExtra?.({ date, time: defaultTime, done: () => setAdding(false) })}
+          extra={ext.newMealExtra?.({
+            date,
+            time: defaultTime,
+            done: (id) => {
+              setAdding(false)
+              setCreated({ id, at: performance.now() })
+            },
+          })}
         />
       ) : (
         <button className="primary add-meal" onClick={() => setAdding(true)}>

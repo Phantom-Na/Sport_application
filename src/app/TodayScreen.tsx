@@ -34,10 +34,7 @@ export function TodayScreen() {
               <h3>Ou un repas enregistré</h3>
               <SavedMealPicker
                 meals={saved}
-                onPick={async (m) => {
-                  await addSavedMealAsNewMeal(m.id, date, time)
-                  done()
-                }}
+                onPick={async (m) => done(await addSavedMealAsNewMeal(m.id, date, time))}
               />
             </>
           ),

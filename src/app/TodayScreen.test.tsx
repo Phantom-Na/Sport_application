@@ -101,3 +101,23 @@ describe('double toucher', () => {
     expect(await db.entries.count()).toBe(1)
   })
 })
+
+test('un repas ajouté depuis les repas enregistrés est amené à l’écran, tuile fermée', async () => {
+  const scrolled: Element[] = []
+  Element.prototype.scrollIntoView = function () {
+    scrolled.push(this)
+  }
+  try {
+    const per100 = { kcal: 390, protein: 80, carbs: 6, fat: 5 }
+    await db.savedMeals.put({ id: 's1', name: 'Petit-déj habituel', items: [{ foodRef: 'custom:w', foodName: 'Whey', grams: 30, per100 }] })
+    render(<TodayScreen />)
+    await userEvent.click(await screen.findByRole('button', { name: '+ Nouveau repas' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Petit-déj habituel' }))
+    await vi.waitFor(() => expect(scrolled).toHaveLength(1))
+    const toggle = screen.getByRole('button', { name: 'Petit-déj habituel' })
+    expect(scrolled).toEqual([toggle.closest('section')])
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  }
+})

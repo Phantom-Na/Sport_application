@@ -26,6 +26,7 @@ const DATA = {
   supplements: [{ id: 'cr', name: 'Créatine', dose: '5 g', order: 0 }, { id: 'mv', name: 'Multivitamines et minéraux complet', dose: '2 gélules', order: 1 }],
   supplementIntakes: [{ id: `${DAY}|cr`, date: DAY, supplementId: 'cr', name: 'Créatine', dose: '5 g', takenAt: Date.parse(at(10, '08:00')) }],
   water: [{ date: DAY, ml: 1250 }],
+  savedMeals: [],
   programSessions: [PECS, DOS],
   workouts: [workout('w1', PECS, 1, 60), workout('w2', DOS, 8, 50)],
 }
@@ -97,6 +98,18 @@ for (const width of [320, 390]) {
     await expect(page.locator('section.meal')).toHaveCount(3)
   })
 }
+
+test('un repas enregistré ajouté le matin apparaît à l’écran, même quand le fil est long', async ({ page }) => {
+  const savedMeals = [{ id: 's1', name: 'Petit-déj habituel', items: [{ foodRef: 'custom:a', foodName: 'Avoine', grams: 80, per100 }] }]
+  await openHome(page, 320, { savedMeals })
+  await page.clock.setFixedTime(new Date(at(10, '06:30')))
+  await page.reload()
+  await page.getByRole('button', { name: '+ Nouveau repas' }).click()
+  await page.getByRole('button', { name: 'Petit-déj habituel' }).click()
+  const tile = page.locator('section.meal', { has: page.getByRole('button', { name: 'Petit-déj habituel' }) })
+  await expect(tile).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.line', { has: tile }).locator('.line-time')).toHaveText('06:30')
+})
 
 test('commencer la séance depuis le Journal, la finir, la rouvrir et revenir au Journal', async ({ page }) => {
   await openHome(page, 390)
