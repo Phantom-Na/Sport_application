@@ -246,9 +246,9 @@ export interface Workout {
   warmUp?: WorkoutMove[]
   stretches?: WorkoutMove[]
 }
-/** Objectifs de la semaine : séances de musculation, kilomètres de course, de vélo et de natation. */
+/** Objectifs de la semaine : séances de musculation et de football, kilomètres de course, de vélo et de natation. */
 export interface ProgramSetting {
-  key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm' | 'weeklySwimKm'
+  key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm' | 'weeklySwimKm' | 'weeklyFootball'
   value: number
 }
 export type RunFeeling = 'facile' | 'normal' | 'dur'
@@ -273,6 +273,20 @@ export interface Ride extends Run {
 export interface Swim extends Run {
   /** En mer ou en lac ; absent : en piscine. */
   openWater?: true
+}
+/** Match ou entraînement de football, noté après coup ; son jour et sa semaine sont ceux du départ. */
+export interface Football {
+  id: string
+  /** Jour et heure locale du départ. */
+  date: string
+  time: string
+  /** Temps de jeu. */
+  minutes: number
+  /** Le score, ses buts et ses passes décisives ; absent : un entraînement. */
+  match?: { us: number; them: number; goals: number; assists: number }
+  feeling?: RunFeeling
+  /** Copie de l'objectif de la semaine au moment où la séance est notée. */
+  weeklyGoal: number
 }
 /** Exercice créé par l'utilisateur (identifiant `perso:<uuid>`). */
 export interface CustomExercise {

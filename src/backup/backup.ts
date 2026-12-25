@@ -1,7 +1,7 @@
 import { DATA_TABLES, db } from '../db/db'
 import { toLocalDateKey } from '../lib/dates'
 
-export const SCHEMA_VERSION = 10
+export const SCHEMA_VERSION = 11
 const FORMAT = 'sport-backup'
 const DAY_MS = 24 * 60 * 60 * 1000
 
