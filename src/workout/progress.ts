@@ -1,5 +1,6 @@
-import type { LogMode, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
+import type { LogMode, Run, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { addDays, toLocalDateKey, weekStartKey } from '../lib/dates'
+import { runEndedAt, runGains, type RunGain } from '../running/runs'
 import { RECORD_XP, SESSION_XP, WEEK_XP } from './xp'
 
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
@@ -64,9 +65,13 @@ export interface WorkoutGain {
 export interface Progress {
   totalXp: number
   rank: number
+  /** Instant où chaque échelon a été atteint. */
   reachedAt: (string | null)[]
   gains: Map<string, WorkoutGain>
+  runGains: Map<string, RunGain>
   sessions: number
+  runs: number
+  /** Records battus, séances et courses ensemble. */
   records: number
 }
 
@@ -79,21 +84,17 @@ export function finishedInOrder(workouts: Workout[]): (Workout & { endedAt: stri
 
 export const historyKey = (exerciseId: string, mode: LogMode) => `${exerciseId}|${mode}`
 
-export function computeProgress(workouts: Workout[]): Progress {
+/** Ce que chaque séance finie rapporte, dans l'ordre. */
+export function workoutGains(workouts: Workout[]): Map<string, WorkoutGain> {
   const history = new Map<string, WorkoutSet[]>()
   const countedDays = new Set<string>()
   const weekCounts = new Map<string, number>()
   const bonusWeeks = new Set<string>()
   const gains = new Map<string, WorkoutGain>()
-  const reachedAt: (string | null)[] = RANK_XP.map(() => null)
-  let totalXp = 0
-  let sessions = 0
-  let records = 0
 
   for (const w of finishedInOrder(workouts)) {
     const day = dayKey(w.endedAt)
     const counted = w.status === 'terminee' && !countedDays.has(day)
-    if (w.status === 'terminee') sessions += 1
     let weekBonus = false
     if (counted) {
       countedDays.add(day)
@@ -125,19 +126,42 @@ export function computeProgress(workouts: Workout[]): Progress {
     }
 
     const xp = (counted ? SESSION_XP : 0) + (weekBonus ? WEEK_XP : 0) + RECORD_XP * found.length
-    const before = rankOf(totalXp)
-    totalXp += xp
-    records += found.length
-    for (let i = before + 1; i <= rankOf(totalXp); i++) reachedAt[i] = w.endedAt
     gains.set(w.id, { workoutId: w.id, counted, weekBonus, records: found, xp })
   }
+  return gains
+}
 
-  return { totalXp, rank: rankOf(totalXp), reachedAt, gains, sessions, records }
+/** L'expérience et l'échelon, communs à tous les sports. */
+export function computeProgress(workouts: Workout[], runs: Run[]): Progress {
+  const finished = finishedInOrder(workouts)
+  const gains = workoutGains(workouts)
+  const fromRuns = runGains(runs)
+  const steps = [
+    ...finished.map((w) => ({ at: w.endedAt, xp: gains.get(w.id)!.xp })),
+    ...runs.map((r) => ({ at: runEndedAt(r), xp: fromRuns.get(r.id)!.xp })),
+  ].sort((a, b) => a.at.localeCompare(b.at))
+  const reachedAt: (string | null)[] = RANK_XP.map(() => null)
+  let totalXp = 0
+  for (const { at, xp } of steps) {
+    const before = rankOf(totalXp)
+    totalXp += xp
+    for (let i = before + 1; i <= rankOf(totalXp); i++) reachedAt[i] = at
+  }
+  return {
+    totalXp,
+    rank: rankOf(totalXp),
+    reachedAt,
+    gains,
+    runGains: fromRuns,
+    sessions: finished.filter((w) => w.status === 'terminee').length,
+    runs: runs.length,
+    records: [...gains.values(), ...fromRuns.values()].reduce((n, g) => n + g.records.length, 0),
+  }
 }
 
 /** Les sept jours de la semaine de `now`, lundi d'abord ; `counted` : une séance y rapporte son XP. */
 export function weekDays(workouts: Workout[], now: Date): { key: string; counted: boolean; today: boolean }[] {
-  const { gains } = computeProgress(workouts)
+  const gains = workoutGains(workouts)
   const counted = new Set(finishedInOrder(workouts).filter((w) => gains.get(w.id)?.counted).map((w) => dayKey(w.endedAt)))
   const today = toLocalDateKey(now)
   const monday = weekKey(now.toISOString())
@@ -153,6 +177,6 @@ export const weekSessions = (workouts: Workout[], now: Date): number => weekDays
 /** Le bonus de la semaine de `now` a-t-il déjà été gagné ? */
 export function weekBonusEarned(workouts: Workout[], now: Date): boolean {
   const wk = weekKey(now.toISOString())
-  const { gains } = computeProgress(workouts)
+  const gains = workoutGains(workouts)
   return finishedInOrder(workouts).some((w) => gains.get(w.id)?.weekBonus && weekKey(w.endedAt) === wk)
 }

@@ -23,7 +23,7 @@ function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>
 /** Accueil de l'onglet Programme : aucun sous-onglet ne s'ouvre d'office. */
 export function ProgrammeHome() {
   const data = useProgramData()
-  const progress = data ? computeProgress(data.workouts) : undefined
+  const progress = data ? computeProgress(data.workouts, data.runs) : undefined
   const rank = progress?.rank ?? 0
   const planet = PLANETS[rank]
   const running = data?.workouts.find((w) => w.status === 'en-cours')

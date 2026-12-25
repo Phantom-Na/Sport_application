@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
+import { run } from '../running/testRuns'
 import { kg, w } from './testWorkouts'
 
 beforeEach(async () => {
@@ -56,4 +57,21 @@ test('au Soleil : « Échelon maximal atteint »', async () => {
   await screen.findByRole('group', { name: 'Totaux' })
   expect(row('Soleil').getByText(/Échelon maximal atteint/)).toBeInTheDocument()
   expect(row('Soleil').getByText('Toi')).toBeInTheDocument()
+})
+
+test('Échelon : les courses comptent dans l’XP, les records et les totaux', async () => {
+  await db.workouts.add(w(7, 'terminee'))
+  await db.runs.bulkAdd([run(8, 5, 1700), run(9, 5, 1600)])
+  open()
+  const totals = await screen.findByRole('group', { name: 'Totaux' })
+  expect(totals).toHaveTextContent('310XP au total')
+  expect(totals).toHaveTextContent('1séance')
+  expect(totals).toHaveTextContent('2courses')
+  expect(totals).toHaveTextContent('1record')
+})
+
+test('Échelon : sans course, rien ne change dans les totaux', async () => {
+  await db.workouts.add(w(7, 'terminee'))
+  open()
+  expect(await screen.findByRole('group', { name: 'Totaux' })).not.toHaveTextContent('course')
 })

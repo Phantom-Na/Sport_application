@@ -1,5 +1,5 @@
 import { BackLink, PageHeader } from '../app/nav'
-import type { Workout } from '../db/types'
+import type { Run, Workout } from '../db/types'
 import { ROUTES } from '../app/router'
 import { fmt, shortDate } from './format'
 import { Planet } from './Planet'
@@ -17,13 +17,13 @@ export function JourneyPage() {
     <main className="page" aria-busy={data ? undefined : true}>
       <BackLink to={ROUTES.programme} />
       <PageHeader title="Échelon" from={ROUTES.rank} />
-      {data && <Journey workouts={data.workouts} />}
+      {data && <Journey workouts={data.workouts} runs={data.runs} />}
     </main>
   )
 }
 
-function Journey({ workouts }: { workouts: Workout[] }) {
-  const { totalXp, rank, reachedAt, sessions, records } = computeProgress(workouts)
+function Journey({ workouts, runs }: { workouts: Workout[]; runs: Run[] }) {
+  const { totalXp, rank, reachedAt, sessions, records } = computeProgress(workouts, runs)
   const now = new Date()
   const last = PLANETS.length - 1
   return (
@@ -32,6 +32,7 @@ function Journey({ workouts }: { workouts: Workout[] }) {
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
         <span><strong>{sessions}</strong><span className="muted small">{sessions > 1 ? 'séances' : 'séance'}</span></span>
+        {runs.length > 0 && <span><strong>{runs.length}</strong><span className="muted small">{runs.length > 1 ? 'courses' : 'course'}</span></span>}
         <span><strong>{records}</strong><span className="muted small">{records > 1 ? 'records' : 'record'}</span></span>
       </div>
       <ol className="card journey">

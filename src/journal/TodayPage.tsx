@@ -12,7 +12,7 @@ import { TakenTile, ToTakeTile } from '../supplements/SupplementTile'
 import { listIntakes, listSupplements } from '../supplements/supplementsRepo'
 import { WaterTile } from '../water/WaterTile'
 import { DoneWorkoutTile, GoalReachedTile, NextWorkoutTile, RunningWorkoutTile } from '../workout/WorkoutTiles'
-import { computeProgress } from '../workout/progress'
+import { workoutGains } from '../workout/progress'
 import { useProgramData } from '../workout/useProgramData'
 import { CaloriesTile } from './CaloriesTile'
 import { fmtDayParts } from './format'
@@ -96,7 +96,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const here = date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`
 
   const items = data && program ? buildTimeline({ ...data, now, program }) : []
-  const gains = program && items.some((i) => i.kind === 'done-workout') ? computeProgress(program.workouts).gains : undefined
+  const gains = program && items.some((i) => i.kind === 'done-workout') ? workoutGains(program.workouts) : undefined
 
   const line = (item: TimelineItem, day: string): ReactNode => {
     switch (item.kind) {

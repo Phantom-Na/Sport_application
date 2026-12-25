@@ -1,17 +1,6 @@
 import type { Run } from '../db/types'
 import { bestOf, lastWeeks, paceOf, runEndedAt, runGains, runProblem, runsInOrder, weekBonus, weekMeters } from './runs'
-
-let n = 0
-/** Course du 2026-12-<day> (le 21 est un lundi) : kilomètres, durée en secondes. */
-const run = (day: number, km: number, seconds: number, extra: Partial<Run> = {}): Run => ({
-  id: `r${++n}`,
-  date: `2026-12-${String(day).padStart(2, '0')}`,
-  time: '17:10',
-  meters: Math.round(km * 1000),
-  seconds,
-  weeklyGoalKm: 100,
-  ...extra,
-})
+import { run } from './testRuns'
 
 describe('allure et temps sur une distance', () => {
   test('8 km en 43:12 : 5:24 /km, donc 27:00 sur 5 km', () => {
