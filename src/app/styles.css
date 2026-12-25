@@ -268,6 +268,8 @@ a.targets-link { position: relative; z-index: 1; display: inline-flex; align-ite
 button.hero-button { width: 100%; min-height: 46px; margin-top: 12px; border: 0; background: var(--accent-contrast); color: var(--on-hero); font-weight: 700; font-size: 16px; }
 .hero :focus-visible { outline-color: var(--accent-contrast); }
 a.done-workout { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--bar); background: none; color: var(--text); text-decoration: none; }
+.run-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.run-head svg { flex: none; color: var(--accent-text); }
 .done-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .done-xp { flex: none; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--accent-text); }
 a.goal-reached { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 14px; color: var(--text); font-weight: 600; text-decoration: none; }
@@ -314,7 +316,9 @@ button.entry {
 button.chip { border-radius: 999px; }
 button.chip { background: var(--surface); }
 button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
-button.add-meal { width: 100%; min-height: 52px; margin-top: 12px; }
+.add-row { display: flex; gap: 10px; margin-top: 12px; }
+.add-row > button { flex: 1; min-width: 0; min-height: 52px; padding: 0 10px; white-space: nowrap; }
+a.add-run { flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--run-bar); border-radius: 14px; background: var(--run-bg); color: var(--run-text); font-weight: 700; text-decoration: none; }
 .day-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .day-actions > button { width: 100%; min-height: 44px; }
 .day-template-list button.food-pick { min-height: 44px; }

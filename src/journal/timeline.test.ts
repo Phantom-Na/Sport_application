@@ -1,6 +1,7 @@
 import type { Entry, Meal, ProgramSession, Supplement, SupplementIntake, Workout } from '../db/types'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
+import { run } from '../running/testRuns'
 import { at, w } from '../workout/testWorkouts'
 import { createMeal, type MealWithEntries } from './journalRepo'
 import { buildTimeline, lastMealTimes, mealKey, type TimelineInput, type TimelineItem } from './timeline'
@@ -30,6 +31,7 @@ const line = (i: TimelineItem): string => {
     : i.kind === 'to-take' ? i.supplements.map((s) => s.name).join('+')
     : i.kind === 'next-workout' ? i.session.name
     : i.kind === 'goal-reached' ? ''
+    : i.kind === 'run' ? `${i.run.meters} m`
     : i.workout.templateId
   return `${time} ${i.kind} ${what}`.trim()
 }
@@ -176,5 +178,22 @@ describe('lastMealTimes', () => {
     const times = await lastMealTimes(DAY)
     expect([...times]).toEqual([[mealKey('Déjeuner'), '13:05']])
     expect(await db.meals.count()).toBe(4)
+  })
+})
+
+describe('courses à pied', () => {
+  test('à leur heure de départ, celles de ce jour seulement', () => {
+    const runs = [run(9, 5, 1700), run(10, 8, 2592, { time: '17:10' }), run(10, 3, 1000, { time: '07:00' }), run(11, 4, 1400)]
+    expect(lines({ now: now(18), runs })).toEqual([
+      '07:00 run 3000 m',
+      '08:00 proposal Petit-déjeuner',
+      '12:30 proposal Déjeuner',
+      '17:10 run 8000 m',
+      '20:00 proposal Dîner',
+    ])
+  })
+
+  test('la séance du jour reste proposée', () => {
+    expect(lines({ now: now(18), runs: [run(10, 8, 2592)], program: program([]) })).toContain('à faire next-workout a')
   })
 })

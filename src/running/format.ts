@@ -1,3 +1,4 @@
+import { ROUTES } from '../app/router'
 import type { Run } from '../db/types'
 import { addDays } from '../lib/dates'
 import { NBSP } from '../lib/text'
@@ -44,3 +45,6 @@ export function bonusLine(meters: number, goalKm: number, earned: boolean): stri
   const left = goalKm * 1000 - meters
   return left > 0 ? `Encore ${formatKm(left)} pour le bonus de la semaine ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine course`
 }
+
+/** Le bilan d'une course ; `from` : l'écran où revenir. */
+export const runHref = (id: string, from: string) => `#${ROUTES.runDone}?id=${id}&retour=${encodeURIComponent(from)}`

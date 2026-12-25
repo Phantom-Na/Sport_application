@@ -11,6 +11,9 @@ import { useTargets } from '../profile/profileRepo'
 import { TakenTile, ToTakeTile } from '../supplements/SupplementTile'
 import { listIntakes, listSupplements } from '../supplements/supplementsRepo'
 import { WaterTile } from '../water/WaterTile'
+import { runGains } from '../running/runs'
+import { RunTile } from '../running/RunTile'
+import { RunnerIcon } from '../workout/sportIcons'
 import { DoneWorkoutTile, GoalReachedTile, NextWorkoutTile, RunningWorkoutTile } from '../workout/WorkoutTiles'
 import { computeProgress } from '../workout/progress'
 import { useProgramData } from '../workout/useProgramData'
@@ -95,8 +98,9 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const goTo = (key: string) => navigate(key === today ? ROUTES.today : `${ROUTES.today}?d=${key}`)
   const here = date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`
 
-  const items = data && program ? buildTimeline({ ...data, now, program }) : []
+  const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs }) : []
   const gains = program && items.some((i) => i.kind === 'done-workout') ? computeProgress(program.workouts).gains : undefined
+  const runXp = program && items.some((i) => i.kind === 'run') ? runGains(program.runs) : undefined
 
   const line = (item: TimelineItem, day: string): ReactNode => {
     switch (item.kind) {
@@ -150,6 +154,12 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
         return (
           <Line key={item.key} label={item.time}>
             <DoneWorkoutTile workout={item.workout} gain={gains?.get(item.workout.id)} from={here} />
+          </Line>
+        )
+      case 'run':
+        return (
+          <Line key={item.key} label={item.time}>
+            <RunTile run={item.run} gain={runXp?.get(item.run.id)} from={here} />
           </Line>
         )
       case 'running':
@@ -241,9 +251,17 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           })}
         />
       ) : (
-        <button className="primary add-meal" onClick={() => setAdding(true)}>
-          + Nouveau repas
-        </button>
+        <div className="add-row">
+          <button className="primary" onClick={() => setAdding(true)}>
+            + Nouveau repas
+          </button>
+          {date <= today && (
+            <a className="add-run" aria-label="Noter une course" href={`#${ROUTES.runForm}?${date === today ? '' : `d=${date}&`}retour=${encodeURIComponent(here)}`}>
+              <RunnerIcon size={22} />
+              Course
+            </a>
+          )}
+        </div>
       )}
       {ext.dayActions?.({ date, hasFood: data?.meals.some((m) => m.entries.length > 0) ?? false })}
     </main>

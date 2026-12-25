@@ -7,7 +7,7 @@ import { fmt } from '../workout/format'
 import { Planet } from '../workout/Planet'
 import { PLANETS } from '../workout/progress'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
-import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, runDay } from './format'
+import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, runDay, runHref } from './format'
 import { bestOf, lastWeeks, runProgress, runsInOrder, weekBonus, weekMeters, type RunRecordKind } from './runs'
 import { setRunGoal, stepRunGoal } from './runsRepo'
 import { WeekBars } from './WeekBars'
@@ -16,8 +16,6 @@ import { WeekLine } from './WeekLine'
 /** Courses montrées d'emblée ; les plus anciennes attendent « Voir toutes les courses ». */
 const FIRST_RUNS = 10
 const RECORDS: RunRecordKind[] = ['5km', '10km', 'distance']
-
-export const runHref = (id: string, from: string) => `#${ROUTES.runDone}?id=${id}&retour=${encodeURIComponent(from)}`
 
 function WeekCard({ data, today }: { data: ProgramData; today: string }) {
   const { runs, runGoal } = data
