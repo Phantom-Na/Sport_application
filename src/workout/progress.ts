@@ -4,7 +4,7 @@ import { addDays, toLocalDateKey, weekStartKey } from '../lib/dates'
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
 export type PlanetName = (typeof PLANETS)[number]
 
-/** XP cumulée pour atteindre chaque échelon (même ordre que PLANETS). */
+/** XP cumulée pour atteindre chacun des 12 échelons, la même pour tous les sports. */
 export const RANK_XP: readonly number[] = [0, 400, 1000, 1800, 2800, 4000, 5500, 7500, 10000, 13000, 17000, 22000]
 
 export const SESSION_XP = 100

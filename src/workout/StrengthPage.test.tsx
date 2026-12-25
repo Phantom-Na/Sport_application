@@ -22,7 +22,7 @@ test('base vide : Échelon, Mon programme, Progression et Exercices, retour à S
   const rank = screen.getByRole('link', { name: /^Échelon/ })
   expect(rank).toHaveAttribute('href', '#/programme/echelon')
   expect(await within(rank).findByText(/Cérès · 1 sur 12 · 0\sXP/)).toBeInTheDocument()
-  expect(rank.querySelector('[data-planet="Cérès"]')).not.toBeNull()
+  expect(rank.querySelector('[data-rank="Cérès"]')).not.toBeNull()
   const progression = screen.getByRole('link', { name: /^Progression/ })
   expect(progression).toHaveAttribute('href', '#/programme/progression')
   expect(await within(progression).findByText('Termine une séance pour suivre tes charges')).toBeInTheDocument()

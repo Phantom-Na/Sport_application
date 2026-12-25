@@ -39,7 +39,7 @@ anciens liens restent bons.
 | Musculation | `#/programme/musculation` | Les quatre cartes d'aujourd'hui : Échelon, Mon programme, Progression, Exercices. |
 | Course à pied | `#/programme/course` | Semaine et objectif, « + Noter une course », Échelon, graphique, records, liste des courses. |
 | Noter une course | `#/programme/course/noter` | Le formulaire ; `?id=` pour corriger, `?d=` pour le jour, `?retour=` pour l'écran d'origine. |
-| Échelon | `#/programme/echelon` | Le parcours des 12 planètes de la musculation ; `?sport=course` : celui de la course, en vert. |
+| Échelon | `#/programme/echelon` | Le parcours des 12 planètes de la musculation ; `?sport=course` : celui de la course, ses 12 animaux, en vert. |
 | Une course | `#/programme/course/fin?id=` | Le bilan d'une course ; `&nouveau=1` juste après l'enregistrement. |
 
 **Retours** : Mon programme, Progression et Exercices reviennent à Musculation, et chaque Échelon à la page de son
@@ -83,7 +83,11 @@ atteint en course : la même fête que pour une séance.
 - **XP** : +100 pour la première course du jour d'au moins 1 km ; +10 par record battu ; +100 la première fois que les
   kilomètres de la semaine atteignent l'objectif.
 - **Un échelon par sport** : la musculation garde l'XP et l'échelon d'avant, sans changement. La course a les siens, à
-  partir de 0 XP, avec les mêmes 12 planètes et les mêmes seuils (*mon choix*). Aucun total commun.
+  partir de 0 XP, avec les mêmes 12 seuils (*mon choix*). Aucun total commun.
+- **Des animaux pour la course** (choisi par l'utilisateur parmi quatre maquettes), du plus lent au plus rapide :
+  Escargot, Tortue, Hérisson, Poule, Écureuil, Chat, Renard, Loup, Cerf, Cheval, Lièvre, Guépard. Ce sont les emojis
+  du téléphone, dans un rond vert. La musculation garde ses planètes. Les sommets, de la butte Montmartre à
+  l'Everest, sont gardés pour le vélo, qui n'est pas dans ce travail.
 - **Séparé de la musculation** : une course ne compte pas dans l'objectif de séances, et une séance n'empêche pas les
   +100 d'une course le même jour.
 - **Records** : *plus longue distance* ; *5 km* et *10 km* = durée × 5 000 (ou 10 000) ÷ distance, arrondie à la seconde,

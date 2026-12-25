@@ -1,16 +1,17 @@
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { fmt, shortDate } from './format'
-import { Planet } from './Planet'
-import { PLANETS, RANK_XP, computeProgress, type Climb } from './progress'
+import { RANK_XP, computeProgress, type Climb } from './progress'
 import { RankCard, XpBar, rankShare } from './RankCard'
+import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { runProgress } from '../running/runs'
 import { NBSP } from '../lib/text'
 
+/** Les planètes grandissent d'un échelon à l'autre ; les animaux ont tous la même taille. */
 const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
+const ANIMAL_SIZE = 46
 
-export type Sport = 'musculation' | 'course'
 type Total = { value: number; one: string; many: string }
 
 /** Ce que chaque sport compte : une séance finie, une course notée. */
@@ -30,7 +31,7 @@ const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramD
   },
 }
 
-/** Échelon d'un sport : la planète actuelle, les totaux et le parcours des 12 planètes (maquette 5). */
+/** Échelon d'un sport : l'échelon actuel, les totaux et le parcours des 12 échelons (maquette 5). */
 export function JourneyPage({ sport }: { sport: Sport }) {
   const data = useProgramData()
   const { back, from, climb } = SPORTS[sport]
@@ -38,29 +39,29 @@ export function JourneyPage({ sport }: { sport: Sport }) {
     <main className={sport === 'course' ? 'page run-theme' : 'page'} aria-busy={data ? undefined : true}>
       <BackLink to={back} />
       <PageHeader title="Échelon" from={from} />
-      {data && <Journey {...climb(data)} />}
+      {data && <Journey sport={sport} {...climb(data)} />}
     </main>
   )
 }
 
-function Journey({ totalXp, rank, reachedAt, done, records }: Climb & { done: Total; records: number }) {
+function Journey({ sport, totalXp, rank, reachedAt, done, records }: Climb & { sport: Sport; done: Total; records: number }) {
   const now = new Date()
-  const last = PLANETS.length - 1
+  const last = RANK_XP.length - 1
   return (
     <>
-      <RankCard xp={totalXp} />
+      <RankCard sport={sport} xp={totalXp} />
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
         <span><strong>{done.value}</strong><span className="muted small">{done.value > 1 ? done.many : done.one}</span></span>
         <span><strong>{records}</strong><span className="muted small">{records > 1 ? 'records' : 'record'}</span></span>
       </div>
       <ol className="card journey">
-        {PLANETS.map((name, i) => {
+        {RANK_NAMES[sport].map((name, i) => {
           const state = i < rank ? 'past' : i === rank ? 'current' : 'future'
           const at = reachedAt[i]
           return (
             <li key={name} className={state} aria-label={`${i + 1} ${name}`}>
-              <span className="journey-planet"><Planet name={name} size={SIZES[i]} dim={state === 'future'} /></span>
+              <span className="journey-planet"><RankIcon sport={sport} rank={i} size={sport === 'course' ? ANIMAL_SIZE : SIZES[i]} dim={state === 'future'} /></span>
               <span className="journey-text">
                 <span><span className="muted small">{i + 1}</span> <strong>{name}</strong></span>
                 {state === 'current' ? (

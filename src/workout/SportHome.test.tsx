@@ -19,7 +19,7 @@ const cardTitles = (container: HTMLElement) => [...container.querySelectorAll('.
 
 const PECS = { id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' as const }] }
 
-test('base vide : une tuile par sport, à Cérès, qui invite à commencer', async () => {
+test('base vide : une tuile par sport, au premier échelon, qui invite à commencer', async () => {
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
   expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
@@ -30,10 +30,11 @@ test('base vide : une tuile par sport, à Cérès, qui invite à commencer', asy
   expect(plain(strength)).toContain('0 / 3 séances cette semaine')
   const running = screen.getByRole('link', { name: /^Course à pied/ })
   expect(running).toHaveAttribute('href', '#/programme/course')
-  expect(plain(running)).toContain('Cérès · 0 XP')
+  expect(plain(running)).toContain('Escargot · 0 XP')
   expect(plain(running)).toContain('0 / 10 km cette semaine')
   expect(running).toHaveTextContent('Note ta première course')
-  expect(container.querySelectorAll('[data-planet="Cérès"]')).toHaveLength(2)
+  expect(strength.querySelector('[data-rank="Cérès"]')).not.toBeNull()
+  expect(running.querySelector('[data-rank="Escargot"]')).not.toBeNull()
   expect(screen.queryByRole('link', { name: '‹ Retour' })).toBeNull()
 })
 
@@ -48,9 +49,9 @@ test('base remplie : l’échelon, la semaine et la suite de chaque sport', asyn
   const strength = screen.getByRole('link', { name: /^Musculation/ })
   expect(plain(strength)).toContain('Pluton · 600 XP')
   expect(plain(strength)).toContain('2 / 3 séances cette semaine')
-  expect(strength.querySelector('[data-planet="Pluton"]')).not.toBeNull()
+  expect(strength.querySelector('[data-rank="Pluton"]')).not.toBeNull()
   const running = screen.getByRole('link', { name: /^Course à pied/ })
-  expect(plain(running)).toContain('Cérès · 210 XP')
+  expect(plain(running)).toContain('Escargot · 210 XP')
   expect(plain(running)).toContain('12,95 / 15 km cette semaine')
   expect(plain(running)).toContain('Dernière course : 8 km à 5:24 /km')
 })

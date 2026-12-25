@@ -93,14 +93,14 @@ export function RunDonePage({ params }: { params: URLSearchParams }) {
           ))}
         </ul>
       )}
-      <RankCard xp={totalXp} />
+      <RankCard sport="course" xp={totalXp} />
       <section className="card" aria-label="Ta semaine">
         <WeekLine meters={meters} goalKm={goal} when={thisWeek ? 'cette semaine' : 'cette semaine-là'} />
         {(thisWeek || earned) && <p className={`small ${earned ? 'gold-text' : 'muted'}`}>{bonusLine(meters, goal, earned)}</p>}
       </section>
       <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>
       <a className="button-link ghost" href={`#${ROUTES.runForm}?id=${run.id}&retour=${encodeURIComponent(back)}`}>Modifier</a>
-      {fresh && rank > before && !closed && <NewRank rank={rank} xp={totalXp} onClose={() => setClosed(true)} />}
+      {fresh && rank > before && !closed && <NewRank sport="course" rank={rank} xp={totalXp} onClose={() => setClosed(true)} />}
     </main>
   )
 }

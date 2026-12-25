@@ -69,7 +69,7 @@ describe('nouvel échelon', () => {
   test('fêté juste après l’enregistrement', async () => {
     await open(week, 'id=r&nouveau=1')
     const dialog = screen.getByRole('dialog', { name: 'Nouvel échelon !' })
-    expect(within(dialog).getByText('Pluton')).toBeInTheDocument()
+    expect(within(dialog).getByText('Tortue')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -83,7 +83,7 @@ describe('nouvel échelon', () => {
     await db.workouts.bulkAdd([w(7, 'terminee'), w(8, 'terminee'), w(9, 'terminee')])
     await open([run(24, 5, 1700, { id: 'r' })], 'id=r&nouveau=1')
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByText(/^100\sXP · encore 300\sXP avant Pluton/)).toBeInTheDocument()
+    expect(screen.getByText(/^100\sXP · encore 300\sXP avant Tortue/)).toBeInTheDocument()
   })
 })
 

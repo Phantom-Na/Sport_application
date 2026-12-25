@@ -28,7 +28,7 @@ test('vide : la semaine à zéro, des tirets aux records, aucune course', async 
   expect(screen.getByRole('link', { name: '+ Noter une course' })).toHaveAttribute('href', '#/programme/course/noter')
   const rank = screen.getByRole('link', { name: /^Échelon/ })
   expect(rank).toHaveAttribute('href', '#/programme/echelon?sport=course')
-  expect(plain(rank)).toContain('Cérès · 1 sur 12 · 0 XP')
+  expect(plain(rank)).toContain('Escargot · 1 sur 12 · 0 XP')
   expect(rows('Tes records')).toEqual(['5 km—', '10 km—', 'Plus longue—'])
   expect(screen.getByText('Aucune course pour l’instant.')).toBeInTheDocument()
   expect(screen.queryByRole('img', { name: /Kilomètres par semaine/ })).toBeNull()

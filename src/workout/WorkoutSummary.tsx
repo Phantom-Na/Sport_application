@@ -30,7 +30,7 @@ function RankRing({ xp }: { xp: number }) {
         <Planet name={name} size={name === 'Saturne' ? 96 : 146} />
       </span>
       <strong className="rank-name">{name}</strong>
-      <span className="muted small">{rankProgressText(xp)}</span>
+      <span className="muted small">{rankProgressText(xp, 'musculation')}</span>
       <span className="rank-link">Voir tous les échelons ›</span>
     </a>
   )
@@ -125,7 +125,7 @@ export function WorkoutSummary({ id, retour = null }: { id: string; retour?: str
         </ul>
       )}
       <button type="button" className="primary wide" onClick={() => navigate(safeReturn(retour, ROUTES.myProgramme))}>{retour ? 'Retour' : 'Terminer'}</button>
-      {!retour && after > before && !closed && <NewRank rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
+      {!retour && after > before && !closed && <NewRank sport="musculation" rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
     </main>
   )
 }

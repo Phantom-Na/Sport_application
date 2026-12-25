@@ -270,6 +270,8 @@ button.hero-button { width: 100%; min-height: 46px; margin-top: 12px; border: 0;
 a.done-workout { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--bar); background: none; color: var(--text); text-decoration: none; }
 .run-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .run-head svg { flex: none; color: var(--accent-text); }
+/* Petit écran : la place va au texte. */
+@media (max-width: 350px) { .run-head svg { display: none; } .sport-card .hub-text strong { font-size: 18px; } }
 .done-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .done-xp { flex: none; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--accent-text); }
 a.goal-reached { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 14px; color: var(--text); font-weight: 600; text-decoration: none; }
@@ -362,6 +364,8 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .duration .unit-field input { padding-left: 10px; padding-right: 40px; }
 .duration .unit-field span { right: 10px; font-size: 14px; }
 .group-label { margin: 16px 0 6px; color: var(--muted); font-size: 0.9rem; }
+/* Le champ « Départ » du téléphone a sa propre largeur : il se serre dans la sienne. */
+.run-theme .row > * { min-width: 0; }
 .pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--run-bg); color: var(--run-text); font-weight: 600; }
 .pace strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
 .feelings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -384,7 +388,10 @@ a.run-rank { margin: 12px 0; }
 .week-bars .value { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .week-bars .now text { fill: var(--text); font-weight: 700; }
 .legend-dash { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed var(--muted); }
-.run-records { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* « 100,25 km » élargit sa colonne au lieu d'en sortir. */
+.records.run-records { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(min-content, 1fr); }
+.records.run-records > li { padding: 12px clamp(8px, 3vw, 14px); }
+.records.run-records strong { font-size: clamp(14px, 4.8vw, 20px); white-space: nowrap; }
 .run-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .run-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 9px 14px; color: var(--text); text-decoration: none; }
 .run-list a > span { display: flex; flex-direction: column; min-width: 0; }
@@ -395,6 +402,7 @@ a.run-rank { margin: 12px 0; }
 .sport-top { display: flex; align-items: center; gap: 10px; }
 .sport-top .planet { flex: none; }
 .sport-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: var(--accent-contrast); }
+.sport-card .bar-fill { display: block; }
 .sport-week { font-size: 15px; font-weight: 600; color: var(--muted); }
 .sport-week b { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--text); }
 .sport-detail { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
@@ -507,6 +515,9 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .journey > li:first-child { border-top: 0; }
 .journey > li.current { border: 2px solid var(--accent); border-radius: 14px; padding: 12px; margin: 4px -6px; }
 .journey > li.current + li { border-top: 0; }
+/* Échelon de la course : un animal dans un rond vert. */
+.animal { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--run-bg); line-height: 1; }
+.animal.dim { filter: grayscale(1); opacity: .45; }
 .journey-planet { width: 64px; display: flex; justify-content: center; flex: none; }
 .journey-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .journey-text strong { font-family: var(--display); font-weight: 700; font-size: 18px; }
@@ -624,6 +635,7 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .new-rank { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--bg); text-align: center; padding: calc(40px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
 .new-rank .label { font-size: 14px; }
 .new-rank-planet { margin: 28px auto 22px; width: 190px; height: 190px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(91, 147, 255, .3) 0%, rgba(91, 147, 255, 0) 68%); }
+.run-theme .new-rank-planet { background: radial-gradient(circle, rgba(127, 194, 74, .3) 0%, rgba(127, 194, 74, 0) 68%); }
 .new-rank-name { font-family: var(--display); font-weight: 700; font-size: 42px; line-height: 1.1; margin: 0; }
 .new-rank-text { margin: 22px 8px 8px; font-size: 16px; line-height: 1.45; }
 .new-rank-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 28px; }
@@ -636,7 +648,7 @@ button.abandon { display: block; margin: 8px auto 12px; }
 
 /* Lien « Voir la démonstration » : une cible de 44 px de haut pour le doigt. */
 .demo-link { display: inline-flex; align-items: center; min-height: 44px; }
-/* Reprendre la séance en cours depuis l'accueil de Programme. */
+/* Reprendre la séance en cours depuis l'accueil de Sport. */
 .resume-link { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 12px; }
 .resume-name { font-size: 0.85rem; font-weight: 500; }
 

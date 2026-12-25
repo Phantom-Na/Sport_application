@@ -4,8 +4,7 @@ import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { fmt } from '../workout/format'
-import { Planet } from '../workout/Planet'
-import { PLANETS } from '../workout/progress'
+import { RANK_NAMES, RankIcon } from '../workout/ranks'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
 import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, runDay, runHref } from './format'
 import { bestOf, lastWeeks, runProgress, runsInOrder, weekBonus, weekMeters, type RunRecordKind } from './runs'
@@ -75,10 +74,10 @@ function Running({ data }: { data: ProgramData }) {
       <WeekCard data={data} today={today} />
       <a className="button-link primary" href={`#${ROUTES.runForm}`}>+ Noter une course</a>
       <a className="hub-card run-rank" href={`#${ROUTES.rank}?sport=course`}>
-        <Planet name={PLANETS[rank]} size={52} />
+        <RankIcon sport="course" rank={rank} size={52} />
         <span className="hub-text">
           <strong>Échelon</strong>
-          <span>{`${PLANETS[rank]} · ${rank + 1} sur ${PLANETS.length} · ${fmt(totalXp)}${NBSP}XP`}</span>
+          <span>{`${RANK_NAMES.course[rank]} · ${rank + 1} sur ${RANK_NAMES.course.length} · ${fmt(totalXp)}${NBSP}XP`}</span>
         </span>
         <span className="hub-chevron" aria-hidden="true">›</span>
       </a>

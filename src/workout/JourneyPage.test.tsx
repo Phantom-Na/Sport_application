@@ -81,6 +81,17 @@ describe('un échelon par sport', () => {
     expect(totals).toHaveTextContent('3courses')
     expect(totals).toHaveTextContent('1record')
     expect(totals).not.toHaveTextContent('séance')
-    expect(row('Cérès').getByText('Toi')).toBeInTheDocument()
+    expect(screen.queryByText('Cérès')).toBeNull()
+  })
+
+  test('course à pied : douze animaux, du plus lent au plus rapide', async () => {
+    open('sport=course')
+    const list = await screen.findByRole('list')
+    expect(within(list).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
+      '1 Escargot', '2 Tortue', '3 Hérisson', '4 Poule', '5 Écureuil', '6 Chat', '7 Renard', '8 Loup', '9 Cerf', '10 Cheval', '11 Lièvre', '12 Guépard',
+    ])
+    expect(row('Escargot').getByText('Toi')).toBeInTheDocument()
+    expect(screen.getByText(/^310\sXP · encore 90\sXP avant Tortue$/)).toBeInTheDocument()
+    expect(document.querySelector('.planet')).toBeNull()
   })
 })

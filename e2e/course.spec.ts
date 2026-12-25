@@ -104,8 +104,11 @@ const defects = (page: Page) =>
   page.evaluate(() => {
     const shown = (e: Element) => e.getBoundingClientRect().width > 1 && !e.closest('.sr-only')
     const name = (e: Element) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)
+    // Le bord du contenu, pas celui de l'écran : une case qui mange la marge est déjà un défaut.
+    const main = document.querySelector('main')!
+    const edge = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight)
     const all = [...document.querySelectorAll('main *')].filter((e) => shown(e) && !(e instanceof SVGElement))
-    const out = all.filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'))
+    const out = all.filter((e) => e.getBoundingClientRect().right > edge + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'))
     // Le titre d'une tuile s'étire sur tout l'en-tête : c'est lui qu'on touche.
     const touched = (e: Element) => (e.matches('.tile-toggle') ? (e.closest('.tile-top') ?? e.closest('.tile-head'))! : e)
     const small = [...document.querySelectorAll('main button, main a, main input, nav a')].filter((e) => shown(e) && touched(e).getBoundingClientRect().height < 43.5)
@@ -136,5 +139,15 @@ for (const width of [320, 390]) {
       await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0)
       expect(await defects(page), title).toEqual(NONE)
     }
+
+    // Les barres se remplissent, et les trois records tiennent sur une ligne.
+    await page.goto('./#/programme')
+    const fill = page.getByRole('link', { name: /^Course à pied/ }).locator('.bar-fill')
+    expect((await fill.boundingBox())!.width).toBeGreaterThan(100)
+    await page.goto('./#/programme/course')
+    const records = page.getByRole('list', { name: 'Tes records' }).getByRole('listitem')
+    await expect(records).toHaveCount(3)
+    const tops = await records.evaluateAll((items) => items.map((i) => i.getBoundingClientRect().top))
+    expect(new Set(tops).size).toBe(1)
   })
 }

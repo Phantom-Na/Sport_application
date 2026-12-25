@@ -35,7 +35,7 @@ export function Planet({ name, size, dim = false }: { name: PlanetName; size: nu
     </radialGradient>
   )
   const svg = (viewBox: string, defs: ReactNode, children: ReactNode, w = width) => (
-    <svg className="planet" data-planet={name} width={w} height={size} viewBox={viewBox} opacity={dim ? 0.35 : undefined} aria-hidden="true" focusable="false">
+    <svg className="planet" data-rank={name} width={w} height={size} viewBox={viewBox} opacity={dim ? 0.35 : undefined} aria-hidden="true" focusable="false">
       <defs>
         {gradient}
         {defs}

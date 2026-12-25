@@ -7,12 +7,13 @@ import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
 import { nextSession } from './cycle'
 import { fmt } from './format'
-import { Planet } from './Planet'
-import { PLANETS, computeProgress, weekSessions, type Climb } from './progress'
+import { computeProgress, weekSessions, type Climb } from './progress'
+import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { DumbbellIcon, RunnerIcon } from './sportIcons'
 import { useProgramData, type ProgramData } from './useProgramData'
 
 interface SportCardProps {
+  sport: Sport
   href: string
   name: string
   icon: ReactNode
@@ -26,17 +27,16 @@ interface SportCardProps {
 }
 
 /** Un sport : son échelon, sa semaine et ce qui vient. */
-function SportCard({ href, name, icon, climb, done, goal, share, detail, className = '' }: SportCardProps) {
-  const planet = PLANETS[climb.rank]
+function SportCard({ sport, href, name, icon, climb, done, goal, share, detail, className = '' }: SportCardProps) {
   return (
     <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
       <span className="sport-top">
         <span className="sport-icon">{icon}</span>
         <span className="hub-text">
           <strong>{name}</strong>
-          <span>{` ${planet} · ${fmt(climb.totalXp)}${NBSP}XP`}</span>
+          <span>{` ${RANK_NAMES[sport][climb.rank]} · ${fmt(climb.totalXp)}${NBSP}XP`}</span>
         </span>
-        <Planet name={planet} size={34} />
+        <RankIcon sport={sport} rank={climb.rank} size={34} />
         <span className="hub-chevron" aria-hidden="true">›</span>
       </span>
       <span className="sport-week">
@@ -74,6 +74,7 @@ function Sports({ data }: { data: ProgramData }) {
       )}
       <div className="hub">
         <SportCard
+          sport="musculation"
           href={ROUTES.strength}
           name="Musculation"
           icon={<DumbbellIcon size={26} />}
@@ -84,6 +85,7 @@ function Sports({ data }: { data: ProgramData }) {
           detail={strengthDetail(data)}
         />
         <SportCard
+          sport="course"
           className="run-theme"
           href={ROUTES.running}
           name="Course à pied"
