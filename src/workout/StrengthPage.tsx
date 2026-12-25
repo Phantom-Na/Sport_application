@@ -8,6 +8,7 @@ import { bestGain, exerciseProgressList, formatDelta } from './loadProgress'
 import { PLANETS, computeProgress, weekSessions } from './progress'
 import { customNames, useProgramData } from './useProgramData'
 import { NBSP } from '../lib/text'
+import { useNow } from '../lib/useNow'
 
 const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
 
@@ -23,6 +24,7 @@ function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>
 /** Musculation : l'échelon, le programme, la progression des charges et la bibliothèque. */
 export function StrengthPage() {
   const data = useProgramData()
+  const now = useNow()
   const progress = data ? computeProgress(data.workouts) : undefined
   const rank = progress?.rank ?? 0
   const planet = PLANETS[rank]
@@ -42,7 +44,7 @@ export function StrengthPage() {
         <a className="hub-card" href={`#${ROUTES.myProgramme}`}>
           <span className="hub-text">
             <strong>Mon programme</strong>
-            {data && <span>{data.sessions.length === 0 ? 'Crée ton programme' : weekLine(weekSessions(data.workouts, new Date()), data.goal)}</span>}
+            {data && <span>{data.sessions.length === 0 ? 'Crée ton programme' : weekLine(weekSessions(data.workouts, now), data.goal)}</span>}
           </span>
           <span className="hub-chevron" aria-hidden="true">›</span>
         </a>

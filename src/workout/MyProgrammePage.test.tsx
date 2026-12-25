@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import type { ProgramSession } from '../db/types'
@@ -20,6 +20,19 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers())
 
 const open = (path: string = ROUTES.myProgramme) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
+
+test.each([[ROUTES.myProgramme, '1 séance sur 3', '0 séance sur 3'], [ROUTES.strength, '1 / 3 séances', '0 / 3 séances']])(
+  '%s gardée ouverte jusqu’au lundi suivant : la semaine repart de zéro',
+  async (path, before, after) => {
+    await db.programSessions.add(A)
+    await db.workouts.add(w(9, 'terminee'))
+    open(path)
+    expect(await screen.findByText(new RegExp(before))).toBeInTheDocument()
+    vi.setSystemTime(new Date(2026, 11, 14, 8))
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    expect(screen.getByText(new RegExp(after))).toBeInTheDocument()
+  },
+)
 
 test('base vide : « Crée ta première séance », sans échelon', async () => {
   open()

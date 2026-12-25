@@ -88,6 +88,8 @@ atteint en course : la même fête que pour une séance.
   Escargot, Tortue, Hérisson, Poule, Écureuil, Chat, Renard, Loup, Cerf, Cheval, Lièvre, Guépard. Ce sont les emojis
   du téléphone, dans un rond vert. La musculation garde ses planètes. Les sommets, de la butte Montmartre à
   l'Everest, sont gardés pour le vélo, qui n'est pas dans ce travail.
+- **Départ proposé** : l'heure de la dernière saisie de la durée, moins la durée. Il ne suit pas l'horloge : ce qui est
+  affiché est ce qui s'enregistre. Un échelon est daté du jour de la course.
 - **Séparé de la musculation** : une course ne compte pas dans l'objectif de séances, et une séance n'empêche pas les
   +100 d'une course le même jour.
 - **Records** : *plus longue distance* ; *5 km* et *10 km* = durée × 5 000 (ou 10 000) ÷ distance, arrondie à la seconde,

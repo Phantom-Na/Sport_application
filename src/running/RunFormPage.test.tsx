@@ -125,6 +125,26 @@ describe('jour et heure du départ', () => {
     expect(location.hash).toContain('retour=%2Faujourdhui%3Fd%3D2026-12-20')
   })
 
+  test('formulaire oublié puis repris le lendemain : le départ affiché ne bouge pas', async () => {
+    open()
+    await type('8', '43')
+    expect(field('Départ')).toHaveValue('17:17')
+    vi.setSystemTime(new Date(2026, 11, 25, 8, 30))
+    await userEvent.click(screen.getByRole('button', { name: 'Normal' }))
+    expect(field('Date')).toHaveValue('2026-12-24')
+    expect(field('Départ')).toHaveValue('17:17')
+    await userEvent.click(save())
+    await waitFor(async () => expect((await db.runs.toArray())[0]).toMatchObject({ date: '2026-12-24', time: '17:17' }))
+  })
+
+  test('durée corrigée plus tard : le départ repart de l’heure qu’il est', async () => {
+    open()
+    await type('8', '4')
+    at(18, 30)
+    await userEvent.type(field('Minutes'), '3')
+    expect(field('Départ')).toHaveValue('17:47')
+  })
+
   test('heure ou date effacée : bouton éteint', async () => {
     open()
     await type('5', '30')

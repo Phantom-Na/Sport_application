@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
+import { useNow } from '../lib/useNow'
 import { WEEKDAYS, lastDoneLabel, nextSession } from './cycle'
 import { plural, sessionSummary } from './format'
 import { setWeeklyGoal } from './programRepo'
@@ -51,18 +52,18 @@ function WeekCard({ days, goal, earned }: { days: ReturnType<typeof weekDays>; g
 /** Mon programme : semaine, prochaine séance et cycle. */
 export function MyProgrammePage() {
   const data = useProgramData()
+  const now = useNow()
   return (
     <main className="page" aria-busy={data ? undefined : true}>
       <BackLink to={ROUTES.strength} />
       <PageHeader title="Mon programme" from={ROUTES.myProgramme} />
-      {data && <MyProgrammeBody data={data} />}
+      {data && <MyProgrammeBody data={data} now={now} />}
     </main>
   )
 }
 
-function MyProgrammeBody({ data }: { data: ProgramData }) {
+function MyProgrammeBody({ data, now }: { data: ProgramData; now: Date }) {
   const [chosen, setChosen] = useState<string>()
-  const now = new Date()
   const running = data.workouts.find((w) => w.status === 'en-cours')
   const next = nextSession(data.sessions, data.workouts)
 

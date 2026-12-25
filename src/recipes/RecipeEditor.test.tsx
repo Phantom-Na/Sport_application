@@ -217,3 +217,12 @@ test('retirer un ingrédient garde les autres lignes en place : un double touche
   expect(screen.getByRole('button', { name: 'Retirer Sauce' })).toBe(remove)
   expect(screen.getByLabelText('Grammes de Sauce')).toHaveValue('300')
 })
+
+test('double toucher sur ✕ avec deux ingrédients du même nom : un seul est retiré', async () => {
+  const recipe = await stored('Crêpes', [{ ...pates, foodName: 'Farine', grams: 100 }, { ...pates, foodName: 'Farine', grams: 50 }, sauce])
+  render(<RecipeEditor recipe={recipe} onDone={() => {}} />)
+  await userEvent.click(screen.getAllByRole('button', { name: 'Retirer Farine' })[0])
+  await userEvent.click(screen.getAllByRole('button', { name: 'Retirer Farine' })[0])
+  expect(screen.getByLabelText('Grammes de Farine')).toHaveValue('50')
+  expect(screen.getByLabelText('Grammes de Sauce')).toBeInTheDocument()
+})

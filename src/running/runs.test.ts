@@ -1,5 +1,5 @@
 import type { Run } from '../db/types'
-import { bestOf, lastWeeks, paceOf, runEndedAt, runGains, runProblem, runProgress, runsInOrder, weekBonus, weekMeters } from './runs'
+import { bestOf, lastWeeks, paceOf, runGains, runProblem, runProgress, runsInOrder, weekBonus, weekMeters } from './runs'
 import { run } from './testRuns'
 
 describe('allure et temps sur une distance', () => {
@@ -90,8 +90,8 @@ describe('échelon de course', () => {
     expect(p.totalXp).toBe(420)
     expect(p).toMatchObject({ rank: 1, records: 2 })
     expect(p.gains.get(runs[2].id)?.xp).toBe(120)
-    // La quatrième course, le 24, fait passer les 400 XP : à son arrivée.
-    expect(p.reachedAt[1]).toBe(new Date(2026, 11, 24, 17, 38, 20).toISOString())
+    // La quatrième course, le 24, fait passer les 400 XP : au jour de son départ, même si elle finit après minuit.
+    expect(p.reachedAt[1]).toBe(new Date(2026, 11, 24, 17, 10).toISOString())
     expect(p.reachedAt[2]).toBeNull()
   })
 })
@@ -116,10 +116,9 @@ describe('semaines', () => {
   })
 })
 
-test('dans l’ordre des départs ; la fin d’une course du soir passe minuit', () => {
+test('dans l’ordre des départs', () => {
   const [late, early, before] = [run(24, 8, 3600, { time: '23:30' }), run(24, 5, 1800, { time: '07:00' }), run(23, 5, 1800, { time: '20:00' })]
   expect(runsInOrder([late, early, before])).toEqual([before, early, late])
-  expect(runEndedAt(late)).toBe(new Date(2026, 11, 25, 0, 30).toISOString())
 })
 
 describe('course refusée', () => {

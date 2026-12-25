@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
@@ -54,6 +54,18 @@ test('base remplie : l’échelon, la semaine et la suite de chaque sport', asyn
   expect(plain(running)).toContain('Escargot · 210 XP')
   expect(plain(running)).toContain('12,95 / 15 km cette semaine')
   expect(plain(running)).toContain('Dernière course : 8 km à 5:24 /km')
+})
+
+test('appli gardée ouverte jusqu’au lundi suivant : les deux semaines repartent de zéro', async () => {
+  await db.workouts.add(w(9, 'terminee'))
+  await db.runs.add(run(9, 8, 2592))
+  home()
+  const strength = await screen.findByRole('link', { name: /^Musculation/ })
+  expect(plain(strength)).toContain('1 / 3 séances')
+  vi.setSystemTime(new Date(2026, 11, 14, 8))
+  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+  expect(plain(strength)).toContain('0 / 3 séances')
+  expect(plain(screen.getByRole('link', { name: /^Course à pied/ }))).toContain('0 / 10 km')
 })
 
 test('chemin inconnu sous Sport : l’accueil', () => {

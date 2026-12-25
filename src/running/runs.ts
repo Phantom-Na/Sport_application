@@ -25,9 +25,6 @@ export const paceOf = ({ meters, seconds }: Effort): number => Math.round((secon
 /** Départ, heure locale. */
 const startOf = (r: Pick<Run, 'date' | 'time'>) => new Date(`${r.date}T${r.time}:00`)
 
-/** Instant de la fin : il range la course parmi les séances. */
-export const runEndedAt = (r: Run): string => new Date(startOf(r).getTime() + r.seconds * 1000).toISOString()
-
 /** De la plus ancienne à la plus récente. */
 export const runsInOrder = (runs: Run[]): Run[] =>
   [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
@@ -97,7 +94,7 @@ export function runGains(runs: Run[]): Map<string, RunGain> {
 /** L'expérience et l'échelon de la course, à part de ceux de la musculation. */
 export function runProgress(runs: Run[]): Climb & { gains: Map<string, RunGain>; records: number } {
   const gains = runGains(runs)
-  const steps = runsInOrder(runs).map((r) => ({ at: runEndedAt(r), xp: gains.get(r.id)!.xp }))
+  const steps = runsInOrder(runs).map((r) => ({ at: startOf(r).toISOString(), xp: gains.get(r.id)!.xp }))
   return { ...climb(steps), gains, records: [...gains.values()].reduce((n, g) => n + g.records.length, 0) }
 }
 

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
@@ -56,6 +56,17 @@ test('semaine, graphique lu à voix haute, records et liste, la plus récente d�
   expect(rows('Tes records')).toEqual(['5 km27:00', '10 km56:40', 'Plus longue10 km'])
   expect(rows('Tes courses')).toEqual(['Aujourd’huinormal8 km43:12 · 5:24 /km', 'Hier0,8 km5:00 · 6:15 /km', 'Mardi 22 déc.5,2 km29:10 · 5:37 /km', 'Dimanche 13 déc.10 km56:40 · 5:40 /km'])
   expect(within(screen.getByRole('list', { name: 'Tes courses' })).getAllByRole('link')[0]).toHaveAttribute('href', '#/programme/course/fin?id=last&retour=%2Fprogramme%2Fcourse')
+})
+
+test('appli gardée ouverte jusqu’à la semaine suivante : la semaine repart de zéro', async () => {
+  await db.runs.add(run(27, 8, 2592))
+  vi.setSystemTime(new Date(2026, 11, 27, 20))
+  const week = await open()
+  expect(plain(week)).toContain('8 km sur 10 cette semaine')
+  vi.setSystemTime(new Date(2026, 11, 28, 8))
+  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+  expect(plain(week)).toContain('0 km sur 10 cette semaine')
+  expect(rows('Tes courses')[0]).toContain('Hier')
 })
 
 test('10 courses, puis toutes', async () => {

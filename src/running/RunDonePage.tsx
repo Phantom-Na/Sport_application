@@ -1,16 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { safeReturn } from '../app/nav'
-import { ROUTES, navigate } from '../app/router'
+import { ROUTES, navigate, replaceWith } from '../app/router'
 import type { Run } from '../db/types'
 import { toLocalDateKey, weekStartKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
+import { useNow } from '../lib/useNow'
 import { longDate } from '../workout/format'
 import { NewRank } from '../workout/NewRank'
 import { RECORD_XP, SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
 import { useProgramData } from '../workout/useProgramData'
 import { RECORD_NAMES, bonusLine, formatDuration, formatPace, formatRecord, kmNumber } from './format'
-import { UnknownRun } from './RunFormPage'
 import { MIN_COUNTED_METERS, runProgress, weekBonus, weekMeters, type RunGain } from './runs'
 import { WeekLine } from './WeekLine'
 
@@ -50,18 +50,22 @@ function XpCard({ run, gain, title }: { run: Run; gain: RunGain; title: string }
 /** Bilan d'une course. `nouveau` : elle vient d'être notée, avec la fête d'un nouvel échelon. */
 export function RunDonePage({ params }: { params: URLSearchParams }) {
   const data = useProgramData()
+  const now = useNow()
   const [closed, setClosed] = useState(false)
   const id = params.get('id')
   const fresh = params.has('nouveau')
   const back = safeReturn(params.get('retour'), ROUTES.running)
-  if (!data) return <main className="page run-theme" aria-busy="true" />
-  const run = data.runs.find((r) => r.id === id)
-  if (!run) return <UnknownRun />
+  const run = data?.runs.find((r) => r.id === id)
+  // Le retour en arrière après une suppression repasse par ici : il n'y a plus rien à montrer.
+  const gone = !!data && !run
+  useEffect(() => {
+    if (gone) replaceWith(back)
+  }, [gone, back])
+  if (!data || !run) return <main className="page run-theme" aria-busy="true" />
 
   const { totalXp, rank, gains } = runProgress(data.runs)
   const gain = gains.get(run.id)!
   const before = rankOf(runProgress(data.runs.filter((r) => r !== run)).totalXp)
-  const now = new Date()
   const today = toLocalDateKey(now)
   const day = longDate(`${run.date}T12:00:00`, now)
   const thisWeek = weekStartKey(run.date) === weekStartKey(today)

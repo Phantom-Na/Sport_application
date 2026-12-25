@@ -3,7 +3,7 @@ import type { CustomFood, FoodRef, Nutrients, RecipeData, SavedMealItem } from '
 import { AddFoodFlow } from '../foods/AddFoodFlow'
 import { fmtInt } from '../journal/format'
 import { parseDecimal } from '../lib/parseDecimal'
-import { useInFlight } from '../lib/useInFlight'
+import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { scaleNutrients } from '../nutrition/nutrients'
 import { GRAMS_MAX, RECIPE_NAME_MAX, SERVINGS_MAX, missingValues, partGrams, rawGrams, recipePer100 } from './recipeMath'
 import { deleteRecipe, saveRecipe } from './recipesRepo'
@@ -65,6 +65,8 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
   const [servings, setServings] = useState(toText(initial?.recipe?.servings))
   const [adding, setAdding] = useState(false)
   const [busy, run] = useInFlight()
+  // Deux ingrédients du même nom : le second toucher d'un double toucher retirerait l'autre.
+  const [, runRemove] = useInFlight(TAP_GUARD_MS)
 
   const grams = items.map((d) => readGrams(d.text))
   const gramsOk = grams.every((g) => g !== null)
@@ -120,7 +122,7 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
               <button
                 className="icon danger"
                 aria-label={`Retirer ${d.item.foodName}`}
-                onClick={() => setItems((list) => list.filter((o) => o.key !== d.key))}
+                onClick={() => runRemove(() => setItems((list) => list.filter((o) => o.key !== d.key)))}
               >
                 ✕
               </button>

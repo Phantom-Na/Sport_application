@@ -47,7 +47,7 @@ export function RunFormPage({ params }: { params: URLSearchParams }) {
   return <RunForm run={existing} back={back} />
 }
 
-export function UnknownRun() {
+function UnknownRun() {
   return (
     <main className="page run-theme">
       <p className="card">Course introuvable.</p>
@@ -63,6 +63,9 @@ function RunForm({ run, back, day = null }: { run?: Run; back: string; day?: str
   const [feeling, setFeeling] = useState<RunFeeling | undefined>(run?.feeling)
   const [pickedDate, setDate] = useState<string | undefined>(run?.date)
   const [pickedTime, setTime] = useState<string | undefined>(run?.time)
+  // L'heure du départ proposé part de là. Elle ne suit pas l'horloge : un formulaire repris le lendemain enregistrerait
+  // un autre jour que celui qu'il montre.
+  const [asOf, setAsOf] = useState(() => new Date())
   const [typing, setTyping] = useState(false)
   const [busy, runSave] = useInFlight(TAP_GUARD_MS)
 
@@ -70,9 +73,9 @@ function RunForm({ run, back, day = null }: { run?: Run; back: string; day?: str
   const today = toLocalDateKey(now)
   const meters = metersOf(km)
   const seconds = secondsOf(duration)
-  // Tant qu'on n'y a pas touché, le départ est maintenant moins la durée : la veille si la course passe minuit.
-  const started = new Date(now.getTime() - (seconds ?? 0) * 1000)
-  const date = pickedDate ?? (day && day !== today ? day : toLocalDateKey(started))
+  // Tant qu'on n'y a pas touché, le départ est l'heure de la saisie moins la durée : la veille si la course passe minuit.
+  const started = new Date(asOf.getTime() - (seconds ?? 0) * 1000)
+  const date = pickedDate ?? (day && day !== toLocalDateKey(asOf) ? day : toLocalDateKey(started))
   const time = pickedTime ?? (date === toLocalDateKey(started) ? nowTimeHHMM(started) : '12:00')
 
   const input: RunInput | null = meters && seconds && date && time ? { date, time, meters, seconds, ...(feeling ? { feeling } : {}) } : null
@@ -112,7 +115,10 @@ function RunForm({ run, back, day = null }: { run?: Run; back: string; day?: str
               inputMode="numeric"
               placeholder="0"
               value={duration[i]}
-              onChange={(e) => setDuration(duration.map((v, j) => (j === i ? e.target.value : v)) as Duration)}
+              onChange={(e) => {
+                setDuration(duration.map((v, j) => (j === i ? e.target.value : v)) as Duration)
+                setAsOf(new Date())
+              }}
               {...focus}
             />
             <span aria-hidden="true">{unit}</span>

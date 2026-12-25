@@ -87,8 +87,9 @@ describe('nouvel échelon', () => {
   })
 })
 
-test('course supprimée', async () => {
-  location.hash = '#/programme/course/fin?id=xyz'
+test('retour en arrière sur une course supprimée : on revient d’où l’on venait', async () => {
+  location.hash = '#/programme/course/fin?id=xyz&retour=%2Fprogramme%2Fcourse'
   render(<Routed />)
-  expect(await screen.findByText('Course introuvable.')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Course à pied' })).toBeInTheDocument()
+  expect(location.hash).toBe('#/programme/course')
 })

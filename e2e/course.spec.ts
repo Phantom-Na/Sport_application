@@ -99,6 +99,19 @@ test('la page Course à pied s’ouvre hors ligne après une première visite', 
   await expect(page.getByText('Aucune course pour l’instant.')).toBeVisible()
 })
 
+test('supprimer une course, puis revenir en arrière : la page Course à pied, pas une erreur', async ({ page }) => {
+  await open(page, 390, [run('old', 8, 5.25, 1799)], '#/programme/course')
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('list', { name: 'Tes courses' }).getByRole('link').click()
+  await page.getByRole('link', { name: 'Modifier' }).click()
+  await page.getByRole('button', { name: 'Supprimer cette course' }).click()
+  await expect(page.getByText('Aucune course pour l’instant.')).toBeVisible()
+  for (let i = 0; i < 2; i++) {
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 1, name: 'Course à pied' })).toBeVisible()
+  }
+})
+
 /** Ce qui sort de l'écran, les textes coupés, et les boutons, liens et cases de moins de 44 px sous le doigt. */
 const defects = (page: Page) =>
   page.evaluate(() => {

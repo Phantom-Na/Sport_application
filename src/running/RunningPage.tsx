@@ -3,6 +3,7 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
+import { useNow } from '../lib/useNow'
 import { fmt } from '../workout/format'
 import { RANK_NAMES, RankIcon } from '../workout/ranks'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
@@ -65,8 +66,7 @@ function RunList({ data, today }: { data: ProgramData; today: string }) {
   )
 }
 
-function Running({ data }: { data: ProgramData }) {
-  const today = toLocalDateKey(new Date())
+function Running({ data, today }: { data: ProgramData; today: string }) {
   const { totalXp, rank } = runProgress(data.runs)
   const best = bestOf(data.runs)
   return (
@@ -111,11 +111,12 @@ function Running({ data }: { data: ProgramData }) {
 /** Course à pied : la semaine, les records et toutes les courses. */
 export function RunningPage() {
   const data = useProgramData()
+  const today = toLocalDateKey(useNow())
   return (
     <main className="page run-theme" aria-busy={data ? undefined : true}>
       <BackLink to={ROUTES.sport} />
       <PageHeader title="Course à pied" from={ROUTES.running} />
-      {data && <Running data={data} />}
+      {data && <Running data={data} today={today} />}
     </main>
   )
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { NBSP } from '../lib/text'
+import { useNow } from '../lib/useNow'
 import { toLocalDateKey } from '../lib/dates'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
@@ -58,9 +59,8 @@ function strengthDetail({ sessions, workouts }: ProgramData): string {
   return next ? `Prochaine séance${NBSP}: ${next.name}` : 'Crée ton programme'
 }
 
-function Sports({ data }: { data: ProgramData }) {
+function Sports({ data, now }: { data: ProgramData; now: Date }) {
   const { workouts, goal, runs, runGoal } = data
-  const now = new Date()
   const sessions = weekSessions(workouts, now)
   const meters = weekMeters(runs, toLocalDateKey(now))
   const lastRun = runsInOrder(runs).at(-1)
@@ -104,10 +104,11 @@ function Sports({ data }: { data: ProgramData }) {
 /** Accueil de l'onglet Sport : un sport par tuile, aucun ne s'ouvre d'office. */
 export function SportHome() {
   const data = useProgramData()
+  const now = useNow()
   return (
     <main className="page" aria-busy={data ? undefined : true}>
       <PageHeader title="Sport" from={ROUTES.sport} />
-      {data && <Sports data={data} />}
+      {data && <Sports data={data} now={now} />}
     </main>
   )
 }
