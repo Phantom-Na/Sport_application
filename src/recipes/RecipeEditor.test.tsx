@@ -207,3 +207,13 @@ test('résumé : fibres pour 100 g quand les ingrédients en ont, rien sinon', a
   render(<RecipeEditor recipe={await stored('Bolo', [pates])} onDone={vi.fn()} />)
   expect(screen.getByText(/^Pour 100 g : .* g lip\.$/)).toBeInTheDocument()
 })
+
+test('retirer un ingrédient garde les autres lignes en place : un double toucher ne retire pas le suivant', async () => {
+  render(<RecipeEditor recipe={await stored('Bolognaise', [pates, sauce])} onDone={() => {}} />)
+  const remove = screen.getByRole('button', { name: 'Retirer Sauce' })
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer Pâtes sèches' }))
+  expect(screen.queryByRole('button', { name: 'Retirer Pâtes sèches' })).toBeNull()
+  // C'est toujours le bouton de la sauce, pas celui des pâtes repris pour elle : la garde des doubles touchers s'y fie.
+  expect(screen.getByRole('button', { name: 'Retirer Sauce' })).toBe(remove)
+  expect(screen.getByLabelText('Grammes de Sauce')).toHaveValue('300')
+})

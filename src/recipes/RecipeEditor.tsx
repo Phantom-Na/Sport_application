@@ -33,6 +33,8 @@ function readServings(text: string): number | null {
 }
 
 interface DraftItem {
+  /** Suit la ligne : en retirer une ne fait pas passer la suivante pour elle (double toucher sur ✕). */
+  key: string
   item: SavedMealItem
   text: string
 }
@@ -50,15 +52,15 @@ function Summary({ per100, part }: { per100: Nutrients; part: number | null }) {
   )
 }
 
+const toDraft = (item: SavedMealItem): DraftItem => ({ key: crypto.randomUUID(), item, text: toText(item.grams) })
+
 /** Formulaire d'une recette, à la place de la page. Les ingrédients restent un brouillon jusqu'à « Enregistrer ». */
 export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; onDone: () => void }) {
   const initial = recipe === 'new' ? undefined : recipe
   // Identifiant fixé dès l'ouverture : un second « Enregistrer » réécrit la même recette au lieu d'en créer une autre.
   const [id] = useState(() => initial?.id ?? crypto.randomUUID())
   const [name, setName] = useState(initial?.name ?? '')
-  const [items, setItems] = useState<DraftItem[]>(() =>
-    (initial?.recipe?.items ?? []).map((item) => ({ item, text: toText(item.grams) })),
-  )
+  const [items, setItems] = useState<DraftItem[]>(() => (initial?.recipe?.items ?? []).map(toDraft))
   const [cooked, setCooked] = useState(toText(initial?.recipe?.cookedGrams))
   const [servings, setServings] = useState(toText(initial?.recipe?.servings))
   const [adding, setAdding] = useState(false)
@@ -79,7 +81,7 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
   const missing = missingValues(draftItems)
   const ref: FoodRef = `custom:${id}`
 
-  const setText = (idx: number, text: string) => setItems((list) => list.map((d, i) => (i === idx ? { ...d, text } : d)))
+  const setText = (key: string, text: string) => setItems((list) => list.map((d) => (d.key === key ? { ...d, text } : d)))
   const onSave = () =>
     run(async () => {
       if (!valid) return
@@ -104,21 +106,21 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
         <p className="muted">Aucun ingrédient pour l'instant.</p>
       ) : (
         <ul className="list">
-          {items.map((d, idx) => (
-            <li key={idx}>
+          {items.map((d) => (
+            <li key={d.key}>
               <span className="entry-name">{d.item.foodName}</span>
               <input
                 aria-label={`Grammes de ${d.item.foodName}`}
                 inputMode="decimal"
                 style={{ width: 80, flex: 'none' }}
                 value={d.text}
-                onChange={(e) => setText(idx, e.target.value)}
+                onChange={(e) => setText(d.key, e.target.value)}
               />
               <span className="muted small">g</span>
               <button
                 className="icon danger"
                 aria-label={`Retirer ${d.item.foodName}`}
-                onClick={() => setItems((list) => list.filter((_, i) => i !== idx))}
+                onClick={() => setItems((list) => list.filter((o) => o.key !== d.key))}
               >
                 ✕
               </button>
@@ -164,7 +166,7 @@ export function RecipeEditor({ recipe, onDone }: { recipe: CustomFood | 'new'; o
           exclude={ref}
           onAdd={async (food, g) => {
             const item: SavedMealItem = { foodRef: food.ref, foodName: food.name, grams: g, per100: { ...food.per100 } }
-            setItems((list) => [...list, { item, text: toText(g) }])
+            setItems((list) => [...list, toDraft(item)])
           }}
           onClose={() => setAdding(false)}
         />

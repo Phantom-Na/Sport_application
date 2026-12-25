@@ -66,3 +66,30 @@ test('recette à 6 parts ajoutée au déjeuner, journée enregistrée puis remis
   await expect(page.getByText('Déjeuner', { exact: true })).toBeVisible()
   await fitsWidth(page, 'Nutrition › Repas avec une journée type')
 })
+
+test.describe('au doigt', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('double toucher sur ✕ : un seul ingrédient est retiré de la recette', async ({ page }) => {
+    await page.goto('./#/nutrition')
+    await page.getByRole('button', { name: 'Créer une recette' }).click()
+    await page.getByRole('button', { name: '+ Ingrédient' }).click()
+    for (const query of ['pates', 'boeuf hache', 'carotte']) {
+      await page.getByLabel('Rechercher un aliment').fill(query)
+      await page.locator('.food-pick').first().click()
+      await page.getByLabel('Quantité (g)').fill('200')
+      await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    }
+    await page.getByRole('button', { name: 'Terminé' }).click()
+    const names = page.locator('.list .entry-name')
+    await expect(names).toHaveCount(3)
+    const [, second, third] = await names.allTextContents()
+    await page.waitForTimeout(450)
+    const b = (await page.getByRole('button', { name: /^Retirer / }).first().boundingBox())!
+    for (const pause of [170, 450]) {
+      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+      await page.waitForTimeout(pause)
+    }
+    await expect(names).toHaveText([second, third])
+  })
+})
