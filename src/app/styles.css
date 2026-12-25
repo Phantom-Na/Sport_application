@@ -587,8 +587,8 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .journey-planet { width: 64px; display: flex; justify-content: center; flex: none; }
 /* « 1 Départemental 3 » à côté de « Toi », sur une ligne. */
 @media (max-width: 360px) {
-  .foot-theme .journey > li { gap: 8px; }
-  .foot-theme .journey-planet { width: 46px; }
+  :is(.swim-theme, .foot-theme) .journey > li { gap: 8px; }
+  :is(.swim-theme, .foot-theme) .journey-planet { width: 46px; }
 }
 .journey-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .journey-text strong { font-family: var(--display); font-weight: 700; font-size: 18px; }

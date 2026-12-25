@@ -127,7 +127,7 @@ for (const width of [320, 390]) {
 
   })
 
-  test(`à ${width} px, la fête des animaux au nom long tient dans l’écran`, async ({ page }) => {
+  test(`à ${width} px, la fête puis la liste des animaux au nom long tiennent dans l’écran`, async ({ page }) => {
     // 100 XP par jour, sans record ni objectif : tout juste 1 800, puis tout juste 7 500.
     for (const [count, name] of [[18, 'Poisson-globe'], [75, 'Tortue de mer']] as const) {
       const swims = Array.from({ length: count }, (_, i) => swim(i ? `s${i}` : 'new', new Date(Date.UTC(2026, 11, 10 - i)).toISOString().slice(0, 10), 1000, 1300, { weeklyGoalKm: 50 }))
@@ -136,6 +136,9 @@ for (const width of [320, 390]) {
       const cut = await page.locator('.new-rank').evaluate((d) => [...d.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1).map((e) => e.className))
       expect(cut, name).toEqual([])
       expect(await defects(page), name).toEqual(NONE)
+      await page.goto('./#/programme/echelon?sport=natation')
+      await expect(page.locator('.journey > li.current')).toHaveAttribute('aria-label', new RegExp(name))
+      expect(await defects(page), `liste, ${name}`).toEqual(NONE)
     }
   })
 }
