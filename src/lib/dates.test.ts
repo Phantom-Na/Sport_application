@@ -1,4 +1,4 @@
-import { toLocalDateKey } from './dates'
+import { toLocalDateKey, weekStartKey } from './dates'
 
 // Le fuseau compte : en UTC, toISOString() donnerait le bon jour et ces tests ne prouveraient rien.
 // Paris (UTC+1) piège le cas « juste après minuit », Los Angeles (UTC−8) le cas « 23 h 30 ».
@@ -33,3 +33,10 @@ test('nowTimeHHMM', async () => {
   const { nowTimeHHMM } = await import('./dates')
   expect(nowTimeHHMM(new Date(2026, 11, 3, 7, 5))).toBe('07:05')
 })
+
+test.each([
+  ['2026-12-03', '2026-11-30'],
+  ['2026-11-30', '2026-11-30'],
+  ['2026-12-06', '2026-11-30'],
+  ['2027-01-01', '2026-12-28'],
+])('weekStartKey(%s)', (d, m) => expect(weekStartKey(d)).toBe(m))

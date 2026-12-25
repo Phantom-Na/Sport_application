@@ -1,14 +1,7 @@
 import type { WeighIn } from '../db/types'
-import { RHYTHM_MESSAGES, rhythmAdvice, weekStartKey, weeklyAverages } from './weight'
+import { RHYTHM_MESSAGES, rhythmAdvice, weeklyAverages } from './weight'
 
 const w = (date: string, kg: number): WeighIn => ({ id: date + kg, date, kg })
-
-test.each([
-  ['2026-12-03', '2026-11-30'],
-  ['2026-11-30', '2026-11-30'],
-  ['2026-12-06', '2026-11-30'],
-  ['2027-01-01', '2026-12-28'],
-])('weekStartKey(%s)', (d, m) => expect(weekStartKey(d)).toBe(m))
 
 test('moyenne hebdo', () => expect(weeklyAverages([w('2026-11-30', 75), w('2026-12-03', 76)])).toEqual([{ weekStart: '2026-11-30', avgKg: 75.5 }]))
 test('moyennes triées par semaine', () =>

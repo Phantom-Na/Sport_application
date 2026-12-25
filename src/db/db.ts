@@ -15,6 +15,7 @@ import type {
   ProgramSession,
   ProgramSetting,
   ProgressPhoto,
+  Run,
   SavedMeal,
   Supplement,
   SupplementIntake,
@@ -45,6 +46,7 @@ export class SportDb extends Dexie {
   measurements!: EntityTable<Measurement, 'id'>
   photos!: EntityTable<ProgressPhoto, 'id'>
   photoFiles!: EntityTable<PhotoFile, 'id'>
+  runs!: EntityTable<Run, 'id'>
 
   constructor() {
     super('sport')
@@ -83,6 +85,9 @@ export class SportDb extends Dexie {
       photos: 'id, date',
       photoFiles: 'id',
     })
+    this.version(8).stores({
+      runs: 'id, date',
+    })
   }
 }
 
@@ -110,6 +115,7 @@ export const DATA_TABLES: Table[] = [
   db.measurements,
   db.photos,
   db.photoFiles,
+  db.runs,
 ]
 
 export async function requestPersistentStorage(): Promise<boolean> {

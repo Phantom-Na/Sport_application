@@ -1,5 +1,5 @@
 import type { WeighIn } from '../db/types'
-import { addDays, daysBetween, weekdayMondayFirst } from '../lib/dates'
+import { daysBetween, weekStartKey } from '../lib/dates'
 
 export type RhythmKind = 'too_slow' | 'on_track' | 'too_fast'
 
@@ -12,10 +12,6 @@ export const RHYTHM_MESSAGES: Record<RhythmKind, string> = {
 export interface WeeklyAverage {
   weekStart: string
   avgKg: number
-}
-
-export function weekStartKey(dateKey: string): string {
-  return addDays(dateKey, -weekdayMondayFirst(dateKey))
 }
 
 export function weeklyAverages(w: WeighIn[]): WeeklyAverage[] {

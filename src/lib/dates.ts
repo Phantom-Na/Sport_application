@@ -35,6 +35,11 @@ export function weekdayMondayFirst(dateKey: string): number {
   return (new Date(keyToUtc(dateKey)).getUTCDay() + 6) % 7
 }
 
+/** Lundi de la semaine d'une date AAAA-MM-JJ. */
+export function weekStartKey(dateKey: string): string {
+  return addDays(dateKey, -weekdayMondayFirst(dateKey))
+}
+
 /** Heure locale « HH:MM ». */
 export function nowTimeHHMM(now: Date): string {
   return `${pad(now.getHours())}:${pad(now.getMinutes())}`

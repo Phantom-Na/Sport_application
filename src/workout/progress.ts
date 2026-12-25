@@ -1,5 +1,5 @@
 import type { LogMode, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
-import { addDays, toLocalDateKey, weekdayMondayFirst } from '../lib/dates'
+import { addDays, toLocalDateKey, weekStartKey } from '../lib/dates'
 
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
 export type PlanetName = (typeof PLANETS)[number]
@@ -19,8 +19,7 @@ export function rankOf(xp: number): number {
 
 /** Lundi (date locale AAAA-MM-JJ) de la semaine contenant l'instant `iso`. */
 export function weekKey(iso: string): string {
-  const day = toLocalDateKey(new Date(iso))
-  return addDays(day, -weekdayMondayFirst(day))
+  return weekStartKey(toLocalDateKey(new Date(iso)))
 }
 
 const dayKey = (iso: string) => toLocalDateKey(new Date(iso))
