@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { Entry, Meal, ProgramSession, Ride, Run, Supplement, SupplementIntake, Workout } from '../db/types'
+import type { Entry, Meal, ProgramSession, Ride, Run, Supplement, SupplementIntake, Swim, Workout } from '../db/types'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { nextSession } from '../workout/cycle'
 import { finishedInOrder, weekSessions } from '../workout/progress'
@@ -15,6 +15,7 @@ export type TimelineItem =
   | { kind: 'to-take'; key: string; supplements: Supplement[] }
   | { kind: 'run'; key: string; time: string; run: Run }
   | { kind: 'ride'; key: string; time: string; ride: Ride }
+  | { kind: 'swim'; key: string; time: string; swim: Swim }
   | { kind: 'done-workout'; key: string; time: string; workout: Finished }
   | { kind: 'running'; key: string; time: string | null; workout: Workout }
   | { kind: 'next-workout'; key: string; session: ProgramSession }
@@ -31,6 +32,7 @@ export interface TimelineInput {
   program?: { sessions: ProgramSession[]; workouts: Workout[]; goal: number }
   runs?: Run[]
   rides?: Ride[]
+  swims?: Swim[]
 }
 
 /** « Petit-déjeuner » et « petit dejeuner » sont le même repas : ni accent, ni casse, ni ponctuation. */
@@ -117,7 +119,7 @@ const RANK: Partial<Record<TimelineItem['kind'], number>> = { 'to-take': 1, runn
  * (à la fin un autre jour qu'aujourd'hui, avec les prises rattrapées après coup).
  */
 export function buildTimeline(input: TimelineInput): TimelineItem[] {
-  const { date, now, meals, lastTimes, supplements, intakes, runs = [], rides = [] } = input
+  const { date, now, meals, lastTimes, supplements, intakes, runs = [], rides = [], swims = [] } = input
   const isToday = toLocalDateKey(now) === date
   const taken = new Set(intakes.map((i) => i.supplementId))
   const toTake = supplements.filter((s) => !taken.has(s.id))
@@ -129,6 +131,7 @@ export function buildTimeline(input: TimelineInput): TimelineItem[] {
     ...workoutTiles(input, isToday),
     ...runs.filter((r) => r.date === date).map((run) => ({ kind: 'run' as const, key: run.id, time: run.time, run })),
     ...rides.filter((r) => r.date === date).map((ride) => ({ kind: 'ride' as const, key: ride.id, time: ride.time, ride })),
+    ...swims.filter((s) => s.date === date).map((swim) => ({ kind: 'swim' as const, key: swim.id, time: swim.time, swim })),
   ]
   const END = '99:99'
   const place = (i: TimelineItem) => {

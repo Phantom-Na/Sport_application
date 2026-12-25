@@ -5,6 +5,7 @@ import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
 import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
+import { swim } from '../swimming/testSwims'
 import { kg, w } from './testWorkouts'
 import { startWorkout } from './workoutRepo'
 
@@ -24,7 +25,7 @@ test('base vide : une tuile par sport, au premier échelon, qui invite à commen
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
   expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
-  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied', 'Vélo'])
+  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied', 'Vélo', 'Natation'])
   const strength = screen.getByRole('link', { name: /^Musculation/ })
   expect(strength).toHaveAttribute('href', '#/programme/musculation')
   expect(plain(strength)).toContain('Cérès · 0 XP')
@@ -66,6 +67,16 @@ test('tuile Vélo : le sommet en cours, la semaine et la dernière sortie', asyn
   await waitFor(() => expect(plain(tile)).toBe('Vélo Puy de Dôme · 480 / 1 465 m›61,5 / 50 km cette semaineDernière sortie : 42,5 km et 520 m grimpés'))
   await db.rides.add(ride(10, 20, 3600, undefined, { time: '18:00' }))
   await waitFor(() => expect(plain(tile)).toMatch(/Dernière sortie : 20 km$/))
+})
+
+test('tuile Natation : la traversée en cours, la semaine et la dernière séance', async () => {
+  home()
+  const tile = await screen.findByRole('link', { name: /^Natation/ })
+  expect(tile).toHaveAttribute('href', '#/programme/natation')
+  expect(plain(tile)).toBe('Natation Alcatraz · 0 / 2,5 km›0 / 3 km cette semaineNote ta première séance')
+  await db.swims.bulkAdd([swim(8, 1500, 1980), swim(10, 1800, 2304)])
+  await waitFor(() => expect(plain(tile)).toBe('Natation Dardanelles · 0,8 / 4,5 km›3,3 / 3 km cette semaineDernière séance : 1 800 m à 2:08 /100 m'))
+  expect(tile.querySelector('[data-crossing="Dardanelles"]')).not.toBeNull()
 })
 
 test('appli gardée ouverte jusqu’au lundi suivant : les deux semaines repartent de zéro', async () => {

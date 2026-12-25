@@ -9,11 +9,14 @@ import { PeakIcon } from '../cycling/Peak'
 import { climbing, currentSummit } from '../cycling/rides'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
+import { crossingLine, formatPace100 } from '../swimming/format'
+import { StraitIcon } from '../swimming/Strait'
+import { crossing, currentCrossing } from '../swimming/swims'
 import { nextSession } from './cycle'
 import { fmt, formatMeters } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
-import { BikeIcon, DumbbellIcon, RunnerIcon } from './sportIcons'
+import { BikeIcon, DumbbellIcon, RunnerIcon, SwimmerIcon } from './sportIcons'
 import { useProgramData, type ProgramData } from './useProgramData'
 
 interface SportCardProps {
@@ -31,7 +34,7 @@ interface SportCardProps {
   className?: string
 }
 
-/** Un sport : son échelon ou son sommet, sa semaine et ce qui vient. */
+/** Un sport : son échelon, son sommet ou sa traversée, sa semaine et ce qui vient. */
 function SportCard({ href, name, icon, level, picture, done, goal, share, detail, className = '' }: SportCardProps) {
   return (
     <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
@@ -70,13 +73,16 @@ function strengthDetail({ sessions, workouts }: ProgramData): string {
 }
 
 function Sports({ data, now }: { data: ProgramData; now: Date }) {
-  const { workouts, goal, runs, runGoal, rides, rideGoal } = data
+  const { workouts, goal, runs, runGoal, rides, rideGoal, swims, swimGoal } = data
   const sessions = weekSessions(workouts, now)
   const meters = weekMeters(runs, toLocalDateKey(now))
   const lastRun = runsInOrder(runs).at(-1)
   const ridden = weekMeters(rides, toLocalDateKey(now))
   const lastRide = runsInOrder(rides).at(-1)
   const climb = climbing(rides)
+  const swum = weekMeters(swims, toLocalDateKey(now))
+  const lastSwim = runsInOrder(swims).at(-1)
+  const stages = crossing(swims)
   const running = workouts.find((w) => w.status === 'en-cours')
   return (
     <>
@@ -118,6 +124,18 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           goal={`${rideGoal}${NBSP}km`}
           share={ridden / (rideGoal * 1000)}
           detail={lastRide ? `Dernière sortie${NBSP}: ${formatKm(lastRide.meters)}${lastRide.climb ? ` et ${formatMeters(lastRide.climb)} grimpés` : ''}` : 'Note ta première sortie'}
+        />
+        <SportCard
+          className="swim-theme"
+          href={ROUTES.swimming}
+          name="Natation"
+          icon={<SwimmerIcon size={27} />}
+          level={crossingLine(stages)}
+          picture={<StraitIcon crossing={currentCrossing(stages)} size={38} />}
+          done={kmNumber(swum)}
+          goal={`${swimGoal}${NBSP}km`}
+          share={swum / (swimGoal * 1000)}
+          detail={lastSwim ? `Dernière séance${NBSP}: ${formatMeters(lastSwim.meters)} à ${formatPace100(lastSwim)}` : 'Note ta première séance'}
         />
       </div>
     </>

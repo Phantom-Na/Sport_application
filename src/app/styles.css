@@ -331,7 +331,17 @@ button.chip { background: var(--surface); }
 button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
 .add-row { display: flex; gap: 10px; margin-top: 12px; }
 .add-row > button { flex: 1; min-width: 0; min-height: 52px; padding: 0 10px; white-space: nowrap; }
-a.add-sport { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1.5px solid var(--bar); border-radius: 14px; background: var(--soft); color: var(--accent-text); font-weight: 700; text-decoration: none; }
+/* « Quel sport ? » : une feuille en bas de l'écran. */
+.sport-picker { width: 100%; max-width: 640px; margin: auto auto 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--surface); color: var(--text); }
+.sport-picker::backdrop { background: rgba(4, 5, 9, .66); }
+.sport-picker > div { padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); }
+.sport-picker h2 { margin: 0 0 12px; font-size: 20px; }
+/* Le second toucher d'un double toucher sur le bouton ne choisit pas le sport qui vient d'apparaître sous le doigt. */
+.sport-picker[open] { animation: ignore-touch .4s; }
+@keyframes ignore-touch { from, to { pointer-events: none; } }
+html:has(.sport-picker[open]) { overflow: hidden; }
+a.pick-sport { display: flex; align-items: center; gap: 14px; min-height: 62px; margin-bottom: 10px; padding: 0 16px; border: 1.5px solid var(--bar); border-radius: 16px; background: var(--soft); color: var(--accent-text); font-size: 17px; font-weight: 700; text-decoration: none; }
+.pick-sport .hub-chevron { margin-left: auto; }
 .day-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .day-actions > button { width: 100%; min-height: 44px; }
 .day-template-list button.food-pick { min-height: 44px; }

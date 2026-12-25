@@ -1,0 +1,34 @@
+import { useRef } from 'react'
+import { ROUTES } from '../app/router'
+import { BikeIcon, RunnerIcon, SwimmerIcon } from '../workout/sportIcons'
+
+const SPORTS = [
+  { name: 'Course à pied', theme: 'run-theme', form: ROUTES.runForm, Icon: RunnerIcon },
+  { name: 'Vélo', theme: 'bike-theme', form: ROUTES.rideForm, Icon: BikeIcon },
+  { name: 'Natation', theme: 'swim-theme', form: ROUTES.swimForm, Icon: SwimmerIcon },
+]
+
+/** « + Noter un sport » et sa feuille « Quel sport ? ». `noteHref` : l'adresse d'un formulaire pour le jour affiché. */
+export function SportPicker({ noteHref }: { noteHref: (form: string) => string }) {
+  const sheet = useRef<HTMLDialogElement>(null)
+  const close = () => sheet.current?.close()
+  return (
+    <div className="add-row">
+      <button type="button" className="ghost-button" onClick={() => sheet.current?.showModal()}>+ Noter un sport</button>
+      {/* Toucher à côté, c'est toucher la feuille en dehors de son contenu. */}
+      <dialog ref={sheet} className="sport-picker" aria-labelledby="sport-picker-title" onClick={(e) => e.target === e.currentTarget && close()}>
+        <div>
+          <h2 id="sport-picker-title">Quel sport ?</h2>
+          {SPORTS.map(({ name, theme, form, Icon }) => (
+            <a key={name} className={`pick-sport ${theme}`} href={noteHref(form)}>
+              <Icon size={26} />
+              {name}
+              <span className="hub-chevron" aria-hidden="true">›</span>
+            </a>
+          ))}
+          <button type="button" className="wide" onClick={close}>Annuler</button>
+        </div>
+      </dialog>
+    </div>
+  )
+}
