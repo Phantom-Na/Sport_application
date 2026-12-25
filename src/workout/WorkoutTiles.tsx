@@ -3,18 +3,10 @@ import { ROUTES, navigate } from '../app/router'
 import type { ProgramSession, Workout } from '../db/types'
 import { NBSP } from '../lib/text'
 import { useInFlight } from '../lib/useInFlight'
+import { DumbbellIcon } from './sportIcons'
 import { plural, sessionSummary } from './format'
 import { doneSets, type WorkoutGain } from './progress'
 import { startSession } from './startSession'
-
-/** Haltère, à droite des tuiles de séance. */
-function Dumbbell() {
-  return (
-    <svg className="hero-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
-    </svg>
-  )
-}
 
 function Hero({ label, name, action, children }: { label?: string; name: string; action: ReactNode; children?: ReactNode }) {
   return (
@@ -25,7 +17,7 @@ function Hero({ label, name, action, children }: { label?: string; name: string;
           <h2>{name}</h2>
           {!label && children}
         </div>
-        <Dumbbell />
+        <DumbbellIcon className="hero-icon" />
       </div>
       {label && children}
       {action}

@@ -24,7 +24,7 @@ const open = (path: string = ROUTES.myProgramme) => render(<WorkoutModule path={
 test('base vide : « Crée ta première séance », sans échelon', async () => {
   open()
   expect(screen.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/musculation')
   expect(await screen.findByRole('link', { name: 'Crée ta première séance' })).toHaveAttribute('href', '#/programme/mon-programme/modifier')
   expect(screen.queryByText(/Ton échelon/)).toBeNull()
   expect(screen.queryByText(/Cérès/)).toBeNull()

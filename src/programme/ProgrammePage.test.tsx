@@ -30,17 +30,17 @@ describe('bibliothèque', () => {
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/seance')
   })
 
-  test('retour hors de Programme ignoré, exercice inconnu : la liste des groupes', () => {
+  test('retour hors de Sport ignoré, exercice inconnu : la liste des groupes', () => {
     at('exercice=bench-press&retour=https%3A%2F%2Fexemple.com')
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/exercices?groupe=pectoraux')
     at('exercice=inconnu')
     expect(screen.getAllByRole('heading', { level: 1, name: 'Exercices' }).length).toBeGreaterThan(0)
   })
 
-  test('bibliothèque : titre Exercices, retour vers l’accueil de Programme', () => {
+  test('bibliothèque : titre Exercices, retour vers Musculation', () => {
     at('')
     expect(screen.getByRole('heading', { level: 1, name: 'Exercices' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/musculation')
   })
 
   test('groupe : retour vers la bibliothèque', () => {

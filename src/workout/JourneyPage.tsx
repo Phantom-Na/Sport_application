@@ -1,29 +1,49 @@
 import { BackLink, PageHeader } from '../app/nav'
-import type { Run, Workout } from '../db/types'
 import { ROUTES } from '../app/router'
 import { fmt, shortDate } from './format'
 import { Planet } from './Planet'
-import { PLANETS, RANK_XP, computeProgress } from './progress'
+import { PLANETS, RANK_XP, computeProgress, type Climb } from './progress'
 import { RankCard, XpBar, rankShare } from './RankCard'
-import { useProgramData } from './useProgramData'
+import { useProgramData, type ProgramData } from './useProgramData'
+import { runProgress } from '../running/runs'
 import { NBSP } from '../lib/text'
 
 const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
 
-/** Sous-onglet Échelon : l'échelon actuel, les totaux et le parcours des 12 planètes (maquette 5). */
-export function JourneyPage() {
+export type Sport = 'musculation' | 'course'
+type Total = { value: number; one: string; many: string }
+
+/** Ce que chaque sport compte : une séance finie, une course notée. */
+const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramData) => Climb & { done: Total; records: number } }> = {
+  musculation: {
+    back: ROUTES.strength,
+    from: ROUTES.rank,
+    climb: ({ workouts }) => {
+      const p = computeProgress(workouts)
+      return { ...p, done: { value: p.sessions, one: 'séance', many: 'séances' } }
+    },
+  },
+  course: {
+    back: ROUTES.running,
+    from: `${ROUTES.rank}?sport=course`,
+    climb: ({ runs }) => ({ ...runProgress(runs), done: { value: runs.length, one: 'course', many: 'courses' } }),
+  },
+}
+
+/** Échelon d'un sport : la planète actuelle, les totaux et le parcours des 12 planètes (maquette 5). */
+export function JourneyPage({ sport }: { sport: Sport }) {
   const data = useProgramData()
+  const { back, from, climb } = SPORTS[sport]
   return (
-    <main className="page" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.programme} />
-      <PageHeader title="Échelon" from={ROUTES.rank} />
-      {data && <Journey workouts={data.workouts} runs={data.runs} />}
+    <main className={sport === 'course' ? 'page run-theme' : 'page'} aria-busy={data ? undefined : true}>
+      <BackLink to={back} />
+      <PageHeader title="Échelon" from={from} />
+      {data && <Journey {...climb(data)} />}
     </main>
   )
 }
 
-function Journey({ workouts, runs }: { workouts: Workout[]; runs: Run[] }) {
-  const { totalXp, rank, reachedAt, sessions, records } = computeProgress(workouts, runs)
+function Journey({ totalXp, rank, reachedAt, done, records }: Climb & { done: Total; records: number }) {
   const now = new Date()
   const last = PLANETS.length - 1
   return (
@@ -31,8 +51,7 @@ function Journey({ workouts, runs }: { workouts: Workout[]; runs: Run[] }) {
       <RankCard xp={totalXp} />
       <div className="card totals" role="group" aria-label="Totaux">
         <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
-        <span><strong>{sessions}</strong><span className="muted small">{sessions > 1 ? 'séances' : 'séance'}</span></span>
-        {runs.length > 0 && <span><strong>{runs.length}</strong><span className="muted small">{runs.length > 1 ? 'courses' : 'course'}</span></span>}
+        <span><strong>{done.value}</strong><span className="muted small">{done.value > 1 ? done.many : done.one}</span></span>
         <span><strong>{records}</strong><span className="muted small">{records > 1 ? 'records' : 'record'}</span></span>
       </div>
       <ol className="card journey">

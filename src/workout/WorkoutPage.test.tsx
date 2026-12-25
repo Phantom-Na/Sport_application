@@ -5,7 +5,6 @@ import type { ProgramSession } from '../db/types'
 import { resetDb } from '../test/resetDb'
 import { Routed } from './testHarness'
 import { currentWorkout, startWorkout } from './workoutRepo'
-import { run } from '../running/testRuns'
 import { kg, w } from './testWorkouts'
 
 const ex = (id: string, name: string, sets = 3) => ({ exerciseId: id, name, sets, mode: 'poids' as const })
@@ -280,13 +279,6 @@ describe('résumé rouvert depuis le Journal', () => {
     expect(screen.queryByRole('button', { name: 'Terminer' })).toBeNull()
     await tap('Retour')
     expect(location.hash).toBe('#/aujourdhui?d=2026-12-09')
-  })
-
-  test('l’échelon du bilan compte les courses finies avant la séance, pas celles d’après', async () => {
-    await db.runs.bulkAdd([run(8, 5, 1700), run(9, 5, 1700, { time: '20:00' })])
-    await reopen('/aujourdhui?d=2026-12-09')
-    expect(screen.getByText(/^500 XP · encore 500 XP/)).toBeInTheDocument()
-    expect(screen.getByText('+200 XP')).toBeInTheDocument()
   })
 
   test('une adresse de retour étrangère est ignorée', async () => {

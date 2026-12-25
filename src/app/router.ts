@@ -5,7 +5,12 @@ export const ROUTES = {
   today: '/aujourdhui',
   week: '/aujourdhui/semaine',
   dayDetail: '/aujourdhui/detail',
-  programme: '/programme',
+  // L'onglet Sport garde l'adresse de l'ancien onglet Programme : les liens enregistrés restent bons.
+  sport: '/programme',
+  strength: '/programme/musculation',
+  running: '/programme/course',
+  runForm: '/programme/course/noter',
+  runDone: '/programme/course/fin',
   exercises: '/programme/exercices',
   customExercise: '/programme/exercices/perso',
   myProgramme: '/programme/mon-programme',
@@ -57,6 +62,11 @@ export function currentRoute(): Route {
 
 export function navigate(path: string): void {
   location.hash = path
+}
+
+/** Comme `navigate`, mais le retour en arrière ne revient pas sur l'écran quitté (un formulaire enregistré). */
+export function replaceWith(path: string): void {
+  location.replace(`#${path}`)
 }
 
 /** Ancienne adresse dans la barre : remplacée par la nouvelle (requête gardée), sans étape d'historique.

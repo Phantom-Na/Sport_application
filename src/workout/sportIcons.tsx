@@ -1,0 +1,22 @@
+import type { ReactNode } from 'react'
+
+type IconProps = { size?: number; className?: string }
+
+const icon = ({ size = 28, className }: IconProps, children: ReactNode) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+)
+
+/** Haltère : la musculation. */
+export const DumbbellIcon = (props: IconProps) => icon(props, <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />)
+
+/** Coureur : la course à pied. */
+export const RunnerIcon = (props: IconProps) =>
+  icon(
+    props,
+    <>
+      <circle cx="14.5" cy="4.2" r="1.9" />
+      <path d="M6.5 9.5l3.6-2.4 3.7 1.9-2.6 4.6 3.6 2.6-1 4.8M11.2 13.6l-2 3.4H5M13.8 9l2 2.4h3.2" />
+    </>,
+  )

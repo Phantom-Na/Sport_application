@@ -1,0 +1,84 @@
+import { render, screen, within } from '@testing-library/react'
+import { db } from '../db/db'
+import { resetDb } from '../test/resetDb'
+import { ROUTES } from '../app/router'
+import { WorkoutModule } from './WorkoutModule'
+import { run } from '../running/testRuns'
+import { kg, w } from './testWorkouts'
+import { startWorkout } from './workoutRepo'
+
+beforeEach(async () => {
+  await resetDb()
+  vi.useFakeTimers({ now: new Date(2026, 11, 10, 12), toFake: ['Date'] })
+})
+afterEach(() => vi.useRealTimers())
+
+const home = (path: string = ROUTES.sport) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
+const plain = (el: HTMLElement) => el.textContent!.replace(/\u00a0/g, ' ')
+const cardTitles = (container: HTMLElement) => [...container.querySelectorAll('.sport-card strong')].map((s) => s.textContent)
+
+const PECS = { id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' as const }] }
+
+test('base vide : une tuile par sport, à Cérès, qui invite à commencer', async () => {
+  const { container } = home()
+  expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
+  expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
+  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied'])
+  const strength = screen.getByRole('link', { name: /^Musculation/ })
+  expect(strength).toHaveAttribute('href', '#/programme/musculation')
+  expect(plain(strength)).toContain('Cérès · 0 XP')
+  expect(plain(strength)).toContain('0 / 3 séances cette semaine')
+  const running = screen.getByRole('link', { name: /^Course à pied/ })
+  expect(running).toHaveAttribute('href', '#/programme/course')
+  expect(plain(running)).toContain('Cérès · 0 XP')
+  expect(plain(running)).toContain('0 / 10 km cette semaine')
+  expect(running).toHaveTextContent('Note ta première course')
+  expect(container.querySelectorAll('[data-planet="Cérès"]')).toHaveLength(2)
+  expect(screen.queryByRole('link', { name: '‹ Retour' })).toBeNull()
+})
+
+test('base remplie : l’échelon, la semaine et la suite de chaque sport', async () => {
+  await db.programSessions.bulkAdd([PECS, { ...PECS, id: 'b', name: 'Dos / Biceps', order: 1 }])
+  await db.programSettings.put({ key: 'weeklyRunKm', value: 15 })
+  // Semaine précédente : 3 séances + bonus = 400 XP ; cette semaine : 2 séances, et 2 courses (+10 : plus longue).
+  await db.workouts.bulkAdd([w(1, 'terminee'), w(2, 'terminee'), w(3, 'terminee'), w(8, 'terminee', [['bench', [kg(50, 10)]]]), w(9, 'terminee')])
+  await db.runs.bulkAdd([run(9, 8, 2592), run(7, 4.95, 1750)])
+  home()
+  expect(await screen.findByText('Prochaine séance : Dos / Biceps')).toBeInTheDocument()
+  const strength = screen.getByRole('link', { name: /^Musculation/ })
+  expect(plain(strength)).toContain('Pluton · 600 XP')
+  expect(plain(strength)).toContain('2 / 3 séances cette semaine')
+  expect(strength.querySelector('[data-planet="Pluton"]')).not.toBeNull()
+  const running = screen.getByRole('link', { name: /^Course à pied/ })
+  expect(plain(running)).toContain('Cérès · 210 XP')
+  expect(plain(running)).toContain('12,95 / 15 km cette semaine')
+  expect(plain(running)).toContain('Dernière course : 8 km à 5:24 /km')
+})
+
+test('chemin inconnu sous Sport : l’accueil', () => {
+  home('/programme/xyz')
+  expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
+})
+
+test('les pages de Sport s’ouvrent en haut', () => {
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const { rerender } = home()
+  rerender(<WorkoutModule path={ROUTES.myProgramme} params={new URLSearchParams()} />)
+  expect(scrollTo).toHaveBeenCalledTimes(2)
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+  scrollTo.mockRestore()
+})
+
+test('séance en cours : « Reprendre la séance » dès l’accueil de Sport', async () => {
+  await db.programSessions.add(PECS)
+  await startWorkout(PECS, new Date(2026, 11, 10, 11))
+  home()
+  expect(await screen.findByRole('link', { name: 'Reprendre la séance Pecs' })).toHaveAttribute('href', '#/programme/seance')
+  expect(plain(screen.getByRole('link', { name: /^Musculation/ }))).toContain('Séance en cours : Pecs')
+})
+
+test('sans séance en cours : pas de « Reprendre »', async () => {
+  home()
+  await screen.findByText('Crée ton programme')
+  expect(screen.queryByRole('link', { name: /Reprendre/ })).toBeNull()
+})

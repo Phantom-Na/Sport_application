@@ -1,6 +1,6 @@
 import type { Run } from '../db/types'
 import { addDays, weekStartKey } from '../lib/dates'
-import { RECORD_XP, SESSION_XP, WEEK_XP } from '../workout/xp'
+import { RECORD_XP, SESSION_XP, WEEK_XP, climb, type Climb } from '../workout/progress'
 
 /** En dessous, une course est gardée mais ne rapporte pas les 100 XP. */
 export const MIN_COUNTED_METERS = 1000
@@ -92,6 +92,13 @@ export function runGains(runs: Run[]): Map<string, RunGain> {
     gains.set(r.id, { runId: r.id, counted, weekBonus, records, xp })
   }
   return gains
+}
+
+/** L'expérience et l'échelon de la course, à part de ceux de la musculation. */
+export function runProgress(runs: Run[]): Climb & { gains: Map<string, RunGain>; records: number } {
+  const gains = runGains(runs)
+  const steps = runsInOrder(runs).map((r) => ({ at: runEndedAt(r), xp: gains.get(r.id)!.xp }))
+  return { ...climb(steps), gains, records: [...gains.values()].reduce((n, g) => n + g.records.length, 0) }
 }
 
 /** Mètres courus dans la semaine (lundi–dimanche) du jour donné. */

@@ -21,15 +21,15 @@ import { WeekPage } from '../week/WeekPage'
 
 // Les 708 exercices pèsent lourd : la bibliothèque se charge à part, à la première visite (fichier mis en cache hors ligne).
 const ProgrammePage = lazy(() => import('../programme/ProgrammePage').then((m) => ({ default: m.ProgrammePage })))
-// Accueil de Programme, Mon programme et séances : un fichier léger, sans la bibliothèque.
+// Accueil de Sport, musculation et course à pied : un fichier léger, sans la bibliothèque.
 const WorkoutModule = lazy(() => import('../workout/WorkoutModule').then((m) => ({ default: m.WorkoutModule })))
 
-/** L'accueil de Programme et toutes ses pages (bibliothèque, Mon programme, séance). */
-const onProgramme = (path: string) => path === ROUTES.programme || path.startsWith(ROUTES.programme + '/')
+/** L'accueil de Sport et toutes ses pages (bibliothèque, Mon programme, séance, course). */
+const onSport = (path: string) => path === ROUTES.sport || path.startsWith(ROUTES.sport + '/')
 /** Les deux sous-onglets de Nutrition. */
 const onNutrition = (path: string) => path === ROUTES.nutrition || path.startsWith(ROUTES.nutrition + '/')
 /** La bibliothèque, y compris les anciens liens `#/programme?groupe=…`. */
-const onLibrary = (path: string, params: URLSearchParams) => path === ROUTES.exercises || (path === ROUTES.programme && params.has('groupe'))
+const onLibrary = (path: string, params: URLSearchParams) => path === ROUTES.exercises || (path === ROUTES.sport && params.has('groupe'))
 
 function Lazy({ children }: { children: ReactNode }) {
   return (
@@ -61,7 +61,7 @@ export function App() {
         <ProgrammePage params={params} />
       </Lazy>
     )
-  else if (onProgramme(path))
+  else if (onSport(path))
     page = (
       <Lazy key="workout">
         <WorkoutModule path={path} params={params} />
@@ -75,7 +75,7 @@ export function App() {
   }
   const query = params.toString()
   const here = path + (query ? `?${query}` : '')
-  const onMainScreen = onToday || onNutrition(path) || onProgramme(path)
+  const onMainScreen = onToday || onNutrition(path) || onSport(path)
   useEffect(() => {
     if (onMainScreen) noteMainScreen(here)
   }, [onMainScreen, here])

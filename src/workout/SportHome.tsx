@@ -1,0 +1,111 @@
+import type { ReactNode } from 'react'
+import { PageHeader } from '../app/nav'
+import { ROUTES } from '../app/router'
+import { NBSP } from '../lib/text'
+import { toLocalDateKey } from '../lib/dates'
+import { formatKm, formatPace, kmNumber } from '../running/format'
+import { runProgress, runsInOrder, weekMeters } from '../running/runs'
+import { nextSession } from './cycle'
+import { fmt } from './format'
+import { Planet } from './Planet'
+import { PLANETS, computeProgress, weekSessions, type Climb } from './progress'
+import { DumbbellIcon, RunnerIcon } from './sportIcons'
+import { useProgramData, type ProgramData } from './useProgramData'
+
+interface SportCardProps {
+  href: string
+  name: string
+  icon: ReactNode
+  climb: Climb
+  /** « 2 » dans « 2 / 3 séances cette semaine ». */
+  done: string
+  goal: string
+  share: number
+  detail: string
+  className?: string
+}
+
+/** Un sport : son échelon, sa semaine et ce qui vient. */
+function SportCard({ href, name, icon, climb, done, goal, share, detail, className = '' }: SportCardProps) {
+  const planet = PLANETS[climb.rank]
+  return (
+    <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
+      <span className="sport-top">
+        <span className="sport-icon">{icon}</span>
+        <span className="hub-text">
+          <strong>{name}</strong>
+          <span>{` ${planet} · ${fmt(climb.totalXp)}${NBSP}XP`}</span>
+        </span>
+        <Planet name={planet} size={34} />
+        <span className="hub-chevron" aria-hidden="true">›</span>
+      </span>
+      <span className="sport-week">
+        <b>{done}</b>
+        {` / ${goal} cette semaine`}
+      </span>
+      <span className="bar" aria-hidden="true">
+        <span className="bar-fill" style={{ width: `${Math.min(100, Math.floor(share * 100))}%` }} />
+      </span>
+      <span className="sport-detail">{detail}</span>
+    </a>
+  )
+}
+
+function strengthDetail({ sessions, workouts }: ProgramData): string {
+  const running = workouts.find((w) => w.status === 'en-cours')
+  if (running) return `Séance en cours${NBSP}: ${running.name}`
+  const next = nextSession(sessions, workouts)
+  return next ? `Prochaine séance${NBSP}: ${next.name}` : 'Crée ton programme'
+}
+
+function Sports({ data }: { data: ProgramData }) {
+  const { workouts, goal, runs, runGoal } = data
+  const now = new Date()
+  const sessions = weekSessions(workouts, now)
+  const meters = weekMeters(runs, toLocalDateKey(now))
+  const lastRun = runsInOrder(runs).at(-1)
+  const running = workouts.find((w) => w.status === 'en-cours')
+  return (
+    <>
+      {running && (
+        <a className="button-link primary resume-link" href={`#${ROUTES.workout}`}>
+          Reprendre la séance <span className="resume-name">{running.name}</span>
+        </a>
+      )}
+      <div className="hub">
+        <SportCard
+          href={ROUTES.strength}
+          name="Musculation"
+          icon={<DumbbellIcon size={26} />}
+          climb={computeProgress(workouts)}
+          done={String(sessions)}
+          goal={`${goal}${NBSP}séance${goal > 1 ? 's' : ''}`}
+          share={sessions / goal}
+          detail={strengthDetail(data)}
+        />
+        <SportCard
+          className="run-theme"
+          href={ROUTES.running}
+          name="Course à pied"
+          icon={<RunnerIcon size={26} />}
+          climb={runProgress(runs)}
+          done={kmNumber(meters)}
+          goal={`${runGoal}${NBSP}km`}
+          share={meters / (runGoal * 1000)}
+          detail={lastRun ? `Dernière course${NBSP}: ${formatKm(lastRun.meters)} à ${formatPace(lastRun)}` : 'Note ta première course'}
+        />
+      </div>
+    </>
+  )
+}
+
+/** Accueil de l'onglet Sport : un sport par tuile, aucun ne s'ouvre d'office. */
+export function SportHome() {
+  const data = useProgramData()
+  return (
+    <main className="page" aria-busy={data ? undefined : true}>
+      <PageHeader title="Sport" from={ROUTES.sport} />
+      {data && <Sports data={data} />}
+    </main>
+  )
+}

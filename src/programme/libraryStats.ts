@@ -1,5 +1,5 @@
 /**
- * Chiffres de la bibliothèque montrés sur l'accueil de Programme, sans charger les 708 exercices
+ * Chiffres de la bibliothèque montrés sur la page Musculation, sans charger les 708 exercices
  * (environ 810 Ko). Un test vérifie qu'ils suivent les données.
  */
 export const EXERCISE_COUNT = 708

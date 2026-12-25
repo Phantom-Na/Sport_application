@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { App } from './App'
 
-// L'onglet Programme se charge à part : si un de ses fichiers ne peut pas être récupéré, l'appli ne doit pas devenir blanche.
+// L'onglet Sport se charge à part : si un de ses fichiers ne peut pas être récupéré, l'appli ne doit pas devenir blanche.
 vi.mock('../programme/ProgrammePage', () => {
   throw new Error('fichier introuvable')
 })

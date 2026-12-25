@@ -18,7 +18,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 const MAX_CHIPS = 12
 /** Position atteinte dans la liste de chaque groupe, pour y revenir avec « Retour ». */
 const listScroll = new Map<string, number>()
-/** `retour` n'accepte qu'une page de Programme (ex. la séance en cours). */
+/** `retour` n'accepte qu'une page de Sport (ex. la séance en cours). */
 function safeBack(raw: string | null): string | undefined {
   return raw && /^\/programme(\/[a-z-]+)*$/.test(raw) ? raw : undefined
 }
@@ -165,7 +165,7 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
 
   return (
     <main className="page">
-      <BackLink to={ROUTES.programme} />
+      <BackLink to={ROUTES.strength} />
       <PageHeader title="Exercices" from={here} />
       <h2 className="section-title">Mes exercices</h2>
       {customs && customs.length > 0 && (

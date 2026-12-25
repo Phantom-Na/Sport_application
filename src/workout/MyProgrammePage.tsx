@@ -53,7 +53,7 @@ export function MyProgrammePage() {
   const data = useProgramData()
   return (
     <main className="page" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.programme} />
+      <BackLink to={ROUTES.strength} />
       <PageHeader title="Mon programme" from={ROUTES.myProgramme} />
       {data && <MyProgrammeBody data={data} />}
     </main>

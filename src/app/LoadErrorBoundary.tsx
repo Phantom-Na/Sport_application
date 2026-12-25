@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react'
 import { reloadPage } from './updates'
 
 /**
- * Un écran chargé à part (l'onglet Programme) peut échouer à se charger : hors ligne avant la fin du premier
+ * Un écran chargé à part (l'onglet Sport) peut échouer à se charger : hors ligne avant la fin du premier
  * téléchargement, ou fichier remplacé par une publication. Sans ce filet, toute l'appli deviendrait blanche, et
  * l'appli posée sur l'écran d'accueil de l'iPhone n'a pas de bouton pour recharger.
  */

@@ -1,4 +1,4 @@
-import { PageHeader } from '../app/nav'
+import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { EXERCISE_COUNT, MUSCLE_GROUP_COUNT } from '../programme/libraryStats'
 import { Planet } from './Planet'
@@ -9,7 +9,7 @@ import { PLANETS, computeProgress, weekSessions } from './progress'
 import { customNames, useProgramData } from './useProgramData'
 import { NBSP } from '../lib/text'
 
-export const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
+const weekLine = (done: number, goal: number) => `${done} / ${goal} séance${goal > 1 ? 's' : ''} cette semaine`
 
 /** Carte Progression : la meilleure progression, sinon le nombre d'exercices suivis, sinon une invitation. */
 function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>): string {
@@ -20,21 +20,16 @@ function progressionLine(workouts: Workout[], names: ReadonlyMap<string, string>
   return 'Termine une séance pour suivre tes charges'
 }
 
-/** Accueil de l'onglet Programme : aucun sous-onglet ne s'ouvre d'office. */
-export function ProgrammeHome() {
+/** Musculation : l'échelon, le programme, la progression des charges et la bibliothèque. */
+export function StrengthPage() {
   const data = useProgramData()
-  const progress = data ? computeProgress(data.workouts, data.runs) : undefined
+  const progress = data ? computeProgress(data.workouts) : undefined
   const rank = progress?.rank ?? 0
   const planet = PLANETS[rank]
-  const running = data?.workouts.find((w) => w.status === 'en-cours')
   return (
     <main className="page">
-      <PageHeader title="Programme" from={ROUTES.programme} />
-      {running && (
-        <a className="button-link primary resume-link" href={`#${ROUTES.workout}`}>
-          Reprendre la séance <span className="resume-name">{running.name}</span>
-        </a>
-      )}
+      <BackLink to={ROUTES.sport} />
+      <PageHeader title="Musculation" from={ROUTES.strength} />
       <div className="hub">
         <a className="hub-card" href={`#${ROUTES.rank}`}>
           <Planet name={planet} size={52} />

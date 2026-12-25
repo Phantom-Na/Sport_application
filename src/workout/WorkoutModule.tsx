@@ -8,8 +8,9 @@ import { ExerciseProgressPage } from './ExerciseProgressPage'
 import { JourneyPage } from './JourneyPage'
 import { blockFromParam } from './moves'
 import { MyProgrammePage } from './MyProgrammePage'
-import { ProgrammeHome } from './ProgrammeHome'
 import { ProgressionPage } from './ProgressionPage'
+import { SportHome } from './SportHome'
+import { StrengthPage } from './StrengthPage'
 import { WorkoutPage } from './WorkoutPage'
 import { WorkoutSummary } from './WorkoutSummary'
 
@@ -17,7 +18,7 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Programme, Mon programme et les séances. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation et course à pied. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
@@ -29,7 +30,8 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   }, [path, query])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
   if (path === ROUTES.customExercise) return <CustomExercisePage params={params} />
-  if (path === ROUTES.rank) return <JourneyPage />
+  if (path === ROUTES.strength) return <StrengthPage />
+  if (path === ROUTES.rank) return <JourneyPage sport={params.get('sport') === 'course' ? 'course' : 'musculation'} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />
   if (path === ROUTES.workout) {
@@ -46,5 +48,5 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
         </Suspense>
       </LoadErrorBoundary>
     )
-  return <ProgrammeHome />
+  return <SportHome />
 }

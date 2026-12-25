@@ -7,39 +7,41 @@ beforeEach(() => {
   location.hash = ''
 })
 
-test('trois onglets : Journal, Programme, Nutrition', () => {
+test('trois onglets : Journal, Sport, Nutrition', () => {
   render(<App />)
-  for (const n of ['Journal', 'Programme', 'Nutrition']) {
+  for (const n of ['Journal', 'Sport', 'Nutrition']) {
     expect(screen.getByRole('link', { name: n })).toBeInTheDocument()
   }
   expect(screen.queryByRole('link', { name: 'Poids' })).toBeNull()
   expect(screen.queryByRole('link', { name: 'Repas' })).toBeNull()
 })
 
-test("l'onglet Programme ouvre les exercices par muscle, jusqu'à une variante", async () => {
+test("l'onglet Sport ouvre les exercices par muscle, jusqu'à une variante", async () => {
   render(<App />)
-  await userEvent.click(screen.getByRole('link', { name: 'Programme' }))
-  expect(await screen.findByRole('heading', { name: 'Programme' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Sport' }))
+  expect(await screen.findByRole('heading', { name: 'Sport' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /Pectoraux/ })).toBeNull()
-  await userEvent.click(screen.getByRole('link', { name: /^Exercices/ }))
+  await userEvent.click(await screen.findByRole('link', { name: /^Musculation/ }))
+  await userEvent.click(await screen.findByRole('link', { name: /^Exercices/ }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Exercices' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: /Pectoraux/ }))
   expect(location.hash).toBe('#/programme/exercices?groupe=pectoraux')
-  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Sport' })).toHaveAttribute('aria-current', 'page')
   await userEvent.click(await screen.findByRole('link', { name: /^Développé couché/ }))
   await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Variante' }), 'incline-db-press')
   expect(await screen.findByRole('heading', { level: 3, name: 'Développé incliné aux haltères' })).toBeInTheDocument()
   expect(screen.getByRole('combobox', { name: 'Variante' })).toHaveValue('incline-db-press')
-  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Sport' })).toHaveAttribute('aria-current', 'page')
 })
 
-test("l'accueil Programme mène à Mon programme, onglet allumé", async () => {
+test("l'accueil Sport mène à Mon programme, onglet allumé", async () => {
   location.hash = '#/programme'
   render(<App />)
-  await userEvent.click(await screen.findByRole('link', { name: /Mon programme/ }))
+  await userEvent.click(await screen.findByRole('link', { name: /^Musculation/ }))
+  await userEvent.click(await screen.findByRole('link', { name: /^Mon programme/ }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument()
   expect(location.hash).toBe('#/programme/mon-programme')
-  expect(screen.getByRole('link', { name: 'Programme' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Sport' })).toHaveAttribute('aria-current', 'page')
 })
 
 test("l'onglet Nutrition affiche les repas enregistrés", async () => {

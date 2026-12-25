@@ -7,7 +7,6 @@ import { doneCount } from './moves'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, computeProgress, doneSets, finishedInOrder, owedSets, rankOf } from './progress'
 import { rankProgressText, rankShare } from './RankCard'
-import { runEndedAt } from '../running/runs'
 import { useProgramData } from './useProgramData'
 import { NBSP } from '../lib/text'
 
@@ -74,9 +73,9 @@ export function WorkoutSummary({ id, retour = null }: { id: string; retour?: str
       </main>
     )
 
-  // Expérience jusqu'à cette séance incluse (l'écran reste juste si d'autres séances ou courses ont suivi).
+  // Expérience jusqu'à cette séance incluse (l'écran reste juste si d'autres séances ont suivi).
   const upTo = finishedInOrder(data.workouts).filter((w) => w.endedAt <= workout.endedAt)
-  const progress = computeProgress(upTo, data.runs.filter((r) => runEndedAt(r) <= workout.endedAt))
+  const progress = computeProgress(upTo)
   const gain = progress.gains.get(workout.id)!
   const before = rankOf(progress.totalXp - gain.xp)
   const after = rankOf(progress.totalXp)

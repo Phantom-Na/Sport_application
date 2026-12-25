@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** l'onglet Programme devient Sport, avec Musculation et une course à pied qu'on note après coup, visible dans le Journal, la semaine et l'échelon commun.
+**Goal:** l'onglet Programme devient Sport, avec Musculation et une course à pied qu'on note après coup, visible dans le Journal et la semaine, avec son échelon à elle.
 
-**Architecture:** les règles de la course sont des fonctions pures (`src/running/runs.ts`) ; `computeProgress` additionne les gains des séances et des courses. Les écrans vivent dans `src/running/`, chargés avec `WorkoutModule`. Rien n'est figé en base sauf l'objectif copié sur chaque course.
+**Architecture:** les règles de la course sont des fonctions pures (`src/running/runs.ts`) ; la montée des échelons (`climb`) sert aux deux sports, chacun avec son XP. Les écrans vivent dans `src/running/`, chargés avec `WorkoutModule`. Rien n'est figé en base sauf l'objectif copié sur chaque course.
 
 **Tech Stack:** React 19, TypeScript, Dexie 4, Vitest, Playwright.
 
@@ -42,30 +42,29 @@
 
 ### Task 2: Règles de la course
 
-**Files:** Create `src/running/runs.ts`, `src/running/format.ts`, `src/workout/xp.ts` ; Test `src/running/runs.test.ts`, `src/running/format.test.ts`
+**Files:** Create `src/running/runs.ts`, `src/running/format.ts` ; Test `src/running/runs.test.ts`, `src/running/format.test.ts`
 
 **Interfaces — Produces:**
-- `xp.ts` : `SESSION_XP`, `WEEK_XP`, `RECORD_XP` (retirés de `progress.ts`)
 - `runs.ts` : `type RunRecordKind = '5km' | '10km' | 'distance'` ; `interface RunRecord { kind: RunRecordKind; value: number; previous: number }` ; `interface RunGain { runId: string; counted: boolean; weekBonus: boolean; records: RunRecord[]; xp: number }` ; `runsInOrder(runs)` ; `runEndedAt(run): string` (ISO) ; `paceOf({ meters, seconds }): number` (s/km arrondi) ; `bestOf(runs): Partial<Record<RunRecordKind, number>>` ; `runGains(runs): Map<string, RunGain>` ; `weekMeters(runs, dateKey)` ; `lastWeeks(runs, today, count = 8): { monday: string; meters: number }[]` ; `weekBonus(runs, dateKey): boolean` ; `runProblem(run, now: Date): string | null`
 - `format.ts` : `formatKm(m)`, `formatDuration(s)`, `formatPace(run)`, `runDay(dateKey, today)`, `bonusLine(meters, goalKm, earned)`, `RECORD_NAMES`, `formatRecord(kind, value)`
 
 - [ ] Tests : 8 km en 43:12 → allure 324, 5 km en 1620 ; première course sans record ; record strict (même temps arrondi = pas de record) ; 4,99 km ne donne pas de 5 km ; +100 une fois par jour, à la première course d'au moins 1 km (0,5 km puis 5 km le même jour : la seconde compte) ; bonus une fois par semaine, à la course qui atteint l'objectif, tous les kilomètres comptant ; objectif copié : le baisser ou le monter ensuite ne change pas un bonus gagné ; ajouter une course ancienne décale le record et garde un seul bonus ; semaines du lundi au dimanche, semaine vide à 0 ; `runEndedAt` passe minuit ; `runProblem` : 0,8 km en 43 min, 8 km en 4 min, 301 km, départ dans le futur, et `null` pour une course normale ; textes `8 km`, `5,2 km`, `43:12`, `1:05:20`, `5:24 /km`, `Aujourd’hui`, `Hier`, `Mardi 22 déc.`, l'année quand elle diffère.
 - [ ] Les voir échouer, écrire, les voir passer, commit.
 
-### Task 3: XP commune
+### Task 3: Un échelon par sport
 
-**Files:** Modify `src/workout/progress.ts`, `useProgramData.ts`, `WorkoutSummary.tsx`, `JourneyPage.tsx`, `ProgrammeHome.tsx`, `src/journal/TodayPage.tsx` ; Test `progress.test.ts`, `WorkoutPage.test.tsx` (bilan), `JourneyPage.test.tsx`
+**Files:** Modify `src/workout/progress.ts`, `useProgramData.ts`, `JourneyPage.tsx`, `WorkoutModule.tsx`, `src/running/runs.ts` ; Test `runs.test.ts`, `JourneyPage.test.tsx`
 
-**Interfaces — Produces:** `workoutGains(workouts): Map<string, WorkoutGain>` ; `computeProgress(workouts, runs: Run[]): Progress` (second argument obligatoire), `Progress` gagne `runGains: Map<string, RunGain>` et `runs: number`, `records` compte les deux ; `ProgramData` gagne `runs: Run[]` et `runGoal: number`
+**Interfaces — Produces:** `climb(steps: { at: string; xp: number }[]): { totalXp: number; rank: number; reachedAt: (string | null)[] }` dans `progress.ts` ; `runProgress(runs): { totalXp; rank; reachedAt; gains: Map<string, RunGain>; records: number }` dans `runs.ts` ; `computeProgress(workouts)` inchangé ; `JourneyPage({ sport: 'musculation' | 'course' })` ; `ProgramData` gagne `runs: Run[]` et `runGoal: number`
 
-- [ ] Tests : total = séances + courses ; `reachedAt` suit l'ordre réel des deux ; une course ne change ni `weekDays`, ni `weekSessions`, ni le bonus de la musculation ; le bilan d'une séance additionne les courses finies avant elle ; la page Échelon montre « courses » seulement s'il y en a.
+- [ ] Tests : XP et dates d'atteinte de la course seule ; les courses ne changent rien à l'XP de la musculation, ni l'inverse ; page Échelon de la course : totaux « courses » et « records », retour à Course à pied.
 - [ ] Les voir échouer, écrire, les voir passer, commit.
 
 ### Task 4: Onglet Sport et page Musculation
 
 **Files:** Modify `src/app/router.ts` (`ROUTES.programme` → `ROUTES.sport`, `strength`, `running`, `runForm`, `runDone`, `replaceWith(path)`), `TabBar.tsx`, `App.tsx`, `nav.tsx`, `WorkoutModule.tsx`, `styles.css`, pages à retour ; Create `src/workout/SportHome.tsx`, `src/workout/StrengthPage.tsx`, `src/running/RunnerIcon.tsx`, `src/workout/DumbbellIcon.tsx` ; Delete `ProgrammeHome.tsx` ; Test `SportHome.test.tsx` (repris de `ProgrammeHome.test.tsx`), `App.test.tsx`, `styles.test.ts`
 
-- [ ] Tests : onglets Journal, Sport, Nutrition ; Sport montre Échelon, Musculation, Course à pied dans cet ordre avec les textes de la spec 3, vides et remplis ; « Reprendre la séance » sur Sport ; Musculation montre les trois cartes et revient à Sport ; Mon programme, Progression, Exercices reviennent à Musculation ; contrastes des couleurs de la course.
+- [ ] Tests : onglets Journal, Sport, Nutrition ; Sport montre Musculation puis Course à pied, chacune avec son échelon et les textes de la spec 3, vides et remplis ; « Reprendre la séance » sur Sport ; Musculation montre les quatre cartes et revient à Sport ; Mon programme, Progression, Exercices reviennent à Musculation ; contrastes des couleurs de la course.
 - [ ] Les voir échouer, écrire, les voir passer, commit.
 
 ### Task 5: Noter et relire une course

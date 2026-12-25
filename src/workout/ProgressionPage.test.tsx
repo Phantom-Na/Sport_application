@@ -25,7 +25,7 @@ test('aucune séance finie : invitation vers Mon programme', async () => {
   await db.workouts.add(w(9, 'en-cours', [['bench', [kg(10, 10)]]]))
   list()
   expect(screen.getByRole('heading', { level: 1, name: 'Progression' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+  expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/musculation')
   expect(await screen.findByText("Aucune séance terminée pour l'instant.")).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Mon programme' })).toHaveAttribute('href', '#/programme/mon-programme')
 })

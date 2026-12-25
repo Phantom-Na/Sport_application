@@ -1,5 +1,5 @@
 import type { Run } from '../db/types'
-import { bestOf, lastWeeks, paceOf, runEndedAt, runGains, runProblem, runsInOrder, weekBonus, weekMeters } from './runs'
+import { bestOf, lastWeeks, paceOf, runEndedAt, runGains, runProblem, runProgress, runsInOrder, weekBonus, weekMeters } from './runs'
 import { run } from './testRuns'
 
 describe('allure et temps sur une distance', () => {
@@ -76,6 +76,23 @@ describe('XP', () => {
     const all = [tue, thu, mon]
     expect(gain(all, tue)).toMatchObject({ weekBonus: true, records: [] })
     expect(gain(all, thu)).toMatchObject({ weekBonus: false, records: [] })
+  })
+})
+
+describe('échelon de course', () => {
+  test('rien au départ', () => {
+    expect(runProgress([])).toMatchObject({ totalXp: 0, rank: 0, records: 0 })
+  })
+
+  test('l’XP des courses, les records battus et la date de chaque échelon', () => {
+    const runs = [run(24, 5, 1700), run(21, 5, 1700), run(23, 6, 2000), run(22, 5, 1700)]
+    const p = runProgress(runs)
+    expect(p.totalXp).toBe(420)
+    expect(p).toMatchObject({ rank: 1, records: 2 })
+    expect(p.gains.get(runs[2].id)?.xp).toBe(120)
+    // La quatrième course, le 24, fait passer les 400 XP : à son arrivée.
+    expect(p.reachedAt[1]).toBe(new Date(2026, 11, 24, 17, 38, 20).toISOString())
+    expect(p.reachedAt[2]).toBeNull()
   })
 })
 

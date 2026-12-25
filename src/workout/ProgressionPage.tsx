@@ -12,7 +12,7 @@ export function ProgressionPage() {
   const data = useProgramData()
   return (
     <main className="page" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.programme} />
+      <BackLink to={ROUTES.strength} />
       <PageHeader title="Progression" from={ROUTES.progression} />
       {data && <ProgressionList workouts={data.workouts} names={customNames(data)} />}
     </main>

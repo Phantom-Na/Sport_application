@@ -1,11 +1,13 @@
 import type { Run } from '../db/types'
 import { addDays } from '../lib/dates'
 import { NBSP } from '../lib/text'
-import { WEEK_XP } from '../workout/xp'
+import { WEEK_XP } from '../workout/progress'
 import { paceOf, type RunRecordKind } from './runs'
 
+/** 5200 → « 5,2 » */
+export const kmNumber = (meters: number) => (meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })
 /** 5200 → « 5,2 km » */
-export const formatKm = (meters: number) => `${(meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })}${NBSP}km`
+export const formatKm = (meters: number) => `${kmNumber(meters)}${NBSP}km`
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
