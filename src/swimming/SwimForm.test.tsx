@@ -60,6 +60,17 @@ test.each(['18000', '180', '1,8'])('« %s » pour 1800 : refusé, et la phrase q
   expect(save()).toBeEnabled()
 })
 
+test('distance illisible : la phrase qui dit pourquoi, une fois la frappe finie', async () => {
+  open()
+  await type('1800 m', '38', '24')
+  await userEvent.tab()
+  expect(plain(screen.getByRole('alert'))).toBe('Écris la distance en mètres, par exemple 1 800.')
+  expect(save()).toBeDisabled()
+  await userEvent.clear(meters())
+  await userEvent.tab()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
 test('distance vide ou à zéro : rien à enregistrer', async () => {
   open()
   await userEvent.type(field('Minutes'), '30')

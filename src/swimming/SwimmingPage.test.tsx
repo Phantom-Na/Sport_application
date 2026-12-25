@@ -65,6 +65,16 @@ describe('page Natation', () => {
     expect(within(screen.getByRole('list', { name: 'Tes séances' })).getAllByRole('link')[0]).toHaveAttribute('href', '#/programme/natation/fin?id=last&retour=%2Fprogramme%2Fnatation')
   })
 
+  test.each([
+    [[975], '0,97 km sur 3', 'Encore 2,03 km'],
+    [[1975, 1022], '2,99 km sur 3', 'Encore 10 m'],
+  ])('mètres impairs %j : le fait et le reste se complètent', async (lengths, done, left) => {
+    await db.swims.bulkAdd(lengths.map((m) => swim(24, m, m * 1.3)))
+    const week = plain(await open())
+    expect(week).toContain(done)
+    expect(week).toContain(left)
+  })
+
   test('appli gardée ouverte jusqu’à la semaine suivante : la semaine repart de zéro', async () => {
     await db.swims.add(swim(27, 1800, 2304))
     vi.setSystemTime(new Date(2026, 11, 27, 20))
@@ -108,6 +118,12 @@ describe('page Traversées', () => {
     await open()
     expect(row('1 Alcatraz')).toContain('2,49 / 2,5 km')
     expect(plain(screen.getByRole('region', { name: 'Ta traversée' }))).toContain('Encore 10 m')
+  })
+
+  test('mètres impairs : le total s’écrit comme la traversée', async () => {
+    await db.swims.add(swim(1, 1975, 2600))
+    expect(await open()).toBe('1,97 kmnagés1séance0traversée')
+    expect(row('1 Alcatraz')).toContain('1,97 / 2,5 km')
   })
 
   test('tout fait : douze jours, plus de « Toi »', async () => {

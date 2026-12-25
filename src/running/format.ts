@@ -5,8 +5,10 @@ import { NBSP } from '../lib/text'
 import { WEEK_XP } from '../workout/progress'
 import { paceOf, type RunRecordKind } from './runs'
 
+/** Les 10 m inférieurs : ce qui est fait s'arrondit ainsi partout, et ce qui reste s'en déduit. */
+export const floorTen = (meters: number) => Math.floor(meters / 10) * 10
 /** 5200 → « 5,2 » */
-export const kmNumber = (meters: number) => (meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })
+export const kmNumber = (meters: number) => (floorTen(meters) / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })
 /** 5200 → « 5,2 km » */
 export const formatKm = (meters: number) => `${kmNumber(meters)}${NBSP}km`
 
@@ -48,7 +50,7 @@ export function bonusLine(meters: number, goalKm: number, earned: boolean): stri
 
 /** Ce qui manque pour l'objectif de la semaine, dans les sports où l'atteindre n'ajoute rien. */
 export const goalLine = (meters: number, goalKm: number, format = formatKm) =>
-  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${format(goalKm * 1000 - meters)} pour ton objectif`
+  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${format(goalKm * 1000 - floorTen(meters))} pour ton objectif`
 
 /** Le bilan d'une course ; `from` : l'écran où revenir. */
 export const runHref = (id: string, from: string) => `#${ROUTES.runDone}?id=${id}&retour=${encodeURIComponent(from)}`

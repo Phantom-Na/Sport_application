@@ -1,7 +1,6 @@
 import { ROUTES } from '../app/router'
 import type { Run } from '../db/types'
 import { NBSP } from '../lib/text'
-import { useCelebrated } from '../workout/Celebration'
 import { NewRank } from '../workout/NewRank'
 import { RECORD_XP, SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
@@ -44,10 +43,9 @@ function XpCard({ run, gain, title }: { run: Run; gain: RunGain; title: string }
 
 /** Bilan d'une course. `nouveau` : elle vient d'être notée, avec la fête d'un nouvel échelon. */
 export function RunDonePage({ params }: { params: URLSearchParams }) {
-  const [celebrated, close] = useCelebrated()
   const done = useOuting(params, ROUTES.running, ({ runs, runGoal }) => ({ outings: runs, goalKm: runGoal }))
   if (!done) return <main className="page run-theme" aria-busy="true" />
-  const { outing: run, outings: runs, others, fresh, isToday, day, meters, goalKm } = done
+  const { outing: run, outings: runs, others, isToday, day, meters, goalKm } = done
   const { totalXp, rank, gains } = runProgress(runs)
   const gain = gains.get(run.id)!
   const before = rankOf(runProgress(others).totalXp)
@@ -64,7 +62,7 @@ export function RunDonePage({ params }: { params: URLSearchParams }) {
         [formatPace(run).split(NBSP)[0], 'par km'],
       ]}
       week={{ won: earned, text: bonusLine(meters, goalKm, earned) }}
-      party={fresh && rank > before && !celebrated && <NewRank sport="course" rank={rank} xp={totalXp} onClose={close} />}
+      party={rank > before && ((close) => <NewRank sport="course" rank={rank} xp={totalXp} onClose={close} />)}
     >
       <XpCard run={run} gain={gain} title={isToday ? 'Gagné aujourd’hui' : `Gagné le ${day}`} />
       <BeatenRecords records={gain.records} names={RECORD_NAMES} format={formatRecord} />

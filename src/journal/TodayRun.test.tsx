@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
@@ -68,6 +68,17 @@ describe('bouton « + Noter un sport »', () => {
     // Toucher la feuille elle-même ne la ferme pas ; toucher le fond, si.
     await userEvent.click((await pick()).getByRole('heading', { name: 'Quel sport ?' }))
     await userEvent.click(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('changer de jour, feuille ouverte : elle se ferme', async () => {
+    render(<TodayPage />)
+    await pick()
+    act(() => {
+      location.hash = '#/aujourdhui?d=2026-12-08'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    await screen.findByRole('heading', { level: 1, name: /8 décembre/ })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

@@ -21,10 +21,10 @@ import { WeekPage } from '../week/WeekPage'
 
 // Les 708 exercices pèsent lourd : la bibliothèque se charge à part, à la première visite (fichier mis en cache hors ligne).
 const ProgrammePage = lazy(() => import('../programme/ProgrammePage').then((m) => ({ default: m.ProgrammePage })))
-// Accueil de Sport, musculation, course à pied et vélo : un fichier léger, sans la bibliothèque.
+// Accueil de Sport, musculation, course à pied, vélo et natation : un fichier léger, sans la bibliothèque.
 const WorkoutModule = lazy(() => import('../workout/WorkoutModule').then((m) => ({ default: m.WorkoutModule })))
 
-/** L'accueil de Sport et toutes ses pages (bibliothèque, Mon programme, séance, course, vélo). */
+/** L'accueil de Sport et toutes ses pages (bibliothèque, Mon programme, séance, course, vélo, natation). */
 const onSport = (path: string) => path === ROUTES.sport || path.startsWith(ROUTES.sport + '/')
 /** Les deux sous-onglets de Nutrition. */
 const onNutrition = (path: string) => path === ROUTES.nutrition || path.startsWith(ROUTES.nutrition + '/')

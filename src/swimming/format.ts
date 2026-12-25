@@ -1,6 +1,6 @@
 import { ROUTES } from '../app/router'
 import { NBSP } from '../lib/text'
-import { formatDuration, formatKm, kmNumber } from '../running/format'
+import { floorTen, formatDuration, formatKm, kmNumber } from '../running/format'
 import type { Effort } from '../running/runs'
 import { formatMeters } from '../workout/format'
 import type { Stages } from '../workout/stages'
@@ -16,12 +16,12 @@ export const formatPace100 = (swim: Effort) => pace(paceOf100(swim))
 export const SWIM_RECORD_NAMES: Record<SwimRecordKind, string> = { distance: 'Plus longue', pace: 'Plus rapide' }
 export const formatSwimRecord = (kind: SwimRecordKind, value: number) => (kind === 'distance' ? formatMeters(value) : pace(value))
 
-/** La traversée en cours, prête à écrire : le fait est arrondi aux 10 m inférieurs et le reste s'en déduit. */
+/** La traversée en cours, prête à écrire. */
 export function progressOf(s: Stages) {
   const index = currentCrossing(s)
   const { meters } = CROSSINGS[index]
   const finished = s.reached === CROSSINGS.length
-  const done = finished ? meters : Math.floor(s.here / 10) * 10
+  const done = finished ? meters : floorTen(s.here)
   return { index, finished, share: done / meters, done: formatKm(done), doneNumber: kmNumber(done), left: formatLeft(meters - done) }
 }
 

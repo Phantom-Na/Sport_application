@@ -4,6 +4,7 @@ import { navigate, replaceWith } from '../app/router'
 import type { Run } from '../db/types'
 import { toLocalDateKey, weekStartKey } from '../lib/dates'
 import { useNow } from '../lib/useNow'
+import { useCelebrated } from '../workout/Celebration'
 import { longDate } from '../workout/format'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
 import type { Beaten } from './records'
@@ -54,13 +55,19 @@ interface OutingDoneProps {
   stats: [value: string, unit: string][]
   week: { won: boolean; text: string }
   children: ReactNode
-  /** La fête d'une étape franchie, par-dessus. */
-  party: ReactNode
+  /** La fête d'une étape que cette sortie a fait franchir, par-dessus ; `false` si elle n'en franchit pas. */
+  party: false | ((close: () => void) => ReactNode)
 }
 
 /** Bilan d'une sortie : ses chiffres, ce qui change d'un sport à l'autre, puis sa semaine. */
 export function OutingDone({ done, theme, form, words, stats, week, children, party }: OutingDoneProps) {
   const { outing, fresh, back, day, thisWeek, meters, goalKm } = done
+  const [celebrated, close] = useCelebrated()
+  // Sans fête au premier affichage, il n'y en aura pas plus tard : une autre sortie aura franchi l'étape.
+  const settled = fresh && !party && !celebrated
+  useEffect(() => {
+    if (settled) close()
+  })
   return (
     <main className={`page summary-page ${theme}`}>
       <div className="summary-head">
@@ -80,7 +87,7 @@ export function OutingDone({ done, theme, form, words, stats, week, children, pa
       </section>
       <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>
       <a className="button-link ghost" href={`#${form}?id=${outing.id}&retour=${encodeURIComponent(back)}`}>Modifier</a>
-      {party}
+      {fresh && party && !celebrated && party(close)}
     </main>
   )
 }

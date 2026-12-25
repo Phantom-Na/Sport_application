@@ -20,6 +20,8 @@ type Input = OutingInput<Outing>
 interface DistanceUnit {
   name: string
   unit: string
+  example: string
+  keyboard: 'decimal' | 'numeric'
   read: (text: string) => number | null
   write: (meters: number) => string
   format: (meters: number) => string
@@ -64,8 +66,8 @@ function wholeMeters(text: string): number | null {
   return meters === null ? null : Math.round(meters)
 }
 
-export const IN_KM: DistanceUnit = { name: 'kilomètres', unit: 'km', read: metersOf, write: kmNumber, format: formatKm }
-export const IN_METERS: DistanceUnit = { name: 'mètres', unit: 'm', read: (text) => wholeMeters(text) || null, write: String, format: formatMeters }
+export const IN_KM: DistanceUnit = { name: 'kilomètres', unit: 'km', example: '8,5', keyboard: 'decimal', read: metersOf, write: kmNumber, format: formatKm }
+export const IN_METERS: DistanceUnit = { name: 'mètres', unit: 'm', example: `1${NBSP}800`, keyboard: 'numeric', read: (text) => wholeMeters(text) || null, write: String, format: formatMeters }
 
 /** Heures, minutes et secondes tapées → secondes ; une case vide vaut 0. */
 function secondsOf(parts: Duration): number | null {
@@ -128,7 +130,11 @@ function OutingForm({ kind, old, back, day = null }: { kind: OutingKind; old?: O
     meters && seconds && climb !== null && date && time
       ? { date, time, meters, seconds, ...(climb ? { climb } : {}), ...(openWater ? { openWater } : {}), ...(feeling ? { feeling } : {}) }
       : null
-  const problem = climb === null ? `Écris le dénivelé en mètres, par exemple${NBSP}520.` : input && kind.problem(input, now)
+  const unreadable =
+    length.trim() && !meters ? `Écris la distance en ${distance.name}, par exemple${NBSP}${distance.example}.`
+    : climb === null ? `Écris le dénivelé en mètres, par exemple${NBSP}520.`
+    : null
+  const problem = unreadable ?? (input && kind.problem(input, now))
   const focus = { onFocus: () => setTyping(true), onBlur: () => setTyping(false) }
 
   const done = (id: string, fresh: boolean) => replaceWith(`${routes.done}?id=${id}${fresh ? '&nouveau=1' : ''}&retour=${encodeURIComponent(back)}`)
@@ -152,7 +158,7 @@ function OutingForm({ kind, old, back, day = null }: { kind: OutingKind; old?: O
       <h1>{old ? words.edit : words.add}</h1>
       <p className="group-label" aria-hidden="true">Distance</p>
       <div className="unit-field">
-        <input aria-label={`Distance en ${distance.name}`} inputMode="decimal" value={length} onChange={(e) => setLength(e.target.value)} {...focus} />
+        <input aria-label={`Distance en ${distance.name}`} inputMode={distance.keyboard} value={length} onChange={(e) => setLength(e.target.value)} {...focus} />
         <span aria-hidden="true">{distance.unit}</span>
       </div>
       <p className="group-label" aria-hidden="true">Durée</p>

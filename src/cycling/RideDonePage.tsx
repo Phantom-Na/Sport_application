@@ -1,7 +1,6 @@
 import { ROUTES } from '../app/router'
 import { formatDuration, goalLine, kmNumber } from '../running/format'
 import { BeatenRecords, OutingDone, useOuting } from '../running/OutingDone'
-import { useCelebrated } from '../workout/Celebration'
 import { fmt, formatMeters } from '../workout/format'
 import { RIDE_RECORD_NAMES, formatRideRecord, speedNumber } from './format'
 import { NewSummit } from './NewSummit'
@@ -10,10 +9,9 @@ import { climbing, rideRecords, speedOf } from './rides'
 
 /** Bilan d'une sortie. `nouveau` : elle vient d'être notée, avec la fête d'un sommet franchi. */
 export function RideDonePage({ params }: { params: URLSearchParams }) {
-  const [celebrated, close] = useCelebrated()
   const done = useOuting(params, ROUTES.riding, ({ rides, rideGoal }) => ({ outings: rides, goalKm: rideGoal }))
   if (!done) return <main className="page bike-theme" aria-busy="true" />
-  const { outing: ride, outings: rides, others, fresh, isToday, day, meters, goalKm } = done
+  const { outing: ride, outings: rides, others, isToday, day, meters, goalKm } = done
   const climb = climbing(rides)
   const summits = climb.reached - climbing(others).reached
   return (
@@ -29,7 +27,7 @@ export function RideDonePage({ params }: { params: URLSearchParams }) {
         ...(ride.climb ? [[fmt(ride.climb), 'm grimpés'] as [string, string]] : []),
       ]}
       week={{ won: meters >= goalKm * 1000, text: goalLine(meters, goalKm) }}
-      party={fresh && summits > 0 && !celebrated && <NewSummit climb={climb} count={summits} onClose={close} />}
+      party={summits > 0 && ((close) => <NewSummit climb={climb} count={summits} onClose={close} />)}
     >
       {ride.climb ? (
         <section className="card xp-card" aria-label="Mètres grimpés">

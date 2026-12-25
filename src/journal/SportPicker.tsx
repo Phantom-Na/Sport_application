@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ROUTES } from '../app/router'
+import { TAP_GUARD_MS } from '../lib/useInFlight'
 import { BikeIcon, RunnerIcon, SwimmerIcon } from '../workout/sportIcons'
 
 const SPORTS = [
@@ -11,12 +12,19 @@ const SPORTS = [
 /** « + Noter un sport » et sa feuille « Quel sport ? ». `noteHref` : l'adresse d'un formulaire pour le jour affiché. */
 export function SportPicker({ noteHref }: { noteHref: (form: string) => string }) {
   const sheet = useRef<HTMLDialogElement>(null)
+  const [fresh, setFresh] = useState(false)
+  const open = () => {
+    sheet.current?.showModal()
+    // Le second toucher d'un double toucher ne choisit pas le sport qui vient d'apparaître sous le doigt.
+    setFresh(true)
+    setTimeout(() => setFresh(false), TAP_GUARD_MS)
+  }
   const close = () => sheet.current?.close()
   return (
     <div className="add-row">
-      <button type="button" className="ghost-button" onClick={() => sheet.current?.showModal()}>+ Noter un sport</button>
+      <button type="button" className="ghost-button" onClick={open}>+ Noter un sport</button>
       {/* Toucher à côté, c'est toucher la feuille en dehors de son contenu. */}
-      <dialog ref={sheet} className="sport-picker" aria-labelledby="sport-picker-title" onClick={(e) => e.target === e.currentTarget && close()}>
+      <dialog ref={sheet} className={fresh ? 'sport-picker fresh' : 'sport-picker'} aria-labelledby="sport-picker-title" onClick={(e) => e.target === e.currentTarget && close()}>
         <div>
           <h2 id="sport-picker-title">Quel sport ?</h2>
           {SPORTS.map(({ name, theme, form, Icon }) => (

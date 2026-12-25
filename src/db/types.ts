@@ -246,7 +246,7 @@ export interface Workout {
   warmUp?: WorkoutMove[]
   stretches?: WorkoutMove[]
 }
-/** Objectifs de la semaine : séances de musculation, kilomètres de course et de vélo. */
+/** Objectifs de la semaine : séances de musculation, kilomètres de course, de vélo et de natation. */
 export interface ProgramSetting {
   key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm' | 'weeklySwimKm'
   value: number

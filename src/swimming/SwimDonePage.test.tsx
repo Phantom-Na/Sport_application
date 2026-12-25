@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import type { Swim } from '../db/types'
@@ -54,7 +54,19 @@ test('une traversée finie : la fête, une seule fois, puis la suivante', async 
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-test('deux traversées d’un coup, puis la dernière de toutes', async () => {
+test('un bilan sans fête n’en gagne pas une plus tard, quand une autre séance finit la traversée', async () => {
+  await open([swim(22, 1600, 2100, { id: 'a' })], 'id=a&nouveau=1')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  await screen.findByRole('heading', { level: 1, name: 'Natation' })
+  await db.swims.add(swim(24, 1000, 1300))
+  history.back()
+  await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })
+  await waitFor(() => expect(region('Ta traversée')).toContain('Dardanelles'))
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('deux traversées d’un coup', async () => {
   await open([swim(24, 7000, 9000, { id: 'n' })], 'id=n&nouveau=1')
   expect(plain(screen.getByRole('dialog', { name: '2 traversées réussies !' }))).toContain('Dardanelles4,5 km · 2 traversées sur 12Tu l’as nagée en une séance.')
 })

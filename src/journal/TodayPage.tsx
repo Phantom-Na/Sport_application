@@ -272,7 +272,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
               + Nouveau repas
             </button>
           </div>
-          {date <= today && <SportPicker noteHref={noteHref} />}
+          {date <= today && <SportPicker key={date} noteHref={noteHref} />}
         </>
       )}
       {ext.dayActions?.({ date, hasFood: data?.meals.some((m) => m.entries.length > 0) ?? false })}

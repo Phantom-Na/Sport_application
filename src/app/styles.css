@@ -336,9 +336,8 @@ button.chip.active { background: var(--accent); color: var(--accent-contrast); b
 .sport-picker::backdrop { background: rgba(4, 5, 9, .66); }
 .sport-picker > div { padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); }
 .sport-picker h2 { margin: 0 0 12px; font-size: 20px; }
-/* Le second toucher d'un double toucher sur le bouton ne choisit pas le sport qui vient d'apparaître sous le doigt. */
-.sport-picker[open] { animation: ignore-touch .4s; }
-@keyframes ignore-touch { from, to { pointer-events: none; } }
+/* Juste ouverte : elle n'écoute pas encore le doigt. */
+.sport-picker.fresh, .sport-picker.fresh::backdrop { pointer-events: none; }
 html:has(.sport-picker[open]) { overflow: hidden; }
 a.pick-sport { display: flex; align-items: center; gap: 14px; min-height: 62px; margin-bottom: 10px; padding: 0 16px; border: 1.5px solid var(--bar); border-radius: 16px; background: var(--soft); color: var(--accent-text); font-size: 17px; font-weight: 700; text-decoration: none; }
 .pick-sport .hub-chevron { margin-left: auto; }
@@ -394,7 +393,9 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 /* Le champ « Départ » du téléphone a sa propre largeur : il se serre dans la sienne. */
 :is(.run-theme, .bike-theme, .swim-theme) .row > * { min-width: 0; }
 .pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--soft); color: var(--accent-text); font-weight: 600; }
-.pace strong { font-family: var(--display); font-size: clamp(22px, 7.2vw, 28px); line-height: 1.1; }
+.pace strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
+/* « 2:08 /100 m » est long : à 320 px, il laisse « Ton allure » sur une ligne. */
+.swim-theme .pace strong { font-size: clamp(22px, 7.2vw, 28px); }
 .feelings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .feelings.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .feelings button { padding: 0 4px; background: var(--surface); }
