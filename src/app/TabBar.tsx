@@ -9,7 +9,7 @@ const icon = (children: ReactNode) => (
 
 const TABS = [
   {
-    label: 'Journal de bord',
+    label: 'Journal',
     path: ROUTES.today,
     // Carnet relié avec son marque-page.
     icon: icon(
@@ -42,15 +42,17 @@ const TABS = [
 export function TabBar({ path }: { path: string }) {
   return (
     <nav className="tabbar" aria-label="Navigation principale">
-      {TABS.map((t) => {
-        const active = path === t.path || path.startsWith(t.path + '/')
-        return (
-          <a key={t.path} href={`#${t.path}`} className={active ? 'tab active' : 'tab'} aria-current={active ? 'page' : undefined}>
-            {t.icon}
-            {t.label}
-          </a>
-        )
-      })}
+      <div className="tabbar-pill">
+        {TABS.map((t) => {
+          const active = path === t.path || path.startsWith(t.path + '/')
+          return (
+            <a key={t.path} href={`#${t.path}`} className={active ? 'tab active' : 'tab'} aria-current={active ? 'page' : undefined}>
+              {t.icon}
+              {t.label}
+            </a>
+          )
+        })}
+      </div>
     </nav>
   )
 }

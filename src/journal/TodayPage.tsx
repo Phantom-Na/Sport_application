@@ -155,10 +155,10 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
       <section className="card summary">
         {targets ? (
           <div className="rings">
-            <Ring main label="Calories" short="Kcal" value={totals.kcal} target={targets.kcal} color="var(--ring-kcal)" />
-            <Ring label="Protéines" short="Prot." value={totals.protein} target={targets.protein} unit=" g" color="var(--ring-protein)" />
-            <Ring label="Glucides" short="Gluc." value={totals.carbs} target={targets.carbs} unit=" g" color="var(--ring-carbs)" />
-            <Ring label="Lipides" short="Lip." value={totals.fat} target={targets.fat} unit=" g" color="var(--ring-fat)" />
+            <Ring main label="Calories" short="Kcal" value={totals.kcal} target={targets.kcal} color="var(--bar)" />
+            <Ring label="Protéines" short="Prot." value={totals.protein} target={targets.protein} unit=" g" color="var(--prot-bar)" />
+            <Ring label="Glucides" short="Gluc." value={totals.carbs} target={targets.carbs} unit=" g" color="var(--carbs-bar)" />
+            <Ring label="Lipides" short="Lip." value={totals.fat} target={targets.fat} unit=" g" color="var(--fat-bar)" />
           </div>
         ) : (
           <>

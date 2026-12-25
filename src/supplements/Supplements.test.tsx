@@ -30,7 +30,7 @@ async function linkWhey(button: string, grams: string) {
 test('liste vide, puis ajouter un complément relié à 30 g de whey', async () => {
   render(<NutritionPage tab="complements" />)
   expect(await screen.findByRole('heading', { level: 2, name: 'Compléments alimentaires' })).toBeInTheDocument()
-  expect(screen.getByText('Coche-les chaque jour dans le Journal de bord. Relie un complément à un aliment pour que ses calories comptent.')).toBeInTheDocument()
+  expect(screen.getByText('Coche-les chaque jour dans le Journal. Relie un complément à un aliment pour que ses calories comptent.')).toBeInTheDocument()
   expect(await screen.findByText("Aucun complément pour l'instant. Ajoute ceux que tu prends : créatine, whey, vitamines…")).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter un complément' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Nouveau complément' })).toBeInTheDocument()

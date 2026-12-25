@@ -16,7 +16,7 @@ export function SupplementsSection({ onEdit }: { onEdit: (s: Supplement | 'new')
   return (
     <section>
       <h2>Compléments alimentaires</h2>
-      <p className="muted">Coche-les chaque jour dans le Journal de bord. Relie un complément à un aliment pour que ses calories comptent.</p>
+      <p className="muted">Coche-les chaque jour dans le Journal. Relie un complément à un aliment pour que ses calories comptent.</p>
       {list.length === 0 ? (
         <p className="muted">Aucun complément pour l'instant. Ajoute ceux que tu prends : créatine, whey, vitamines…</p>
       ) : (

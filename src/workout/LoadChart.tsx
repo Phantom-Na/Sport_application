@@ -47,9 +47,9 @@ export function LoadChart({ progress }: { progress: ExerciseProgress }) {
           </text>
         </g>
       ))}
-      <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" />
+      <polyline points={line} fill="none" stroke="var(--bar)" strokeWidth={2.5} strokeLinejoin="round" />
       {points.map((p, i) =>
-        points.length <= MAX_DOTS || i === 0 || i === last ? <circle key={p.workoutId} cx={x(i)} cy={y(p.value)} r={i === last ? 5 : 3.5} fill="var(--accent)" /> : null,
+        points.length <= MAX_DOTS || i === 0 || i === last ? <circle key={p.workoutId} cx={x(i)} cy={y(p.value)} r={i === last ? 5 : 3.5} fill="var(--bar)" /> : null,
       )}
       <text x={LEFT} y={H - 6} className="axis">{shortDate(points[0].at, now)}</text>
       <text x={W - RIGHT} y={H - 6} textAnchor="end" className="axis">{shortDate(points[last].at, now)}</text>

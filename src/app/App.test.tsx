@@ -7,9 +7,9 @@ beforeEach(() => {
   location.hash = ''
 })
 
-test('trois onglets : Journal de bord, Programme, Nutrition', () => {
+test('trois onglets : Journal, Programme, Nutrition', () => {
   render(<App />)
-  for (const n of ['Journal de bord', 'Programme', 'Nutrition']) {
+  for (const n of ['Journal', 'Programme', 'Nutrition']) {
     expect(screen.getByRole('link', { name: n })).toBeInTheDocument()
   }
   expect(screen.queryByRole('link', { name: 'Poids' })).toBeNull()
@@ -110,10 +110,10 @@ test.each(['#/poids', '#/reglages/repas'])('ancienne adresse %s → le Journal',
   expect(await screen.findByRole('button', { name: '+ Nouveau repas' })).toBeInTheDocument()
 })
 
-test("la vue 7 jours garde l'onglet Journal de bord allumé", () => {
+test("la vue 7 jours garde l'onglet Journal allumé", () => {
   location.hash = '#/aujourdhui/semaine?d=2026-12-03'
   render(<App />)
-  expect(screen.getByRole('link', { name: 'Journal de bord' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Journal' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('la route sauvegarde affiche la page Sauvegarde', async () => {

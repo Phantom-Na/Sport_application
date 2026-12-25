@@ -39,7 +39,7 @@ export function WeightChart({ weighIns, averages }: { weighIns: WeighIn[]; avera
             {fmtKg(lo)}
           </text>
         )}
-        <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2} />
+        <polyline points={line} fill="none" stroke="var(--bar)" strokeWidth={2} />
         {averages
           .filter((a) => a.weekStart >= first.date)
           .map((a) => (

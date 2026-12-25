@@ -74,7 +74,7 @@ test('Compléments : ajouter une whey reliée, puis la cocher dans le Journal', 
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByRole('button', { name: 'Modifier Whey' })).toContainText('Shaker whey maison 30 g · 114 kcal · 23 g prot.')
 
-  await page.getByRole('link', { name: 'Journal de bord' }).click()
+  await page.getByRole('link', { name: 'Journal' }).click()
   await expect(page.getByRole('heading', { name: 'Compléments du jour' })).toBeVisible()
   await expect(page.getByText('0 / 3', { exact: true })).toBeVisible()
   await noHorizontalScroll(page)
