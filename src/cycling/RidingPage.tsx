@@ -3,8 +3,8 @@ import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { useNow } from '../lib/useNow'
 import { BestList } from '../running/BestList'
-import { formatDuration, goalLine } from '../running/format'
-import { OutingList } from '../running/OutingList'
+import { formatDuration, formatKm, goalLine, kmWeek } from '../running/format'
+import { OutingList, listWords } from '../running/OutingList'
 import { lastWeeks, weekMeters } from '../running/runs'
 import { WeekBars } from '../running/WeekBars'
 import { WeekCard } from '../running/WeekCard'
@@ -21,7 +21,7 @@ function Riding({ data: { rides, rideGoal }, today }: { data: ProgramData; today
   const meters = weekMeters(rides, today)
   return (
     <>
-      <WeekCard meters={meters} goalKm={rideGoal} text={goalLine(meters, rideGoal)} won={meters >= rideGoal * 1000} step={stepRideGoal} onGoal={setRideGoal} />
+      <WeekCard week={kmWeek(meters, rideGoal)} text={goalLine(meters, rideGoal)} won={meters >= rideGoal * 1000} step={stepRideGoal} onGoal={setRideGoal} />
       <a className="button-link primary" href={`#${ROUTES.rideForm}`}>+ Noter une sortie</a>
       <a className="hub-card run-rank" href={`#${ROUTES.summits}`}>
         <PeakIcon summit={currentSummit(climb)} size={56} />
@@ -46,7 +46,8 @@ function Riding({ data: { rides, rideGoal }, today }: { data: ProgramData; today
       <OutingList
         outings={rides}
         today={today}
-        many="sorties"
+        words={listWords('sortie')}
+        title={(r) => formatKm(r.meters)}
         facts={(r) => [formatDuration(r.seconds), formatSpeed(r), ...(r.climb ? [formatMeters(r.climb)] : [])].join(' · ')}
         href={(id) => rideHref(id, ROUTES.riding)}
       />

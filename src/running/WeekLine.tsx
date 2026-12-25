@@ -1,15 +1,21 @@
-import { formatKm } from './format'
+/** Une semaine d'un sport : ce qui est fait (« 13,2 km »), l'objectif et son unité, et la part atteinte en pour cent. */
+export interface Week {
+  done: string
+  goal: number
+  unit: string
+  percent: number
+}
 
 /** « 13,2 km sur 15 cette semaine » et sa barre. */
-export function WeekLine({ meters, goalKm, when }: { meters: number; goalKm: number; when: string }) {
+export function WeekLine({ week: { done, goal, percent }, when }: { week: Week; when: string }) {
   return (
     <>
       <p className="run-week">
-        <strong>{formatKm(meters)}</strong>
-        {` sur ${goalKm} ${when}`}
+        <strong>{done}</strong>
+        {` sur ${goal} ${when}`}
       </p>
       <div className="bar" aria-hidden="true">
-        <div className="bar-fill" style={{ width: `${Math.min(100, Math.floor(meters / (goalKm * 10)))}%` }} />
+        <div className="bar-fill" style={{ width: `${Math.min(100, Math.floor(percent))}%` }} />
       </div>
     </>
   )

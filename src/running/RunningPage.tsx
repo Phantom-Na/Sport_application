@@ -7,8 +7,8 @@ import { fmt } from '../workout/format'
 import { RANK_NAMES, RankIcon } from '../workout/ranks'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
 import { BestList } from './BestList'
-import { RECORD_NAMES, bonusLine, formatDuration, formatPace, formatRecord, runHref } from './format'
-import { OutingList } from './OutingList'
+import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, kmWeek, runHref } from './format'
+import { OutingList, listWords } from './OutingList'
 import { bestOf, lastWeeks, runProgress, weekBonus, weekMeters, type RunRecordKind } from './runs'
 import { setRunGoal, stepRunGoal } from './runsRepo'
 import { WeekBars } from './WeekBars'
@@ -23,7 +23,7 @@ function Running({ data: { runs, runGoal }, today }: { data: ProgramData; today:
   const earned = weekBonus(runs, today)
   return (
     <>
-      <WeekCard meters={meters} goalKm={runGoal} text={bonusLine(meters, runGoal, earned)} won={earned} step={stepRunGoal} onGoal={setRunGoal} />
+      <WeekCard week={kmWeek(meters, runGoal)} text={bonusLine(meters, runGoal, earned)} won={earned} step={stepRunGoal} onGoal={setRunGoal} />
       <a className="button-link primary" href={`#${ROUTES.runForm}`}>+ Noter une course</a>
       <a className="hub-card run-rank" href={`#${ROUTES.rank}?sport=course`}>
         <RankIcon sport="course" rank={rank} size={52} />
@@ -45,7 +45,7 @@ function Running({ data: { runs, runGoal }, today }: { data: ProgramData; today:
         bests={RECORDS.map((kind) => ({ name: RECORD_NAMES[kind], value: best[kind] === undefined ? undefined : formatRecord(kind, best[kind]) }))}
         note="Les temps sur 5 et 10 km viennent de ton allure moyenne."
       />
-      <OutingList outings={runs} today={today} many="courses" facts={(r) => `${formatDuration(r.seconds)} · ${formatPace(r)}`} href={(id) => runHref(id, ROUTES.running)} />
+      <OutingList outings={runs} today={today} words={listWords('course')} title={(r) => formatKm(r.meters)} facts={(r) => `${formatDuration(r.seconds)} · ${formatPace(r)}`} href={(id) => runHref(id, ROUTES.running)} />
     </>
   )
 }

@@ -1,12 +1,15 @@
 import type { Table } from 'dexie'
 import { db } from '../db/db'
 import type { ProgramSetting, Run } from '../db/types'
+import type { Outing } from './runs'
 
 /** Ce que l'on saisit d'une sortie. */
-export type OutingInput<T extends Run> = Omit<T, 'id' | 'weeklyGoalKm'>
+export type OutingInput<T extends Outing> = Omit<T, 'id' | 'weeklyGoalKm' | 'weeklyGoal'>
 export type RunInput = OutingInput<Run>
 
 interface Goals {
+  /** Où l'objectif du moment est copié sur la sortie. */
+  copy?: 'weeklyGoalKm' | 'weeklyGoal'
   start: number
   min: number
   max: number
@@ -16,8 +19,8 @@ interface Goals {
   big: number
 }
 
-/** Les sorties d'un sport et son objectif de kilomètres par semaine. */
-export function outingRepo<T extends Run>(rows: Table, key: ProgramSetting['key'], { start, min, max, fine, small, big }: Goals) {
+/** Les sorties d'un sport et son objectif de la semaine. */
+export function outingRepo<T extends Outing>(rows: Table, key: ProgramSetting['key'], { copy = 'weeklyGoalKm', start, min, max, fine, small, big }: Goals) {
   const table = rows as Table<T, string>
   const clamp = (km: number) => Math.min(max, Math.max(min, Math.round(km)))
   const getGoal = async (): Promise<number> => (await db.programSettings.get(key))?.value ?? start
@@ -31,7 +34,7 @@ export function outingRepo<T extends Run>(rows: Table, key: ProgramSetting['key'
     add: async (input: OutingInput<T>): Promise<string> => {
       const id = crypto.randomUUID()
       await db.transaction('rw', table, db.programSettings, async () => {
-        await table.add({ ...input, id, weeklyGoalKm: await getGoal() } as T)
+        await table.add({ ...input, id, [copy]: await getGoal() } as unknown as T)
       })
       return id
     },
@@ -39,7 +42,7 @@ export function outingRepo<T extends Run>(rows: Table, key: ProgramSetting['key'
     update: async (id: string, input: OutingInput<T>): Promise<void> => {
       await db.transaction('rw', table, async () => {
         const old = await table.get(id)
-        if (old) await table.put({ ...input, id, weeklyGoalKm: old.weeklyGoalKm } as T)
+        if (old) await table.put({ ...input, id, [copy]: (old as Record<string, unknown>)[copy] } as unknown as T)
       })
     },
     remove: (id: string): Promise<void> => table.delete(id),

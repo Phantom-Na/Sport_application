@@ -9,12 +9,12 @@ const SWIM: OutingKind = {
   theme: 'swim-theme',
   routes: { home: ROUTES.swimming, done: ROUTES.swimDone },
   home: 'Natation',
+  unknown: 'Séance introuvable.',
   words: {
     add: 'Noter une séance',
     edit: 'Modifier la séance',
     remove: 'Supprimer cette séance',
     confirm: 'Supprimer la séance de',
-    unknown: 'Séance introuvable.',
   },
   speed: { label: 'Ton allure', of: formatPace100 },
   distance: IN_METERS,

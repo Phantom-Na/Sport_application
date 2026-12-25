@@ -8,11 +8,12 @@ import { useCelebrated } from '../workout/Celebration'
 import { longDate } from '../workout/format'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
 import type { Beaten } from './records'
-import { weekMeters } from './runs'
-import { WeekLine } from './WeekLine'
+import { kmWeek } from './format'
+import { weekMeters, type Outing } from './runs'
+import { WeekLine, type Week } from './WeekLine'
 
 /** Ce qu'il faut au bilan d'une sortie ; `undefined` pendant le chargement, ou si elle n'existe plus. */
-export function useOuting<T extends Run>(params: URLSearchParams, home: string, pick: (data: ProgramData) => { outings: T[]; goalKm: number }) {
+export function useOuting<T extends Outing>(params: URLSearchParams, home: string, pick: (data: ProgramData) => { outings: T[]; goal: number }) {
   const data = useProgramData()
   const today = toLocalDateKey(useNow())
   const id = params.get('id')
@@ -26,7 +27,6 @@ export function useOuting<T extends Run>(params: URLSearchParams, home: string, 
   }, [gone, back])
   if (!picked || !outing) return undefined
   const { outings } = picked
-  const thisWeek = weekStartKey(outing.date) === weekStartKey(today)
   return {
     outing,
     outings,
@@ -37,11 +37,17 @@ export function useOuting<T extends Run>(params: URLSearchParams, home: string, 
     back,
     isToday: outing.date === today,
     day: longDate(`${outing.date}T12:00:00`, new Date(`${today}T12:00:00`)),
-    thisWeek,
-    /** Kilomètres et objectif de sa semaine ; une semaine passée garde l'objectif d'alors. */
-    meters: weekMeters(outings, outing.date),
-    goalKm: thisWeek ? picked.goalKm : outing.weeklyGoalKm,
+    thisWeek: weekStartKey(outing.date) === weekStartKey(today),
+    /** L'objectif de cette semaine-ci. */
+    goal: picked.goal,
   }
+}
+
+/** Kilomètres et objectif de la semaine d'une sortie ; une semaine passée garde l'objectif d'alors. */
+export function kmWeekOf<T extends Run>({ outing, outings, thisWeek, goal }: { outing: T; outings: T[]; thisWeek: boolean; goal: number }) {
+  const meters = weekMeters(outings, outing.date)
+  const goalKm = thisWeek ? goal : outing.weeklyGoalKm
+  return { meters, goalKm, week: kmWeek(meters, goalKm) }
 }
 
 type Done = NonNullable<ReturnType<typeof useOuting>>
@@ -53,7 +59,7 @@ interface OutingDoneProps {
   words: { saved: string; of: string; yours: string }
   /** Les chiffres de la sortie : [« 8 », « km »]… */
   stats: [value: string, unit: string][]
-  week: { won: boolean; text: string }
+  week: Week & { won: boolean; text: string }
   children: ReactNode
   /** La fête d'une étape que cette sortie a fait franchir, par-dessus ; `false` si elle n'en franchit pas. */
   party: false | ((close: () => void) => ReactNode)
@@ -61,7 +67,7 @@ interface OutingDoneProps {
 
 /** Bilan d'une sortie : ses chiffres, ce qui change d'un sport à l'autre, puis sa semaine. */
 export function OutingDone({ done, theme, form, words, stats, week, children, party }: OutingDoneProps) {
-  const { outing, fresh, back, day, thisWeek, meters, goalKm } = done
+  const { outing, fresh, back, day, thisWeek } = done
   const [celebrated, close] = useCelebrated()
   // Sans fête au premier affichage, il n'y en aura pas plus tard : une autre sortie aura franchi l'étape.
   const settled = fresh && !party && !celebrated
@@ -82,7 +88,7 @@ export function OutingDone({ done, theme, form, words, stats, week, children, pa
       </section>
       {children}
       <section className="card" aria-label="Ta semaine">
-        <WeekLine meters={meters} goalKm={goalKm} when={thisWeek ? 'cette semaine' : 'cette semaine-là'} />
+        <WeekLine week={week} when={thisWeek ? 'cette semaine' : 'cette semaine-là'} />
         {(thisWeek || week.won) && <p className={`small ${week.won ? 'gold-text' : 'muted'}`}>{week.text}</p>}
       </section>
       <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>

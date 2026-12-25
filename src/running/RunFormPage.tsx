@@ -9,12 +9,12 @@ const RUN: OutingKind = {
   theme: 'run-theme',
   routes: { home: ROUTES.running, done: ROUTES.runDone },
   home: 'Course à pied',
+  unknown: 'Course introuvable.',
   words: {
     add: 'Noter une course',
     edit: 'Modifier la course',
     remove: 'Supprimer cette course',
     confirm: 'Supprimer la course de',
-    unknown: 'Course introuvable.',
   },
   speed: { label: 'Ton allure', of: formatPace },
   distance: IN_KM,

@@ -4,6 +4,7 @@ import { addDays } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { WEEK_XP } from '../workout/progress'
 import { paceOf, type RunRecordKind } from './runs'
+import type { Week } from './WeekLine'
 
 /** Les 10 m inférieurs : ce qui est fait s'arrondit ainsi partout, et ce qui reste s'en déduit. */
 export const floorTen = (meters: number) => Math.floor(meters / 10) * 10
@@ -39,6 +40,9 @@ export function runDay(date: string, today: string): string {
 
 export const RECORD_NAMES: Record<RunRecordKind, string> = { '5km': `5${NBSP}km`, '10km': `10${NBSP}km`, distance: 'Plus longue' }
 export const formatRecord = (kind: RunRecordKind, value: number) => (kind === 'distance' ? formatKm(value) : formatDuration(value))
+
+/** Une semaine comptée en kilomètres. */
+export const kmWeek = (meters: number, goalKm: number): Week => ({ done: formatKm(meters), goal: goalKm, unit: 'km', percent: meters / (goalKm * 10) })
 
 /** Ce qui manque pour le bonus de la semaine ; il dépend de l'objectif en vigueur à chaque course. */
 export function bonusLine(meters: number, goalKm: number, earned: boolean): string {

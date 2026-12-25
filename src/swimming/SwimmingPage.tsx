@@ -3,8 +3,8 @@ import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { useNow } from '../lib/useNow'
 import { BestList } from '../running/BestList'
-import { formatDuration, goalLine } from '../running/format'
-import { OutingList } from '../running/OutingList'
+import { formatDuration, goalLine, kmWeek } from '../running/format'
+import { OutingList, listWords } from '../running/OutingList'
 import { lastWeeks, weekMeters } from '../running/runs'
 import { WeekBars } from '../running/WeekBars'
 import { WeekCard } from '../running/WeekCard'
@@ -21,7 +21,7 @@ function Swimming({ data: { swims, swimGoal }, today }: { data: ProgramData; tod
   const meters = weekMeters(swims, today)
   return (
     <>
-      <WeekCard meters={meters} goalKm={swimGoal} text={goalLine(meters, swimGoal, formatLeft)} won={meters >= swimGoal * 1000} step={stepSwimGoal} onGoal={setSwimGoal} />
+      <WeekCard week={kmWeek(meters, swimGoal)} text={goalLine(meters, swimGoal, formatLeft)} won={meters >= swimGoal * 1000} step={stepSwimGoal} onGoal={setSwimGoal} />
       <a className="button-link primary" href={`#${ROUTES.swimForm}`}>+ Noter une séance</a>
       <a className="hub-card run-rank" href={`#${ROUTES.crossings}`}>
         <StraitIcon crossing={currentCrossing(stages)} size={56} />
@@ -46,8 +46,8 @@ function Swimming({ data: { swims, swimGoal }, today }: { data: ProgramData; tod
       <OutingList
         outings={swims}
         today={today}
-        many="séances"
-        distance={formatMeters}
+        words={listWords('séance')}
+        title={(s) => formatMeters(s.meters)}
         note={(s) => [s.openWater && 'mer ou lac', s.feeling].filter(Boolean).join(' · ')}
         facts={(s) => `${formatDuration(s.seconds)} · ${formatPace100(s)}`}
         href={(id) => swimHref(id, ROUTES.swimming)}

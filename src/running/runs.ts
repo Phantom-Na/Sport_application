@@ -17,6 +17,8 @@ const TIMED: [RunRecordKind, number][] = [
   ['10km', 10000],
 ]
 
+/** Ce que toute sortie a, quel que soit le sport. */
+export type Outing = Pick<Run, 'id' | 'date' | 'time' | 'feeling'>
 export type Effort = Pick<Run, 'meters' | 'seconds'>
 
 /** Secondes par kilomètre, arrondies comme à l'affichage. */
@@ -26,7 +28,7 @@ export const paceOf = ({ meters, seconds }: Effort): number => Math.round((secon
 export const startOf = (r: Pick<Run, 'date' | 'time'>) => new Date(`${r.date}T${r.time}:00`)
 
 /** De la plus ancienne à la plus récente. */
-export const runsInOrder = <T extends Run>(runs: T[]): T[] =>
+export const runsInOrder = <T extends Outing>(runs: T[]): T[] =>
   [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
 
 /** Ce qu'une course vaut : sa distance, et son temps moyen sur 5 et 10 km si elle est assez longue. */

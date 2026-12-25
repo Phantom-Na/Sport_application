@@ -9,12 +9,12 @@ const RIDE: OutingKind = {
   theme: 'bike-theme',
   routes: { home: ROUTES.riding, done: ROUTES.rideDone },
   home: 'Vélo',
+  unknown: 'Sortie introuvable.',
   words: {
     add: 'Noter une sortie',
     edit: 'Modifier la sortie',
     remove: 'Supprimer cette sortie',
     confirm: 'Supprimer la sortie de',
-    unknown: 'Sortie introuvable.',
   },
   speed: { label: 'Ta vitesse moyenne', of: formatSpeed },
   distance: IN_KM,

@@ -14,21 +14,25 @@ const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
 const ANIMAL_SIZE = 46
 
 type Total = { value: number; one: string; many: string }
+const records = (value: number): Total => ({ value, one: 'record', many: 'records' })
 
 /** Ce que chaque sport compte : une séance finie, une course notée. */
-const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramData) => Climb & { done: Total; records: number } }> = {
+const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramData) => Climb & { totals: Total[] } }> = {
   musculation: {
     back: ROUTES.strength,
     from: ROUTES.rank,
     climb: ({ workouts }) => {
       const p = computeProgress(workouts)
-      return { ...p, done: { value: p.sessions, one: 'séance', many: 'séances' } }
+      return { ...p, totals: [{ value: p.sessions, one: 'séance', many: 'séances' }, records(p.records)] }
     },
   },
   course: {
     back: ROUTES.running,
     from: `${ROUTES.rank}?sport=course`,
-    climb: ({ runs }) => ({ ...runProgress(runs), done: { value: runs.length, one: 'course', many: 'courses' } }),
+    climb: ({ runs }) => {
+      const p = runProgress(runs)
+      return { ...p, totals: [{ value: runs.length, one: 'course', many: 'courses' }, records(p.records)] }
+    },
   },
 }
 
@@ -45,7 +49,7 @@ export function JourneyPage({ sport }: { sport: Sport }) {
   )
 }
 
-function Journey({ sport, totalXp, rank, reachedAt, done, records }: Climb & { sport: Sport; done: Total; records: number }) {
+function Journey({ sport, totalXp, rank, reachedAt, totals }: Climb & { sport: Sport; totals: Total[] }) {
   const now = new Date()
   const last = RANK_XP.length - 1
   const text = (i: number) => {
@@ -57,7 +61,7 @@ function Journey({ sport, totalXp, rank, reachedAt, done, records }: Climb & { s
   return (
     <>
       <RankCard sport={sport} xp={totalXp} />
-      <Totals items={[[fmt(totalXp), 'XP au total'], [done.value, done.value > 1 ? done.many : done.one], [records, records > 1 ? 'records' : 'record']]} />
+      <Totals items={[[fmt(totalXp), 'XP au total'], ...totals.map(({ value, one, many }): [number, string] => [value, value > 1 ? many : one])]} />
       <JourneyList
         steps={RANK_NAMES[sport].map((name, i) => ({
           name,
