@@ -72,23 +72,23 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const program = useProgramData()
   const targets = useTargets()
   const [adding, setAdding] = useState(false)
-  // Repas ouverts, et le dernier créé, à amener à l'écran.
+  // Repas ouverts, et le dernier créé, à amener à l'écran (`openedAt` : sa tuile s'est ouverte d'elle-même).
   const [openMeals, setOpenMeals] = useState<ReadonlySet<string>>(new Set())
-  const [created, setCreated] = useState<{ id: string; at: number }>()
+  const [created, setCreated] = useState<{ id: string; openedAt?: number }>()
   // Revenir plus tard sur ce jour ne fait pas défiler la page jusqu'à lui.
   useEffect(() => setCreated(undefined), [date])
   // Le second toucher d'un double toucher sur « + Ajouter » ne crée pas un second repas…
   const [, runCreate] = useInFlight(TAP_GUARD_MS)
   const toggleMeal = (id: string) => {
     // … et ne referme pas la tuile qui vient de s'ouvrir sous le doigt.
-    if (created?.id === id && performance.now() - created.at < TAP_GUARD_MS) return
+    if (created?.id === id && created.openedAt !== undefined && performance.now() - created.openedAt < TAP_GUARD_MS) return
     const next = new Set(openMeals)
     if (!next.delete(id)) next.add(id)
     setOpenMeals(next)
   }
   const showCreated = (id: string) => {
     setOpenMeals((ids) => new Set(ids).add(id))
-    setCreated({ id, at: performance.now() })
+    setCreated({ id, openedAt: performance.now() })
   }
   const defaultTime = date === today ? nowTimeHHMM(now) : '12:00'
   const day = fmtDayParts(date, now)
@@ -236,7 +236,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
             time: defaultTime,
             done: (id) => {
               setAdding(false)
-              setCreated({ id, at: performance.now() })
+              setCreated({ id })
             },
           })}
         />
