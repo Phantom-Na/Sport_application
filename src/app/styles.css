@@ -35,6 +35,11 @@
   --run-text: #b9ec8f;
   --run-bar: #7fc24a;
   --on-run: #13230c;
+  /* Orange : vélo. */
+  --bike-bg: #4a2810;
+  --bike-text: #ffbf8f;
+  --bike-bar: #f08b3e;
+  --on-bike: #2a1203;
   --display: Lexend, Figtree, -apple-system, sans-serif;
   color-scheme: dark;
   font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -320,7 +325,7 @@ button.chip { background: var(--surface); }
 button.chip.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
 .add-row { display: flex; gap: 10px; margin-top: 12px; }
 .add-row > button { flex: 1; min-width: 0; min-height: 52px; padding: 0 10px; white-space: nowrap; }
-a.add-run { flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--run-bar); border-radius: 14px; background: var(--run-bg); color: var(--run-text); font-weight: 700; text-decoration: none; }
+a.add-sport { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1.5px solid var(--bar); border-radius: 14px; background: var(--soft); color: var(--accent-text); font-weight: 700; text-decoration: none; }
 .day-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .day-actions > button { width: 100%; min-height: 44px; }
 .day-template-list button.food-pick { min-height: 44px; }
@@ -353,10 +358,13 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .hub-text strong { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.1; }
 .hub-text span { font-size: 14px; color: var(--muted); }
 .run-theme {
-  --accent: var(--run-text); --accent-contrast: var(--on-run); --accent-text: var(--run-text); --bar: var(--run-bar);
+  --accent: var(--run-text); --accent-contrast: var(--on-run); --accent-text: var(--run-text); --bar: var(--run-bar); --soft: var(--run-bg);
+}
+.bike-theme {
+  --accent: var(--bike-text); --accent-contrast: var(--on-bike); --accent-text: var(--bike-text); --bar: var(--bike-bar); --soft: var(--bike-bg);
 }
 .hub-chevron { font-size: 30px; font-weight: 700; line-height: 1; color: var(--accent-text); }
-/* Course à pied : saisie et bilan. */
+/* Course à pied et vélo : saisie et bilan. */
 .unit-field { position: relative; }
 .unit-field input { min-height: 58px; padding-right: 48px; font-family: var(--display); font-weight: 700; font-size: 26px; }
 .unit-field span { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--muted); font-weight: 600; font-size: 15px; pointer-events: none; }
@@ -365,15 +373,28 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .duration .unit-field span { right: 10px; font-size: 14px; }
 .group-label { margin: 16px 0 6px; color: var(--muted); font-size: 0.9rem; }
 /* Le champ « Départ » du téléphone a sa propre largeur : il se serre dans la sienne. */
-.run-theme .row > * { min-width: 0; }
-.pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--run-bg); color: var(--run-text); font-weight: 600; }
+:is(.run-theme, .bike-theme) .row > * { min-width: 0; }
+.pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--soft); color: var(--accent-text); font-weight: 600; }
 .pace strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
 .feelings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .feelings button { padding: 0 4px; background: var(--surface); }
-.feelings button[aria-pressed='true'] { background: var(--run-bg); color: var(--run-text); border-color: var(--run-bar); }
+.feelings button[aria-pressed='true'] { background: var(--soft); color: var(--accent-text); border-color: var(--bar); }
 .run-stats { display: flex; justify-content: space-around; gap: 8px; text-align: center; }
 .run-stats > span { display: flex; flex-direction: column; min-width: 0; }
 .run-stats strong { font-family: var(--display); font-size: clamp(19px, 6vw, 24px); line-height: 1.2; }
+/* Quatre chiffres : plus petits, pour tenir sur une ligne. */
+.run-stats.four { gap: 6px; }
+.run-stats.four strong { font-size: clamp(15px, 4.9vw, 21px); }
+.climb-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
+.climb-top strong { display: block; font-family: var(--display); font-size: 22px; line-height: 1.2; }
+.climb-left { flex: 0 1 auto; text-align: right; font-size: 14px; font-weight: 700; color: var(--accent-text); }
+.climb { display: block; width: 100%; height: auto; }
+.climb text { fill: var(--text); font-weight: 700; font-size: 15px; }
+.climb .here { fill: var(--accent-text); }
+.climb .ahead { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 1 7; stroke-linecap: round; }
+.climb .behind { fill: none; stroke: var(--bar); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.peak { flex: none; display: block; }
+.peak.dim { filter: grayscale(1); opacity: .4; }
 .run-week { margin: 0; font-weight: 600; color: var(--muted); }
 .run-week strong { font-family: var(--display); font-size: 26px; line-height: 1.15; color: var(--text); white-space: nowrap; }
 .run-week + .bar { margin: 8px 0 10px; }
@@ -389,13 +410,15 @@ a.run-rank { margin: 12px 0; }
 .week-bars .now text { fill: var(--text); font-weight: 700; }
 .legend-dash { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed var(--muted); }
 /* « 100,25 km » élargit sa colonne au lieu d'en sortir. */
-.records.run-records { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(min-content, 1fr); }
+.records.run-records { grid-template-columns: repeat(3, minmax(min-content, 1fr)); }
 .records.run-records > li { padding: 12px clamp(8px, 3vw, 14px); }
-.records.run-records strong { font-size: clamp(14px, 4.8vw, 20px); white-space: nowrap; }
+.records.run-records strong { font-size: clamp(13px, 4.5vw, 20px); white-space: nowrap; }
 .run-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .run-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 9px 14px; color: var(--text); text-decoration: none; }
 .run-list a > span { display: flex; flex-direction: column; min-width: 0; }
-.run-list a > span:last-child { flex: none; text-align: right; }
+/* Le jour garde sa ligne ; à droite, « 1:48:30 · 23,5 km/h · 520 m » passe à la ligne si la place manque. */
+.run-list a > span:first-child { flex: none; }
+.run-list a > span:last-child { text-align: right; }
 .run-list b { font-family: var(--display); font-size: 17px; }
 /* Sport : une tuile par sport, à sa couleur. */
 .sport-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
@@ -626,6 +649,8 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .xp-card { overflow: hidden; padding: 0 0 6px; }
 .xp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
 .xp-total { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.1; white-space: nowrap; }
+/* Seul dans sa carte (mètres grimpés) : la couleur va jusqu'en bas. */
+.xp-head:last-child { margin-bottom: -6px; }
 .xp-line { display: flex; justify-content: space-between; gap: 12px; margin: 0 18px; padding: 10px 0; font-size: 15px; }
 .xp-line + .xp-line { border-top: 1px solid var(--border); }
 .xp-line b { color: var(--accent-text); white-space: nowrap; }
@@ -636,6 +661,7 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .new-rank .label { font-size: 14px; }
 .new-rank-planet { margin: 28px auto 22px; width: 190px; height: 190px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(91, 147, 255, .3) 0%, rgba(91, 147, 255, 0) 68%); }
 .run-theme .new-rank-planet { background: radial-gradient(circle, rgba(127, 194, 74, .3) 0%, rgba(127, 194, 74, 0) 68%); }
+.bike-theme .new-rank-planet { background: radial-gradient(circle, rgba(240, 139, 62, .3) 0%, rgba(240, 139, 62, 0) 68%); }
 .new-rank-name { font-family: var(--display); font-weight: 700; font-size: 42px; line-height: 1.1; margin: 0; }
 .new-rank-text { margin: 22px 8px 8px; font-size: 16px; line-height: 1.45; }
 .new-rank-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 28px; }

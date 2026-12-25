@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { NONE, count, defects, open } from './sport'
 
 test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR', hasTouch: true })
 
@@ -12,43 +13,8 @@ const RUNS = [
   run('today', 10, 21.35, 7199, { feeling: 'normal' }),
 ]
 
-async function open(page: Page, width: number, runs: object[], hash = '') {
-  await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
-  await page.clock.setFixedTime(new Date('2026-12-10T19:00:00+01:00'))
-  await page.goto('./')
-  await expect(page.getByRole('navigation').first()).toBeVisible()
-  await page.evaluate(async (runs) => {
-    const db: IDBDatabase = await new Promise((ok) => {
-      const r = indexedDB.open('sport')
-      r.onsuccess = () => ok(r.result)
-    })
-    await new Promise<void>((ok) => {
-      const tx = db.transaction(['runs', 'programSettings'], 'readwrite')
-      for (const row of runs) tx.objectStore('runs').put(row)
-      tx.objectStore('programSettings').put({ key: 'weeklyRunKm', value: 15 })
-      tx.oncomplete = () => ok()
-    })
-    db.close()
-  }, runs)
-  await page.goto(`./${hash}`)
-  await page.reload()
-}
-const countRuns = (page: Page) =>
-  page.evaluate(async () => {
-    const db: IDBDatabase = await new Promise((ok) => {
-      const r = indexedDB.open('sport')
-      r.onsuccess = () => ok(r.result)
-    })
-    const n = await new Promise<number>((ok) => {
-      const r = db.transaction('runs').objectStore('runs').count()
-      r.onsuccess = () => ok(r.result)
-    })
-    db.close()
-    return n
-  })
-
 test('noter une course depuis le Journal, lire son bilan, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
-  await open(page, 390, [run('old', 8, 5.25, 1799)])
+  await open(page, 390, { runs: [run('old', 8, 5.25, 1799)] })
   await page.getByRole('link', { name: 'Noter une course' }).click()
   await page.getByLabel('Distance en kilomètres').fill('8')
   await page.getByLabel('Minutes').fill('43')
@@ -69,11 +35,11 @@ test('noter une course depuis le Journal, lire son bilan, revenir au Journal san
   await expect(page.getByRole('heading', { level: 1, name: 'Course du 10 décembre' })).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Jeudi 10 décembre' })).toBeVisible()
-  expect(await countRuns(page)).toBe(2)
+  expect(await count(page, 'runs')).toBe(2)
 })
 
 test('double toucher sur « Enregistrer » : une seule course, et son bilan reste à l’écran', async ({ page }) => {
-  await open(page, 390, [], '#/programme/course/noter')
+  await open(page, 390, { runs: [] }, '#/programme/course/noter')
   await page.getByLabel('Distance en kilomètres').fill('5')
   await page.getByLabel('Minutes').fill('28')
   const b = (await page.getByRole('button', { name: 'Enregistrer' }).boundingBox())!
@@ -82,7 +48,7 @@ test('double toucher sur « Enregistrer » : une seule course, et son bilan rest
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await page.waitForTimeout(450)
   await expect(page.getByRole('heading', { level: 1, name: 'Course enregistrée' })).toBeVisible()
-  expect(await countRuns(page)).toBe(1)
+  expect(await count(page, 'runs')).toBe(1)
 })
 
 test('la page Course à pied s’ouvre hors ligne après une première visite', async ({ page, context }) => {
@@ -100,7 +66,7 @@ test('la page Course à pied s’ouvre hors ligne après une première visite', 
 })
 
 test('supprimer une course, puis revenir en arrière : la page Course à pied, pas une erreur', async ({ page }) => {
-  await open(page, 390, [run('old', 8, 5.25, 1799)], '#/programme/course')
+  await open(page, 390, { runs: [run('old', 8, 5.25, 1799)] }, '#/programme/course')
   page.on('dialog', (d) => d.accept())
   await page.getByRole('list', { name: 'Tes courses' }).getByRole('link').click()
   await page.getByRole('link', { name: 'Modifier' }).click()
@@ -112,29 +78,14 @@ test('supprimer une course, puis revenir en arrière : la page Course à pied, p
   }
 })
 
-/** Ce qui sort de l'écran, les textes coupés, et les boutons, liens et cases de moins de 44 px sous le doigt. */
-const defects = (page: Page) =>
-  page.evaluate(() => {
-    const shown = (e: Element) => e.getBoundingClientRect().width > 1 && !e.closest('.sr-only')
-    const name = (e: Element) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)
-    // Le bord du contenu, pas celui de l'écran : une case qui mange la marge est déjà un défaut.
-    const main = document.querySelector('main')!
-    const edge = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight)
-    const all = [...document.querySelectorAll('main *')].filter((e) => shown(e) && !(e instanceof SVGElement))
-    const out = all.filter((e) => e.getBoundingClientRect().right > edge + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'))
-    // Le titre d'une tuile s'étire sur tout l'en-tête : c'est lui qu'on touche.
-    const touched = (e: Element) => (e.matches('.tile-toggle') ? (e.closest('.tile-top') ?? e.closest('.tile-head'))! : e)
-    const small = [...document.querySelectorAll('main button, main a, main input, nav a')].filter((e) => shown(e) && touched(e).getBoundingClientRect().height < 43.5)
-    return { scroll: Math.max(0, document.documentElement.scrollWidth - innerWidth), out: out.map((e) => `${e.className || e.tagName} : ${name(e)}`), small: small.map(name) }
-  })
-
 for (const width of [320, 390]) {
   test(`à ${width} px, rien ne dépasse et tout se touche sur les écrans de la course`, async ({ page }) => {
-    await open(page, width, RUNS)
-    const NONE = { scroll: 0, out: [], small: [] }
-    // Une ligne chacun : « + Nouveau repas » et « Course » côte à côte.
-    const [meal, course] = await Promise.all([page.getByRole('button', { name: '+ Nouveau repas' }).boundingBox(), page.getByRole('link', { name: 'Noter une course' }).boundingBox()])
-    expect([meal!.height, course!.height, course!.y - meal!.y]).toEqual([52, 52, 0])
+    await open(page, width, { runs: RUNS })
+    // « Course » et « Vélo » côte à côte, sous « + Nouveau repas ».
+    const box = async (role: 'button' | 'link', name: string) => (await page.getByRole(role, { name }).boundingBox())!
+    const [meal, course, bike] = [await box('button', '+ Nouveau repas'), await box('link', 'Noter une course'), await box('link', 'Noter une sortie à vélo')]
+    expect([meal.height, course.height, bike.height, bike.y - course.y, Math.round(bike.width - course.width)]).toEqual([52, 52, 52, 0, 0])
+    expect(course.y).toBeGreaterThan(meal.y + meal.height)
     await expect(page.getByRole('link', { name: /^Course · 21,35/ })).toBeVisible()
     expect(await defects(page), 'journal').toEqual(NONE)
 

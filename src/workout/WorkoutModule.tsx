@@ -1,6 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
+import { RideDonePage } from '../cycling/RideDonePage'
+import { RideFormPage } from '../cycling/RideFormPage'
+import { RidingPage } from '../cycling/RidingPage'
+import { SummitsPage } from '../cycling/SummitsPage'
 import { RunDonePage } from '../running/RunDonePage'
 import { RunFormPage } from '../running/RunFormPage'
 import { RunningPage } from '../running/RunningPage'
@@ -21,7 +25,7 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Sport, musculation et course à pied. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation, course à pied et vélo. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
@@ -37,6 +41,10 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.running) return <RunningPage />
   if (path === ROUTES.runForm) return <RunFormPage key={query} params={params} />
   if (path === ROUTES.runDone) return <RunDonePage key={query} params={params} />
+  if (path === ROUTES.riding) return <RidingPage />
+  if (path === ROUTES.rideForm) return <RideFormPage key={query} params={params} />
+  if (path === ROUTES.rideDone) return <RideDonePage key={query} params={params} />
+  if (path === ROUTES.summits) return <SummitsPage />
   if (path === ROUTES.rank) return <JourneyPage sport={params.get('sport') === 'course' ? 'course' : 'musculation'} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />

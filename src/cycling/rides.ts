@@ -50,6 +50,10 @@ export function climbing(rides: Ride[]): Climbing {
   return c
 }
 
+/** Rang du sommet en cours ; l'Everest quand tout est gravi. */
+export const currentSummit = (c: Climbing) => Math.min(c.reached, SUMMITS.length - 1)
+export const allReached = (c: Climbing) => c.reached === SUMMITS.length
+
 /** Kilomètres par heure, à 0,1 près comme à l'affichage. */
 export const speedOf = ({ meters, seconds }: Effort): number => Math.round((meters * 36) / seconds) / 10
 

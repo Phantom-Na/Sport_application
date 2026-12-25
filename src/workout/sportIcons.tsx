@@ -11,6 +11,17 @@ const icon = ({ size = 28, className }: IconProps, children: ReactNode) => (
 /** Haltère : la musculation. */
 export const DumbbellIcon = (props: IconProps) => icon(props, <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />)
 
+/** Vélo de route. */
+export const BikeIcon = (props: IconProps) =>
+  icon(
+    props,
+    <>
+      <circle cx="5.4" cy="16.4" r="3.6" />
+      <circle cx="18.6" cy="16.4" r="3.6" />
+      <path d="M5.4 16.4L9 9.2h6.2l3.4 7.2M9 9.2l3.6 7.2H5.4M12.6 16.4l2.6-7.2-.9-2.7h2.6M7.6 6.7h2.8" />
+    </>,
+  )
+
 /** Coureur : la course à pied. */
 export const RunnerIcon = (props: IconProps) =>
   icon(

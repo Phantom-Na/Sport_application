@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { RideTile } from '../cycling/RideTile'
 import type { Meal } from '../db/types'
 import { SettingsButton } from '../app/nav'
 import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
@@ -13,7 +14,7 @@ import { listIntakes, listSupplements } from '../supplements/supplementsRepo'
 import { WaterTile } from '../water/WaterTile'
 import { runGains } from '../running/runs'
 import { RunTile } from '../running/RunTile'
-import { RunnerIcon } from '../workout/sportIcons'
+import { BikeIcon, RunnerIcon } from '../workout/sportIcons'
 import { DoneWorkoutTile, GoalReachedTile, NextWorkoutTile, RunningWorkoutTile } from '../workout/WorkoutTiles'
 import { computeProgress } from '../workout/progress'
 import { useProgramData } from '../workout/useProgramData'
@@ -97,8 +98,9 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const day = fmtDayParts(date, now)
   const goTo = (key: string) => navigate(key === today ? ROUTES.today : `${ROUTES.today}?d=${key}`)
   const here = date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`
+  const noteHref = (form: string) => `#${form}?${date === today ? '' : `d=${date}&`}retour=${encodeURIComponent(here)}`
 
-  const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs }) : []
+  const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs, rides: program.rides }) : []
   const gains = program && items.some((i) => i.kind === 'done-workout') ? computeProgress(program.workouts).gains : undefined
   const runXp = program && items.some((i) => i.kind === 'run') ? runGains(program.runs) : undefined
 
@@ -160,6 +162,12 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
         return (
           <Line key={item.key} label={item.time}>
             <RunTile run={item.run} gain={runXp?.get(item.run.id)} from={here} />
+          </Line>
+        )
+      case 'ride':
+        return (
+          <Line key={item.key} label={item.time}>
+            <RideTile ride={item.ride} from={here} />
           </Line>
         )
       case 'running':
@@ -251,17 +259,25 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
           })}
         />
       ) : (
-        <div className="add-row">
-          <button className="primary" onClick={() => setAdding(true)}>
-            + Nouveau repas
-          </button>
+        <>
+          <div className="add-row">
+            <button className="primary" onClick={() => setAdding(true)}>
+              + Nouveau repas
+            </button>
+          </div>
           {date <= today && (
-            <a className="add-run" aria-label="Noter une course" href={`#${ROUTES.runForm}?${date === today ? '' : `d=${date}&`}retour=${encodeURIComponent(here)}`}>
-              <RunnerIcon size={22} />
-              Course
-            </a>
+            <div className="add-row">
+              <a className="add-sport run-theme" aria-label="Noter une course" href={noteHref(ROUTES.runForm)}>
+                <RunnerIcon size={22} />
+                Course
+              </a>
+              <a className="add-sport bike-theme" aria-label="Noter une sortie à vélo" href={noteHref(ROUTES.rideForm)}>
+                <BikeIcon size={24} />
+                Vélo
+              </a>
+            </div>
           )}
-        </div>
+        </>
       )}
       {ext.dayActions?.({ date, hasFood: data?.meals.some((m) => m.entries.length > 0) ?? false })}
     </main>

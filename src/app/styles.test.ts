@@ -41,13 +41,17 @@ describe('lisibilité : 4,5 pour 1 au moins', () => {
     ['--run-text', '--surface'],
     ['--run-text', '--bg'],
     ['--on-run', '--run-text'],
+    ['--bike-text', '--bike-bg'],
+    ['--bike-text', '--surface'],
+    ['--bike-text', '--bg'],
+    ['--on-bike', '--bike-text'],
   ])('%s sur %s', (text, ground) => {
     expect(contrast(token(text), token(ground))).toBeGreaterThanOrEqual(4.5)
   })
 })
 
 test('barres et contours se distinguent de leur fond (3 pour 1)', () => {
-  for (const mark of ['--bar', '--accent', '--prot-bar', '--carbs-bar', '--fat-bar', '--run-bar']) {
+  for (const mark of ['--bar', '--accent', '--prot-bar', '--carbs-bar', '--fat-bar', '--run-bar', '--bike-bar']) {
     for (const ground of ['--bg', '--surface']) expect(contrast(token(mark), token(ground)), `${mark} sur ${ground}`).toBeGreaterThanOrEqual(3)
   }
 })

@@ -3,10 +3,17 @@ import { NBSP } from '../lib/text'
 import { formatKm } from '../running/format'
 import type { Effort } from '../running/runs'
 import { fmt } from '../workout/format'
-import { speedOf, type RideRecordKind } from './rides'
+import { SUMMITS, allReached, currentSummit, speedOf, type Climbing, type RideRecordKind } from './rides'
 
 /** « 2 784 m » */
 export const formatClimb = (meters: number) => `${fmt(meters)}${NBSP}m`
+
+/** « Canigou · 1 835 / 2 784 m » */
+export function summitLine(climb: Climbing): string {
+  if (allReached(climb)) return `Les ${SUMMITS.length} sommets sont gravis`
+  const { name, height } = SUMMITS[currentSummit(climb)]
+  return `${name} · ${fmt(climb.here)}${NBSP}/${NBSP}${formatClimb(height)}`
+}
 
 /** 23.5 → « 23,5 » */
 export const speedNumber = (kmh: number) => kmh.toLocaleString('fr-FR')

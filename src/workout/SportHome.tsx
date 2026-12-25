@@ -4,21 +4,25 @@ import { ROUTES } from '../app/router'
 import { NBSP } from '../lib/text'
 import { useNow } from '../lib/useNow'
 import { toLocalDateKey } from '../lib/dates'
+import { formatClimb, summitLine } from '../cycling/format'
+import { PeakIcon } from '../cycling/Peak'
+import { climbing, currentSummit } from '../cycling/rides'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
 import { nextSession } from './cycle'
 import { fmt } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
-import { DumbbellIcon, RunnerIcon } from './sportIcons'
+import { BikeIcon, DumbbellIcon, RunnerIcon } from './sportIcons'
 import { useProgramData, type ProgramData } from './useProgramData'
 
 interface SportCardProps {
-  sport: Sport
   href: string
   name: string
   icon: ReactNode
-  climb: Climb
+  /** Où en est la montée : « Lune · 1 200 XP », « Canigou · 1 835 / 2 784 m », et son dessin. */
+  level: string
+  picture: ReactNode
   /** « 2 » dans « 2 / 3 séances cette semaine ». */
   done: string
   goal: string
@@ -27,17 +31,17 @@ interface SportCardProps {
   className?: string
 }
 
-/** Un sport : son échelon, sa semaine et ce qui vient. */
-function SportCard({ sport, href, name, icon, climb, done, goal, share, detail, className = '' }: SportCardProps) {
+/** Un sport : son échelon ou son sommet, sa semaine et ce qui vient. */
+function SportCard({ href, name, icon, level, picture, done, goal, share, detail, className = '' }: SportCardProps) {
   return (
     <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
       <span className="sport-top">
         <span className="sport-icon">{icon}</span>
         <span className="hub-text">
           <strong>{name}</strong>
-          <span>{` ${RANK_NAMES[sport][climb.rank]} · ${fmt(climb.totalXp)}${NBSP}XP`}</span>
+          <span>{` ${level}`}</span>
         </span>
-        <RankIcon sport={sport} rank={climb.rank} size={34} />
+        {picture}
         <span className="hub-chevron" aria-hidden="true">›</span>
       </span>
       <span className="sport-week">
@@ -52,6 +56,12 @@ function SportCard({ sport, href, name, icon, climb, done, goal, share, detail, 
   )
 }
 
+/** L'échelon d'un sport qui donne de l'XP. */
+const rankOn = (sport: Sport, { rank, totalXp }: Climb) => ({
+  level: `${RANK_NAMES[sport][rank]} · ${fmt(totalXp)}${NBSP}XP`,
+  picture: <RankIcon sport={sport} rank={rank} size={34} />,
+})
+
 function strengthDetail({ sessions, workouts }: ProgramData): string {
   const running = workouts.find((w) => w.status === 'en-cours')
   if (running) return `Séance en cours${NBSP}: ${running.name}`
@@ -60,10 +70,13 @@ function strengthDetail({ sessions, workouts }: ProgramData): string {
 }
 
 function Sports({ data, now }: { data: ProgramData; now: Date }) {
-  const { workouts, goal, runs, runGoal } = data
+  const { workouts, goal, runs, runGoal, rides, rideGoal } = data
   const sessions = weekSessions(workouts, now)
   const meters = weekMeters(runs, toLocalDateKey(now))
   const lastRun = runsInOrder(runs).at(-1)
+  const ridden = weekMeters(rides, toLocalDateKey(now))
+  const lastRide = runsInOrder(rides).at(-1)
+  const climb = climbing(rides)
   const running = workouts.find((w) => w.status === 'en-cours')
   return (
     <>
@@ -74,27 +87,37 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
       )}
       <div className="hub">
         <SportCard
-          sport="musculation"
           href={ROUTES.strength}
           name="Musculation"
           icon={<DumbbellIcon size={26} />}
-          climb={computeProgress(workouts)}
+          {...rankOn('musculation', computeProgress(workouts))}
           done={String(sessions)}
           goal={`${goal}${NBSP}séance${goal > 1 ? 's' : ''}`}
           share={sessions / goal}
           detail={strengthDetail(data)}
         />
         <SportCard
-          sport="course"
           className="run-theme"
           href={ROUTES.running}
           name="Course à pied"
           icon={<RunnerIcon size={26} />}
-          climb={runProgress(runs)}
+          {...rankOn('course', runProgress(runs))}
           done={kmNumber(meters)}
           goal={`${runGoal}${NBSP}km`}
           share={meters / (runGoal * 1000)}
           detail={lastRun ? `Dernière course${NBSP}: ${formatKm(lastRun.meters)} à ${formatPace(lastRun)}` : 'Note ta première course'}
+        />
+        <SportCard
+          className="bike-theme"
+          href={ROUTES.riding}
+          name="Vélo"
+          icon={<BikeIcon size={28} />}
+          level={summitLine(climb)}
+          picture={<PeakIcon summit={currentSummit(climb)} size={38} />}
+          done={kmNumber(ridden)}
+          goal={`${rideGoal}${NBSP}km`}
+          share={ridden / (rideGoal * 1000)}
+          detail={lastRide ? `Dernière sortie${NBSP}: ${formatKm(lastRide.meters)}${lastRide.climb ? ` et ${formatClimb(lastRide.climb)} grimpés` : ''}` : 'Note ta première sortie'}
         />
       </div>
     </>

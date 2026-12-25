@@ -1,8 +1,9 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
+import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
 import { kg, w } from './testWorkouts'
 import { startWorkout } from './workoutRepo'
@@ -14,7 +15,7 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers())
 
 const home = (path: string = ROUTES.sport) => render(<WorkoutModule path={path} params={new URLSearchParams()} />)
-const plain = (el: HTMLElement) => el.textContent!.replace(/\u00a0/g, ' ')
+const plain = (el: HTMLElement) => el.textContent!.replace(/[\u00a0\u202f]/g, ' ')
 const cardTitles = (container: HTMLElement) => [...container.querySelectorAll('.sport-card strong')].map((s) => s.textContent)
 
 const PECS = { id: 'a', name: 'Pecs', order: 0, exercises: [{ exerciseId: 'bench', name: 'bench', sets: 1, mode: 'poids' as const }] }
@@ -23,7 +24,7 @@ test('base vide : une tuile par sport, au premier échelon, qui invite à commen
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
   expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
-  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied'])
+  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied', 'Vélo'])
   const strength = screen.getByRole('link', { name: /^Musculation/ })
   expect(strength).toHaveAttribute('href', '#/programme/musculation')
   expect(plain(strength)).toContain('Cérès · 0 XP')
@@ -54,6 +55,17 @@ test('base remplie : l’échelon, la semaine et la suite de chaque sport', asyn
   expect(plain(running)).toContain('Escargot · 210 XP')
   expect(plain(running)).toContain('12,95 / 15 km cette semaine')
   expect(plain(running)).toContain('Dernière course : 8 km à 5:24 /km')
+})
+
+test('tuile Vélo : le sommet en cours, la semaine et la dernière sortie', async () => {
+  home()
+  const tile = await screen.findByRole('link', { name: /^Vélo/ })
+  expect(tile).toHaveAttribute('href', '#/programme/velo')
+  expect(plain(tile)).toBe('Vélo Butte Montmartre · 0 / 130 m›0 / 50 km cette semaineNote ta première sortie')
+  await db.rides.bulkAdd([ride(8, 19, 3120, 90), ride(10, 42.5, 6510, 520)])
+  await waitFor(() => expect(plain(tile)).toBe('Vélo Puy de Dôme · 480 / 1 465 m›61,5 / 50 km cette semaineDernière sortie : 42,5 km et 520 m grimpés'))
+  await db.rides.add(ride(10, 20, 3600, undefined, { time: '18:00' }))
+  await waitFor(() => expect(plain(tile)).toMatch(/Dernière sortie : 20 km$/))
 })
 
 test('appli gardée ouverte jusqu’au lundi suivant : les deux semaines repartent de zéro', async () => {
