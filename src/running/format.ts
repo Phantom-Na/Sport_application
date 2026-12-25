@@ -1,0 +1,44 @@
+import type { Run } from '../db/types'
+import { addDays } from '../lib/dates'
+import { NBSP } from '../lib/text'
+import { WEEK_XP } from '../workout/xp'
+import { paceOf, type RunRecordKind } from './runs'
+
+/** 5200 → « 5,2 km » */
+export const formatKm = (meters: number) => `${(meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2, useGrouping: false })}${NBSP}km`
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** 2592 → « 43:12 », 3920 → « 1:05:20 » */
+export function formatDuration(seconds: number): string {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  return h > 0 ? `${h}:${pad(m)}:${pad(seconds % 60)}` : `${m}:${pad(seconds % 60)}`
+}
+
+/** « 5:24 /km » */
+export const formatPace = (run: Pick<Run, 'meters' | 'seconds'>) => `${formatDuration(paceOf(run))}${NBSP}/km`
+
+/** « Aujourd’hui », « Hier », « Mardi 22 déc. », avec l'année si ce n'est pas celle de `today`. */
+export function runDay(date: string, today: string): string {
+  if (date === today) return 'Aujourd’hui'
+  if (date === addDays(today, -1)) return 'Hier'
+  const text = new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+  })
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+export const RECORD_NAMES: Record<RunRecordKind, string> = { '5km': `5${NBSP}km`, '10km': `10${NBSP}km`, distance: 'Plus longue' }
+export const formatRecord = (kind: RunRecordKind, value: number) => (kind === 'distance' ? formatKm(value) : formatDuration(value))
+
+/** Ce qui manque pour le bonus de la semaine ; il dépend de l'objectif en vigueur à chaque course. */
+export function bonusLine(meters: number, goalKm: number, earned: boolean): string {
+  const bonus = `(+${WEEK_XP}${NBSP}XP)`
+  if (earned) return `Bonus de la semaine gagné ${bonus}`
+  const left = goalKm * 1000 - meters
+  return left > 0 ? `Encore ${formatKm(left)} pour le bonus de la semaine ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine course`
+}

@@ -1,15 +1,12 @@
 import type { LogMode, Workout, WorkoutExercise, WorkoutSet } from '../db/types'
 import { addDays, toLocalDateKey, weekStartKey } from '../lib/dates'
+import { RECORD_XP, SESSION_XP, WEEK_XP } from './xp'
 
 export const PLANETS = ['Cérès', 'Pluton', 'Lune', 'Mercure', 'Mars', 'Vénus', 'Terre', 'Neptune', 'Uranus', 'Saturne', 'Jupiter', 'Soleil'] as const
 export type PlanetName = (typeof PLANETS)[number]
 
 /** XP cumulée pour atteindre chaque échelon (même ordre que PLANETS). */
 export const RANK_XP: readonly number[] = [0, 400, 1000, 1800, 2800, 4000, 5500, 7500, 10000, 13000, 17000, 22000]
-
-export const SESSION_XP = 100
-export const WEEK_XP = 100
-export const RECORD_XP = 10
 
 export function rankOf(xp: number): number {
   let rank = 0
