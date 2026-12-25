@@ -10,7 +10,8 @@ export function NewMealForm({
 }: {
   date: string
   defaultTime: string
-  onDone: () => void
+  /** Fermé ; `created` : le repas créé, encore vide. */
+  onDone: (created?: string) => void
   extra?: ReactNode
 }) {
   const [name, setName] = useState('')
@@ -21,8 +22,7 @@ export function NewMealForm({
   const create = (mealName: string) =>
     run(async () => {
       if (!mealName.trim()) return
-      await createMeal(date, mealName, time || defaultTime)
-      onDone()
+      onDone(await createMeal(date, mealName, time || defaultTime))
     })
 
   return (
@@ -45,7 +45,7 @@ export function NewMealForm({
         </div>
       </div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button onClick={onDone}>Annuler</button>
+        <button onClick={() => onDone()}>Annuler</button>
         <button className="primary" disabled={!name.trim() || busy} onClick={() => create(name)}>
           Créer le repas
         </button>

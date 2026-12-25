@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetCiqualCache } from '../foods/foodsRepo'
-import { createMeal } from '../journal/journalRepo'
+import { addEntry, createMeal } from '../journal/journalRepo'
 import { resetDb } from '../test/resetDb'
 import { TodayScreen } from './TodayScreen'
 
@@ -14,10 +14,48 @@ beforeEach(async () => {
   location.hash = '#/aujourdhui?d=2026-11-20'
 })
 
+/** Ouvre la tuile d'un repas encore vide. */
+async function openMeal(name: string): Promise<HTMLElement> {
+  const toggle = await screen.findByRole('button', { name: `Ajouter au repas ${name}` })
+  await userEvent.click(toggle)
+  return toggle.closest('section')!
+}
+
+async function pickChicken(grams: string) {
+  await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'poulet')
+  await userEvent.click(await screen.findByRole('button', { name: /^Poulet, filet/ }))
+  await userEvent.type(screen.getByLabelText('Quantité (g)'), grams)
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+}
+
+test('plusieurs aliments d’affilée dans un repas vide : la feuille d’ajout reste ouverte', async () => {
+  await createMeal('2026-11-20', 'Déjeuner', '12:45')
+  render(<TodayScreen />)
+  const card = await openMeal('Déjeuner')
+  await userEvent.click(within(card).getByRole('button', { name: '+ Aliment' }))
+  await pickChicken('150')
+  await vi.waitFor(async () => expect(await db.entries.count()).toBe(1))
+  await vi.waitFor(() => expect(card).not.toHaveClass('to-fill'))
+  await pickChicken('80')
+  await userEvent.click(screen.getByRole('button', { name: 'Terminé' }))
+  expect(await within(card).findAllByText('Poulet, filet, sans peau, cuit')).toHaveLength(2)
+})
+
+test('« + » d’une tuile fermée ouvre directement l’ajout d’aliment', async () => {
+  const id = await createMeal('2026-11-20', 'Déjeuner', '12:45')
+  await addEntry(id, { ref: 'ciqual:1', name: 'Riz', per100: { kcal: 130, protein: 3, carbs: 28, fat: 0 }, source: 'ciqual' }, 200)
+  render(<TodayScreen />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un aliment à Déjeuner' }))
+  await pickChicken('150')
+  await userEvent.click(screen.getByRole('button', { name: 'Terminé' }))
+  expect((await db.entries.toArray()).map((e) => [e.mealId, e.foodName])).toEqual(expect.arrayContaining([[id, 'Riz'], [id, 'Poulet, filet, sans peau, cuit']]))
+  expect(screen.getByRole('button', { name: 'Déjeuner' })).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('« + Aliment » ajoute une ligne au repas', async () => {
   await createMeal('2026-11-20', 'Déjeuner', '12:45')
   render(<TodayScreen />)
-  const card = (await screen.findByRole('heading', { name: /Déjeuner/ })).closest('section')!
+  const card = await openMeal('Déjeuner')
   await userEvent.click(within(card).getByRole('button', { name: '+ Aliment' }))
   await userEvent.type(screen.getByLabelText('Rechercher un aliment'), 'poulet')
   await userEvent.click(await screen.findByRole('button', { name: /^Poulet, filet/ }))
@@ -56,7 +94,7 @@ describe('double toucher', () => {
     await createSavedMeal('Mon petit-déj', [oats])
     await createMeal('2026-11-20', 'Déjeuner', '12:45')
     render(<TodayScreen />)
-    const card = (await screen.findByRole('heading', { name: /Déjeuner/ })).closest('section')!
+    const card = await openMeal('Déjeuner')
     await userEvent.click(within(card).getByRole('button', { name: '+ Repas enregistré' }))
     await userEvent.dblClick(within(card).getByRole('button', { name: 'Mon petit-déj' }))
     await within(card).findByText("Flocons d'avoine")

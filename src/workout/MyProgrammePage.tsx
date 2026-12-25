@@ -1,22 +1,12 @@
 import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
-import type { ProgramSession } from '../db/types'
 import { lastDoneLabel, nextSession } from './cycle'
 import { plural, sessionSummary } from './format'
 import { setWeeklyGoal } from './programRepo'
 import { weekBonusEarned, weekSessions } from './progress'
 import { useProgramData, type ProgramData } from './useProgramData'
-import { startWorkout } from './workoutRepo'
-
-async function start(session: ProgramSession) {
-  try {
-    await startWorkout(session, new Date())
-  } catch {
-    // Une séance est déjà en cours (autre onglet) : on la reprend.
-  }
-  navigate(ROUTES.workout)
-}
+import { startSession } from './startSession'
 
 /** Ce que la carte dit du bonus : il dépend de l'objectif en vigueur au moment de chaque séance, pas seulement de celui d'aujourd'hui. */
 function bonusLine(done: number, goal: number, earned: boolean): string {
@@ -91,7 +81,7 @@ function MyProgrammeBody({ data }: { data: ProgramData }) {
             <h2 className="label" id="next-title">Prochaine séance</h2>
             <p className="session-title">{next.name}</p>
             <p className="muted small">{sessionSummary(next)}</p>
-            <button type="button" className="primary wide" onClick={() => start(next)}>Commencer</button>
+            <button type="button" className="primary wide" onClick={() => startSession(next)}>Commencer</button>
           </section>
         )
       )}
@@ -112,7 +102,7 @@ function MyProgrammeBody({ data }: { data: ProgramData }) {
                 {isNext ? <span className="pill">Prochaine</span> : done && <span className="pill soft">{done.label + (done.incomplete ? ' (incomplète)' : '')}</span>}
               </button>
               {open && (
-                <button type="button" className="primary wide" onClick={() => start(s)}>Commencer cette séance</button>
+                <button type="button" className="primary wide" onClick={() => startSession(s)}>Commencer cette séance</button>
               )}
             </li>
           )

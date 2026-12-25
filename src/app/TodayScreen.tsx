@@ -11,6 +11,7 @@ export function TodayScreen() {
   return (
     <TodayPage
       ext={{
+        mealQuickAdd: (meal) => <AddFoodToMeal meal={meal} compact />,
         mealActions: (meal) => (
           <>
             <AddFoodToMeal meal={meal} />

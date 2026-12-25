@@ -148,69 +148,127 @@ a.back {
 .legend-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: var(--text); }
 .advice { font-weight: 600; margin: 8px 0 0; }
 
-/* Journal de bord : en-tête = la date complète */
-.day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.day-date { position: relative; min-width: 0; padding-top: 2px; }
+/* Journal : en-tête = la date */
+.day-head { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }
+.day-date { position: relative; flex: 1; min-width: 0; }
 .day-date h1 { margin: 0; display: flex; flex-direction: column; gap: 2px; }
-.day-weekday { font-size: 20px; font-weight: 600; color: var(--muted); }
-.day-weekday::after { content: ' ▾'; font-size: 14px; }
-.day-full { font-size: clamp(24px, 7.6vw, 32px); line-height: 1.05; }
+.day-weekday { font-family: Figtree, -apple-system, sans-serif; font-size: 15px; font-weight: 600; color: var(--muted); }
+.day-weekday::after { content: ' ▾'; font-size: 13px; }
+.day-full { font-size: clamp(20px, 7.4vw, 30px); line-height: 1.08; }
 .day-picker {
   position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0;
   opacity: 0; cursor: pointer; font-size: 16px;
 }
-.day-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
-.day-buttons { display: flex; gap: 8px; }
-button.square { width: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
-.day-links { display: flex; align-items: center; gap: 12px; min-height: 40px; }
-.week-link, .link-button {
-  font-weight: 600; font-size: 15px;
-}
-.week-link { margin-left: auto; min-height: 44px; display: flex; align-items: center; text-decoration: none; }
-.link-button { border: none; background: none; color: var(--accent-text); padding: 0; min-height: 44px; }
+.day-buttons { display: flex; flex: none; box-shadow: inset 0 0 0 1px var(--border-strong); border-radius: 14px; background: var(--surface); }
+.day-buttons button { width: 44px; min-width: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+.link-button { border: none; background: none; color: var(--accent-text); padding: 0; min-height: 44px; font-weight: 600; font-size: 15px; }
+.day-head + .link-button { margin-top: -10px; }
 
-/* Aujourd'hui : résumé avec anneaux */
-.summary { display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; margin-top: 4px; }
-.rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.ring { --ring: var(--bar); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
-.ring-dial { position: relative; width: 100%; max-width: 76px; aspect-ratio: 1; }
-.ring-dial svg { display: block; width: 100%; height: 100%; }
-.ring-track { fill: none; stroke: var(--track); stroke-width: 8; }
-.ring-arc { fill: none; stroke: var(--ring); stroke-width: 8; stroke-linecap: round; }
-.ring-pct {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-weight: 700; font-size: 20px;
-}
-.ring-main .ring-pct { color: var(--ring); }
-.ring-label { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ring); }
-.ring-value { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.summary-kcal { margin: 0; font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--muted); }
-.summary-kcal strong { font-size: 52px; font-weight: 700; color: var(--accent-text); }
-.summary .small { margin: 0; text-align: center; }
-.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; border-top: 1px solid var(--border); padding-top: 10px; }
-.stat { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
-.stat + .stat { border-left: 1px solid var(--border); }
-.stat-label { display: inline; margin: 0; font-family: var(--display); font-weight: 600; font-size: 14px; color: var(--muted); }
-.stat-value { font-family: var(--display); font-weight: 700; font-size: 22px; }
-input.stat-input {
-  width: 86px; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px dashed var(--border-strong); border-radius: 0;
-  background: transparent; text-align: center; font-family: var(--display); font-weight: 700; font-size: 22px;
-}
-input.stat-input::placeholder { font-size: 16px; font-weight: 600; }
-.surplus { font-weight: 600; margin: 0; text-align: center; }
+/* Tuiles du Journal. L'en-tête entier d'une tuile s'ouvre : le bouton du titre s'étire sur toute sa surface. */
+.tile { background: var(--surface); border-radius: 16px; }
+.tile h2 { margin: 0; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.tile-top, .tile > .tile-head { position: relative; padding: 0 14px; }
+.tile-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+button.tile-toggle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; }
+.tile-toggle::after, .calories-toggle::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.tile-toggle:focus-visible, .calories-toggle:focus-visible { outline: none; }
+.tile-toggle:focus-visible::after, .calories-toggle:focus-visible::after { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* Bouton posé sur l'en-tête : 44 px pour le doigt, 34 px à l'œil. */
+button.tile-side { position: relative; z-index: 1; flex: none; width: 44px; min-width: 44px; margin: 0 -5px 0 0; padding: 0; border: 0; background: none; color: var(--accent-text); display: grid; place-items: center; }
+.tile-side span { width: 34px; height: 34px; border-radius: 11px; border: 1.5px solid var(--border-strong); display: grid; place-items: center; font-size: 20px; line-height: 1; }
+button.tile-side.text { width: auto; min-width: 72px; margin: 0; color: inherit; font-weight: 700; justify-items: end; }
+.tile-body { padding: 0 14px 12px; }
+@media (prefers-reduced-motion: no-preference) { .tile-body { animation: tile-open .18s ease-out; } }
+@keyframes tile-open { from { opacity: 0; } }
+
+/* Tuile du haut : ce qu'il reste à manger */
+.calories { position: relative; border-radius: 20px; padding: 14px 16px; }
+button.calories-toggle { position: absolute; top: 0; right: 0; width: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--muted); display: grid; place-items: center; }
+.calories-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.calories-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; margin: 0; padding-right: 26px; font-size: 14px; color: var(--muted); }
+.calories-left { white-space: nowrap; }
+.calories-left strong { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.15; color: var(--text); margin-right: 4px; }
+.calories-eaten { white-space: nowrap; }
+.goal-bar { --fill: var(--bar); display: block; height: 9px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 8px 0 12px; }
+.goal-bar i { display: block; height: 100%; border-radius: inherit; background: var(--fill); }
+.macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.macros .goal-bar { height: 6px; margin: 5px 0 0; }
+.macro-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.macro-head b { color: var(--text); }
+.calories .tile-body { position: relative; z-index: 1; padding: 4px 0 0; margin-top: 12px; border-top: 1px solid var(--border); }
+a.targets-link { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; }
+.day-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin: 0; font-weight: 600; }
+.day-line label { margin: 0; color: inherit; font-size: inherit; }
+.expenditure { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.expenditure input { width: 92px; text-align: right; color: var(--text); font-weight: 700; }
+.day-body .small { margin: 0 0 4px; }
+.day-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-bottom: -8px; }
+.day-links a { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; text-decoration: none; }
+
+/* Le fil : l'heure, un point relié au suivant, une tuile */
+.timeline { --hour: 42px; --gap: 9px; list-style: none; margin: 14px 0 0; padding: 0; }
+.line { position: relative; display: grid; grid-template-columns: var(--hour) 14px minmax(0, 1fr); column-gap: var(--gap); padding-bottom: 8px; }
+.line:not(:last-child)::before { content: ''; position: absolute; left: calc(var(--hour) + var(--gap) + 6px); top: 35px; bottom: -13px; width: 2px; border-radius: 1px; background: var(--border-strong); }
+.line-time { padding-top: 15px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dot { width: 14px; height: 14px; margin-top: 17px; border-radius: 50%; }
+.dot.done { background: var(--bar); }
+.dot.next { border: 3.5px solid var(--bar); }
+.dot.later { border: 2px solid var(--muted); }
+
+.meal-kcal { flex: none; font-family: var(--display); font-weight: 700; font-size: 16px; white-space: nowrap; }
+.meal:not(.to-fill) .tile-head { min-height: 36px; padding-top: 6px; }
+.meal-macros { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.macro-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+.macro { border-radius: 8px; padding: 3px 8px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.macro.prot { background: var(--prot-bg); color: var(--prot-text); }
+.macro.carbs { background: var(--carbs-bg); color: var(--carbs-text); }
+.macro.fat { background: var(--fat-bg); color: var(--fat-text); }
+.tile.to-fill { background: none; outline: 1.5px dashed var(--muted); outline-offset: -1.5px; }
+.add-hint { flex: none; color: var(--accent-text); font-weight: 700; font-size: 15px; white-space: nowrap; }
+
+.tile.gold { background: var(--gold-bg); color: var(--gold-text); padding: 0 14px; }
+.tile.gold > .tile-head { padding: 0; }
+.supp-count { flex: none; font-family: var(--display); font-weight: 700; font-size: 15px; }
+.supp-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 48px; margin: 0; padding: 6px 0; color: inherit; font-size: 16px; cursor: pointer; }
+.supp-row + .supp-row, .tile-head + .supp-row { border-top: 1px solid rgba(255, 224, 138, .18); }
+.supp-row input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; accent-color: var(--gold-text); }
+.supp-row .name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.supp-row .dose { font-weight: 500; font-size: 14px; }
+.supp-row .kcal { white-space: nowrap; font-size: 13px; text-align: right; }
+/* Les calories passent sous le nom plutôt que de l'écraser. */
+@media (max-width: 440px) { .supp-row .kcal { grid-column: 2; text-align: left; } .supp-row input:not(:has(+ .name:last-child)) { grid-row: span 2; } }
+
+.tile.hero { background: var(--accent); color: var(--accent-contrast); padding: 12px 14px 14px 16px; }
+.hero-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hero h2 { font-size: 22px; line-height: 1.15; }
+.hero p { margin: 3px 0 0; font-size: 14px; }
+.hero-icon { flex: none; }
+button.hero-button { width: 100%; min-height: 46px; margin-top: 12px; border: 0; background: var(--accent-contrast); color: var(--on-hero); font-weight: 700; font-size: 16px; }
+.hero :focus-visible { outline-color: var(--accent-contrast); }
+a.done-workout { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--bar); background: none; color: var(--text); text-decoration: none; }
+.done-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.done-xp { flex: none; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--accent-text); }
+a.goal-reached { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 14px; color: var(--text); font-weight: 600; text-decoration: none; }
+
+.tile.water { background: var(--water-bg); color: var(--water-text); }
+.water-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.water-buttons button { padding: 0 6px; border-color: currentColor; background: none; white-space: nowrap; }
 
 .bar { height: 10px; border-radius: 6px; background: var(--track); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: inherit; background: var(--bar); }
 
-/* Aujourd'hui : repas */
-.meal { padding: 12px 16px 8px; }
-.meal-header { display: flex; align-items: center; gap: 4px; }
-.meal-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-.meal h2 { min-width: 0; margin: 0; font-size: 20px; }
-.meal-time { font-weight: 600; font-size: 16px; }
-.meal-totals { margin-left: auto; font-family: var(--display); font-weight: 600; font-size: 16px; color: var(--accent-text); }
+/* Petit écran (320 px) : la date sur une ligne, les trois pastilles côte à côte. */
+@media (max-width: 359px) {
+  .timeline { --hour: 38px; --gap: 7px; }
+  .line-time { font-size: 12px; }
+  .day-full { font-size: 20px; }
+  .macro-head { flex-direction: column; }
+  .macro-chips { gap: 4px; }
+  .macro { padding: 3px 6px; font-size: 12px; }
+}
+
+/* Tuile de repas ouverte : aliments, options, ajouts */
 button.icon { min-width: 44px; padding: 0; border: none; background: transparent; font-size: 1.3rem; color: var(--muted); }
-.meal .list { margin-top: 4px; }
 .meal .list > li { border-bottom: 0; border-top: 1px solid var(--border); }
 .meal-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .meal-actions { display: flex; gap: 8px; margin: 8px 0 4px; flex-wrap: wrap; }
@@ -220,7 +278,7 @@ button.icon { min-width: 44px; padding: 0; border: none; background: transparent
 }
 button.entry {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
-  width: 100%; min-height: 44px; border: none; background: none; padding: 0; text-align: left; font-size: 14px; border-radius: 0;
+  width: 100%; min-height: 44px; border: none; background: none; padding: 6px 0; text-align: left; font-size: 14px; border-radius: 0;
 }
 .entry-name { flex: 1; overflow-wrap: anywhere; }
 .entry-edit input { width: 90px; flex: none; }
@@ -251,7 +309,7 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 
 /* 7 derniers jours */
 .week-list li { padding: 0; }
-.week-day { display: flex; gap: 12px; align-items: center; padding: 10px 0; color: inherit; text-decoration: none; width: 100%; }
+.week-day { display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 10px 0; color: inherit; text-decoration: none; width: 100%; }
 .week-day-name { width: 60px; flex: none; font-weight: 700; }
 .week-day-values { flex: 1; display: grid; gap: 3px; }
 .week-day-values .bar { height: 6px; }
@@ -289,19 +347,6 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .supp-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .supp-link { background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-top: 6px; }
 .supp-link p { margin: 0 0 8px; }
-.supp-day { padding-top: 6px; }
-.supp-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.supp-day-head h2 { margin: 6px 0 2px; font-family: var(--display); font-size: 18px; }
-.supp-count { font-family: var(--display); font-weight: 700; color: var(--muted); font-size: 18px; flex: none; }
-.supp-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 48px; padding: 4px 0; box-sizing: border-box; border-top: 1px solid var(--border); cursor: pointer; }
-.supp-day-head + .supp-row { border-top: none; }
-.supp-row input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); }
-.supp-row .name { min-width: 0; overflow-wrap: anywhere; }
-.supp-row .name .muted { font-size: 14px; }
-.supp-row.taken .name { color: var(--text); }
-.supp-row .kcal { white-space: nowrap; font-size: 13px; color: var(--muted); text-align: right; }
-/* Petit écran : les calories passent sous le nom plutôt que de l'écraser. */
-@media (max-width: 359px) { .supp-row .kcal { grid-column: 2; text-align: left; } }
 .variant-picker { position: relative; }
 .variant-picker select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--surface); font-weight: 600; text-overflow: ellipsis; }
 .variant-picker::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
@@ -547,16 +592,7 @@ button.abandon { display: block; margin: 8px auto 12px; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 .scan-code { font-family: var(--display); font-size: 22px; font-weight: 700; text-align: center; margin: 4px 0 0; }
 
-/* Eau du jour : montant face à la cible, trois boutons qui tiennent à 320 px. */
-.water-card { padding-top: 6px; }
-.water-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.water-amount { font-weight: 700; white-space: nowrap; }
-.water-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.water-buttons button { min-height: 44px; padding: 0 6px; white-space: nowrap; }
-
-/* Fibres du jour (carte des totaux) et page « Détail du jour ». */
-.fiber-line { margin: 10px 0 0; font-weight: 600; }
-.detail-link { display: block; margin: -4px 0 12px; }
+/* Page « Détail du jour ». */
 .detail-list { list-style: none; margin: 0; padding: 0; }
 .detail-row { padding: 8px 0; }
 .detail-row + .detail-row { border-top: 1px solid var(--border); }

@@ -28,6 +28,9 @@ const dayKey = (iso: string) => toLocalDateKey(new Date(iso))
 /** Séries dues pour un exercice : celles prévues, ou seulement celles déjà faites quand la machine est indisponible. */
 export const owedSets = (e: WorkoutExercise): number => (e.unavailable ? Math.min(e.sets.length, e.plannedSets) : e.plannedSets)
 
+/** Séries prévues déjà faites (les séries en plus ne comptent pas). */
+export const doneSets = (w: Workout): number => w.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
+
 /** `set` bat-il la meilleure série `best` ? (spec 6.5) */
 export function isBetter(mode: LogMode, set: WorkoutSet, best: WorkoutSet | undefined): boolean {
   if (!best) return true

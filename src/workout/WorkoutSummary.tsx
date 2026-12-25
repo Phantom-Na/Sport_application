@@ -3,7 +3,7 @@ import { ROUTES, navigate } from '../app/router'
 import { fmt, formatElapsed, formatSet, plural } from './format'
 import { doneCount } from './moves'
 import { Planet } from './Planet'
-import { PLANETS, RANK_XP, computeProgress, finishedInOrder, owedSets, rankOf } from './progress'
+import { PLANETS, RANK_XP, computeProgress, doneSets, finishedInOrder, owedSets, rankOf } from './progress'
 import { RankCard } from './RankCard'
 import { useProgramData } from './useProgramData'
 import { NBSP } from '../lib/text'
@@ -56,7 +56,7 @@ export function WorkoutSummary({ id }: { id: string }) {
   // Les séries d'un exercice à la machine indisponible ne sont plus dues : elles ne manquent pas au compte.
   const planned = workout.exercises.reduce((n, e) => n + owedSets(e), 0)
   const unavailable = workout.exercises.filter((e) => e.unavailable).map((e) => e.name)
-  const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
+  const done = doneSets(workout)
   // Mouvements faits, pour les parties que la séance avait ; ils ne comptent pas dans l'XP.
   const moves = [
     workout.warmUp?.length ? `Échauffement : ${doneCount(workout.warmUp)} sur ${workout.warmUp.length}` : '',

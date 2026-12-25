@@ -7,7 +7,7 @@ import { formatSet, formatSets, plural } from './format'
 import { MoveCard } from './MoveCard'
 import { pendingIndex } from './moves'
 import { lastTimeSets, lastTimeWarmUps, prefill, warmUpPrefill } from './prefill'
-import { bestSet, finishedInOrder, owedSets, recordFlags } from './progress'
+import { bestSet, doneSets, finishedInOrder, owedSets, recordFlags } from './progress'
 import { restFor } from './rest'
 import { RestBanner } from './RestBanner'
 import { primeSound, usePrimeOnTouch } from './restSignals'
@@ -66,7 +66,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
   const custom = ex && isCustomExercise(ex.exerciseId)
   const notes = custom ? customs.find((c) => c.id === ex.exerciseId)?.notes : undefined
   const planned = workout.exercises.reduce((n, e) => n + owedSets(e), 0)
-  const done = workout.exercises.reduce((n, e) => n + Math.min(e.sets.length, e.plannedSets), 0)
+  const done = doneSets(workout)
   const allDone = workout.exercises.every((e) => e.sets.length >= owedSets(e))
   // Mouvement au minuteur : l'échauffement passe avant la carte d'exercice ; les étirements, une fois aucune série à faire.
   const warmAt = ex ? pendingIndex(workout.warmUp) : -1

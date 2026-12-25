@@ -1,8 +1,8 @@
 import type { LogMode, ProgramSession, WorkoutSet } from '../db/types'
 import { NBSP } from '../lib/text'
 
-/** 7 640 → « 7 640 » (espace fine insécable, comme l'iPhone). */
-export const fmt = (n: number) => n.toLocaleString('fr-FR')
+/** 7640 → « 7 640 », avec une espace insécable bien visible (l'espace fine du français se perd dans Lexend). */
+export const fmt = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f/g, NBSP)
 /** « 1 série », « 3 séries » : le nombre reste collé à son mot en fin de ligne. */
 export const plural = (n: number, word: string, many = `${word}s`) => `${n}${NBSP}${n > 1 ? many : word}`
 /** « 6 exercices · 18 séries » */
