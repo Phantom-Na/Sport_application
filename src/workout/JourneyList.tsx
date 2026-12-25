@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { keepNumber } from '../lib/text'
 import { XpBar } from './RankCard'
 
 export interface JourneyStep {
@@ -18,7 +19,7 @@ export function JourneyList({ steps, current, share, reached }: { steps: Journey
           <li key={name} className={state} aria-label={`${i + 1} ${name}`}>
             <span className="journey-planet">{icon}</span>
             <span className="journey-text">
-              <span><span className="muted small">{i + 1}</span> <strong>{name}</strong></span>
+              <span><span className="muted small">{i + 1}</span> <strong>{keepNumber(name)}</strong></span>
               {state === 'current' && <XpBar share={share} />}
               <span className={state === 'current' ? 'accent small' : 'muted small'}>{text}</span>
             </span>

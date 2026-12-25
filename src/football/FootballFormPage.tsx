@@ -51,7 +51,7 @@ function FootballForm({ old, back, day }: FormProps<Football>) {
     minutes === null ? `Écris le temps de jeu en minutes, par exemple${NBSP}90.`
     : !isMatch ? null
     : [...score, ...mine].includes(null) ? 'Écris les scores, les buts et les passes en chiffres.'
-    : (score[0] === undefined) !== (score[1] === undefined) ? `Écris les deux scores, même${NBSP}0.`
+    : score.includes(undefined) && [...score, ...mine].some((n) => n !== undefined) ? `Écris les deux scores, même${NBSP}0.`
     : null
   const problem = unreadable ?? (input && footballProblem(input, new Date()))
   const ready = problem ? null : input
@@ -61,7 +61,7 @@ function FootballForm({ old, back, day }: FormProps<Football>) {
     if (!ready || !saved) return undefined
     const [list, weeklyGoal] = saved
     const id = old?.id ?? 'z'
-    return footballGains([...list.filter((f) => f.id !== id), { weeklyGoal, ...old, ...ready, id }]).get(id)!
+    return footballGains([...list.filter((f) => f.id !== id), { ...ready, id, weeklyGoal: old?.weeklyGoal ?? weeklyGoal }]).get(id)!
   }
   const gained = gain()
 

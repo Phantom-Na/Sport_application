@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { Routed } from '../workout/testHarness'
+import { footballGains } from './football'
+import { addFootball } from './footballRepo'
 import { match, training } from './testFootball'
 
 beforeEach(async () => {
@@ -81,6 +83,31 @@ test('le gain annoncé tient compte de la journée et de la semaine', async () =
   expect(why()).toBeNull()
 })
 
+test('deux séances notées à la même heure proposée : la seconde passe après, au bilan comme à l’annonce', async () => {
+  // Un jour passé propose 12:00 à chaque séance. Le hasard des identifiants ne doit rien y changer.
+  for (let i = 0; i < 6; i++) {
+    await db.football.clear()
+    vi.setSystemTime(Date.now() + 1000)
+    const first = await addFootball({ date: '2026-12-15', time: '12:00', minutes: 60 })
+    vi.setSystemTime(Date.now() + 1000)
+    const second = await addFootball({ date: '2026-12-15', time: '12:00', minutes: 90, match: { us: 2, them: 1, goals: 1, assists: 0 } })
+    const gains = footballGains(await db.football.toArray())
+    expect([gains.get(first)!.xp, gains.get(second)!.xp]).toEqual([100, 10])
+  }
+})
+
+test('une seconde séance à 12:00 un jour passé : le bilan dit la même chose que l’annonce', async () => {
+  await addFootball({ date: '2026-12-15', time: '12:00', minutes: 60 })
+  vi.setSystemTime(Date.now() + 60_000)
+  open('?d=2026-12-15')
+  await fill({ [MINUTES]: '90', [US]: '2', [THEM]: '1', [GOALS]: '1' })
+  expect(field('Départ')).toHaveValue('12:00')
+  await waitFor(() => expect(gained()).toBe('Gagné+10 XP'))
+  await userEvent.click(save())
+  await screen.findByRole('heading', { level: 1, name: 'Match enregistré' })
+  expect(plain(screen.getByRole('region', { name: 'Expérience gagnée' }))).toContain('Gagné le 15 décembre+10 XP')
+})
+
 describe('fautes de frappe', () => {
   const alert = () => plain(screen.getByRole('alert'))
 
@@ -101,6 +128,7 @@ describe('fautes de frappe', () => {
   test.each([
     [{ [MINUTES]: '900', [US]: '3', [THEM]: '1' }, 'Le temps de jeu est limité à 240 min.'],
     [{ [MINUTES]: '90', [US]: '1', [THEM]: '0', [GOALS]: '11' }, 'Tes buts et tes passes dépassent les buts de ton équipe.'],
+    [{ [MINUTES]: '90', [GOALS]: '2' }, 'Écris les deux scores, même 0.'],
     [{ [MINUTES]: '1h30', [US]: '1', [THEM]: '0' }, 'Écris le temps de jeu en minutes, par exemple 90.'],
     [{ [MINUTES]: '90', [US]: '1', [THEM]: 'x' }, 'Écris les scores, les buts et les passes en chiffres.'],
     [{ [MINUTES]: '90', [US]: '1', [THEM]: '0', [ASSISTS]: '1,5' }, 'Écris les scores, les buts et les passes en chiffres.'],
@@ -141,9 +169,20 @@ describe('corriger', () => {
     await db.football.add(match(20, 3, 1, 1, 0, { id: 'm' }))
     open('?id=m')
     await screen.findByRole('heading', { level: 1, name: 'Modifier le match' })
+    await waitFor(() => expect(gained()).toBe('Gagné+110 XP'))
     await userEvent.click(kind('Entraînement'))
+    // Les buts retirés ne comptent plus, dès l'annonce.
+    expect(gained()).toBe('Gagné+100 XP')
     await userEvent.click(save())
     await waitFor(async () => expect(await db.football.get('m')).toEqual({ id: 'm', date: '2026-12-20', time: '15:00', minutes: 90, weeklyGoal: 2 }))
+  })
+
+  test('l’annonce suit l’objectif du jour où la séance a été notée, pas celui d’aujourd’hui', async () => {
+    await db.programSettings.put({ key: 'weeklyFootball', value: 5 })
+    await db.football.bulkAdd([training(15, { weeklyGoal: 2 }), training(17, { id: 't', weeklyGoal: 2 })])
+    open('?id=t')
+    await screen.findByRole('heading', { level: 1, name: 'Modifier l’entraînement' })
+    await waitFor(() => expect(gained()).toBe('Gagné+200 XP'))
   })
 
   test.each([

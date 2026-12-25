@@ -57,6 +57,11 @@ test('deuxième séance du jour, un entraînement : rien d’autre à compter', 
   expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+0 XPUne séance est déjà comptée ce jour-là : celle-ci ne rapporte pas les 100 XP.')
 })
 
+test('deuxième séance du jour, un match sans but ni passe : on n’en parle pas', async () => {
+  await open([training(24, { time: '09:00' }), match(24, 0, 0, 0, 0, { id: 'm' })], 'id=m')
+  expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+0 XPUne séance est déjà comptée ce jour-là : celle-ci ne rapporte pas les 100 XP.')
+})
+
 describe('nouvel échelon', () => {
   const before = [training(8), training(10)]
 
@@ -71,6 +76,12 @@ describe('nouvel échelon', () => {
     await screen.findByRole('heading', { level: 1, name: 'Football' })
     history.back()
     expect(await screen.findByRole('heading', { level: 1, name: 'Match enregistré' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('pas pour une séance de plus dans la même division', async () => {
+    await open([...before, match(13, 2, 1, 0, 0), match(24, 2, 1, 0, 0, { id: 'm' })], 'id=m&nouveau=1')
+    expect(screen.getByRole('heading', { level: 1, name: 'Match enregistré' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

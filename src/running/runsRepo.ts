@@ -1,11 +1,11 @@
 import type { Table } from 'dexie'
 import { db } from '../db/db'
 import type { ProgramSetting, Run } from '../db/types'
+import { newId } from '../lib/newId'
 import type { Outing } from './runs'
 
 /** Ce que l'on saisit d'une sortie. */
 export type OutingInput<T extends Outing> = Omit<T, 'id' | 'weeklyGoalKm' | 'weeklyGoal'>
-export type RunInput = OutingInput<Run>
 
 interface Goals {
   /** Où l'objectif du moment est copié sur la sortie. */
@@ -22,17 +22,17 @@ interface Goals {
 /** Les sorties d'un sport et son objectif de la semaine. */
 export function outingRepo<T extends Outing>(rows: Table, key: ProgramSetting['key'], { copy = 'weeklyGoalKm', start, min, max, fine, small, big }: Goals) {
   const table = rows as Table<T, string>
-  const clamp = (km: number) => Math.min(max, Math.max(min, Math.round(km)))
+  const clamp = (goal: number) => Math.min(max, Math.max(min, Math.round(goal)))
   const getGoal = async (): Promise<number> => (await db.programSettings.get(key))?.value ?? start
   return {
     list: (): Promise<T[]> => table.toArray(),
     getGoal,
-    setGoal: async (km: number): Promise<void> => {
-      await db.programSettings.put({ key, value: clamp(km) })
+    setGoal: async (goal: number): Promise<void> => {
+      await db.programSettings.put({ key, value: clamp(goal) })
     },
-    stepGoal: (km: number, dir: -1 | 1): number => clamp(km + dir * ((dir === 1 ? km >= fine : km > fine) ? big : small)),
+    stepGoal: (goal: number, dir: -1 | 1): number => clamp(goal + dir * ((dir === 1 ? goal >= fine : goal > fine) ? big : small)),
     add: async (input: OutingInput<T>): Promise<string> => {
-      const id = crypto.randomUUID()
+      const id = newId()
       await db.transaction('rw', table, db.programSettings, async () => {
         await table.add({ ...input, id, [copy]: await getGoal() } as unknown as T)
       })

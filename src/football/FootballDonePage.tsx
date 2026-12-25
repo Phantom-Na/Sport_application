@@ -29,7 +29,7 @@ const gainLines = ({ match, weeklyGoal }: Football, { counted, weekBonus }: Foot
 ]
 
 const notCounted = ({ match }: Football) =>
-  `Une séance est déjà comptée ce jour-là : celle-ci ne rapporte pas les 100${NBSP}XP${match ? ', mais tes buts et tes passes comptent.' : '.'}`
+  `Une séance est déjà comptée ce jour-là : celle-ci ne rapporte pas les 100${NBSP}XP${match?.goals || match?.assists ? ', mais tes buts et tes passes comptent.' : '.'}`
 
 /** Bilan d'un match ou d'un entraînement. `nouveau` : il vient d'être noté, avec la fête d'un nouvel échelon. */
 export function FootballDonePage({ params }: { params: URLSearchParams }) {

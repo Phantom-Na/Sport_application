@@ -77,6 +77,25 @@ for (const width of [320, 390]) {
     }
   })
 
+  test(`à ${width} px, le nom de la division en cours tient sur une ligne avec son numéro`, async ({ page }) => {
+    for (const [football, name] of [
+      [[], 'Départemental 3'],
+      [[training('o1', '2026-11-25'), training('o2', '2026-11-26'), training('o3', '2026-12-01')], 'Départemental 2'],
+      [days(9), 'Départemental 1'],
+    ] as const) {
+      await open(page, width, { football: [...football] }, '#/programme/echelon?sport=football')
+      const row = page.locator('.journey > li.current')
+      await expect(row).toContainText(name.replace(' ', '\u00a0'))
+      const lines = await row.locator('.journey-text > span').first().evaluate((el) => {
+        const all = document.createRange()
+        all.selectNodeContents(el)
+        return new Set([...all.getClientRects()].map((r) => Math.round(r.bottom / 12))).size
+      })
+      expect(lines, name).toBe(1)
+      expect(await defects(page), name).toEqual(NONE)
+    }
+  })
+
   test(`à ${width} px, la fête des divisions au nom long tient dans l’écran`, async ({ page }) => {
     // Tout juste 400 XP, puis tout juste 22 000 : « Départemental 2 » et « Ligue des champions ».
     for (const [football, name] of [
