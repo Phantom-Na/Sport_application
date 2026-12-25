@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
+import { RunDonePage } from '../running/RunDonePage'
+import { RunFormPage } from '../running/RunFormPage'
 import { CustomExercisePage } from './CustomExercisePage'
 import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
@@ -31,6 +33,8 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
   if (path === ROUTES.customExercise) return <CustomExercisePage params={params} />
   if (path === ROUTES.strength) return <StrengthPage />
+  if (path === ROUTES.runForm) return <RunFormPage key={query} params={params} />
+  if (path === ROUTES.runDone) return <RunDonePage key={query} params={params} />
   if (path === ROUTES.rank) return <JourneyPage sport={params.get('sport') === 'course' ? 'course' : 'musculation'} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />

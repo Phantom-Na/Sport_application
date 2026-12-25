@@ -350,6 +350,25 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
   --accent: var(--run-text); --accent-contrast: var(--on-run); --accent-text: var(--run-text); --bar: var(--run-bar);
 }
 .hub-chevron { font-size: 30px; font-weight: 700; line-height: 1; color: var(--accent-text); }
+/* Course à pied : saisie et bilan. */
+.unit-field { position: relative; }
+.unit-field input { min-height: 58px; padding-right: 48px; font-family: var(--display); font-weight: 700; font-size: 26px; }
+.unit-field span { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--muted); font-weight: 600; font-size: 15px; pointer-events: none; }
+.duration { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.duration .unit-field input { padding-left: 10px; padding-right: 40px; }
+.duration .unit-field span { right: 10px; font-size: 14px; }
+.group-label { margin: 16px 0 6px; color: var(--muted); font-size: 0.9rem; }
+.pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--run-bg); color: var(--run-text); font-weight: 600; }
+.pace strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
+.feelings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.feelings button { padding: 0 4px; background: var(--surface); }
+.feelings button[aria-pressed='true'] { background: var(--run-bg); color: var(--run-text); border-color: var(--run-bar); }
+.run-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.run-stats > span { display: flex; flex-direction: column; min-width: 0; }
+.run-stats strong { font-family: var(--display); font-size: clamp(19px, 6vw, 24px); line-height: 1.2; }
+.run-week { margin: 0; font-weight: 600; color: var(--muted); }
+.run-week strong { font-family: var(--display); font-size: 26px; line-height: 1.15; color: var(--text); white-space: nowrap; }
+.run-week + .bar { margin: 8px 0 10px; }
 /* Sport : une tuile par sport, à sa couleur. */
 .sport-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 16px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
 .sport-top { display: flex; align-items: center; gap: 12px; }
