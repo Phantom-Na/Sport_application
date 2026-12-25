@@ -86,12 +86,14 @@ for (const width of [320, 390]) {
       await open(page, width, { football: [...football] }, '#/programme/echelon?sport=football')
       const row = page.locator('.journey > li.current')
       await expect(row).toContainText(name.replace(' ', '\u00a0'))
-      const lines = await row.locator('.journey-text > span').first().evaluate((el) => {
+      // Entre le bas du numéro et celui du nom : quelques pixels sur la même ligne, une vingtaine s'il passe dessous.
+      const drop = await row.locator('.journey-text > span').first().evaluate((el) => {
         const all = document.createRange()
         all.selectNodeContents(el)
-        return new Set([...all.getClientRects()].map((r) => Math.round(r.bottom / 12))).size
+        const bottoms = [...all.getClientRects()].map((r) => r.bottom)
+        return Math.max(...bottoms) - Math.min(...bottoms)
       })
-      expect(lines, name).toBe(1)
+      expect(drop, name).toBeLessThan(8)
       expect(await defects(page), name).toEqual(NONE)
     }
   })
