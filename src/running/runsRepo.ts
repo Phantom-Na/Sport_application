@@ -1,49 +1,57 @@
+import type { Table } from 'dexie'
 import { db } from '../db/db'
-import type { Run } from '../db/types'
+import type { ProgramSetting, Run } from '../db/types'
 
-export const DEFAULT_RUN_GOAL = 10
-const MIN_GOAL = 1
-const MAX_GOAL = 150
-/** Au-delà, l'objectif avance de 5 km en 5 km : 40 km ne demandent pas trente touchers. */
-const FINE_GOAL = 20
-const clampGoal = (km: number) => Math.min(MAX_GOAL, Math.max(MIN_GOAL, Math.round(km)))
+/** Ce que l'on saisit d'une sortie. */
+export type OutingInput<T extends Run> = Omit<T, 'id' | 'weeklyGoalKm'>
+export type RunInput = OutingInput<Run>
 
-/** Ce que l'on saisit d'une course. */
-export type RunInput = Omit<Run, 'id' | 'weeklyGoalKm'>
-
-export async function listRuns(): Promise<Run[]> {
-  return db.runs.toArray()
+interface Goals {
+  start: number
+  min: number
+  max: number
+  /** Le pas de l'objectif, plus grand au-delà de `fine` : 40 km de course ne demandent pas trente touchers. */
+  fine: number
+  small: number
+  big: number
 }
 
-export async function getRunGoal(): Promise<number> {
-  return (await db.programSettings.get('weeklyRunKm'))?.value ?? DEFAULT_RUN_GOAL
+/** Les sorties d'un sport et son objectif de kilomètres par semaine. */
+export function outingRepo<T extends Run>(rows: Table, key: ProgramSetting['key'], { start, min, max, fine, small, big }: Goals) {
+  const table = rows as Table<T, string>
+  const clamp = (km: number) => Math.min(max, Math.max(min, Math.round(km)))
+  const getGoal = async (): Promise<number> => (await db.programSettings.get(key))?.value ?? start
+  return {
+    list: (): Promise<T[]> => table.toArray(),
+    getGoal,
+    setGoal: async (km: number): Promise<void> => {
+      await db.programSettings.put({ key, value: clamp(km) })
+    },
+    stepGoal: (km: number, dir: -1 | 1): number => clamp(km + dir * ((dir === 1 ? km >= fine : km > fine) ? big : small)),
+    add: async (input: OutingInput<T>): Promise<string> => {
+      const id = crypto.randomUUID()
+      await db.transaction('rw', table, db.programSettings, async () => {
+        await table.add({ ...input, id, weeklyGoalKm: await getGoal() } as T)
+      })
+      return id
+    },
+    /** Remplace ce qui a été saisi ; l'objectif copié à la création ne bouge pas. Sans effet si la sortie n'existe plus. */
+    update: async (id: string, input: OutingInput<T>): Promise<void> => {
+      await db.transaction('rw', table, async () => {
+        const old = await table.get(id)
+        if (old) await table.put({ ...input, id, weeklyGoalKm: old.weeklyGoalKm } as T)
+      })
+    },
+    remove: (id: string): Promise<void> => table.delete(id),
+  }
 }
 
-export async function setRunGoal(km: number): Promise<void> {
-  await db.programSettings.put({ key: 'weeklyRunKm', value: clampGoal(km) })
-}
-
-export function stepRunGoal(km: number, dir: -1 | 1): number {
-  const coarse = dir === 1 ? km >= FINE_GOAL : km > FINE_GOAL
-  return clampGoal(km + dir * (coarse ? 5 : 1))
-}
-
-export async function addRun(input: RunInput): Promise<string> {
-  const id = crypto.randomUUID()
-  await db.transaction('rw', db.runs, db.programSettings, async () => {
-    await db.runs.add({ ...input, id, weeklyGoalKm: await getRunGoal() })
-  })
-  return id
-}
-
-/** Remplace ce qui a été saisi ; l'objectif copié à la création ne bouge pas. Sans effet si la course n'existe plus. */
-export async function updateRun(id: string, input: RunInput): Promise<void> {
-  await db.transaction('rw', db.runs, async () => {
-    const run = await db.runs.get(id)
-    if (run) await db.runs.put({ ...input, id, weeklyGoalKm: run.weeklyGoalKm })
-  })
-}
-
-export async function deleteRun(id: string): Promise<void> {
-  await db.runs.delete(id)
-}
+export const {
+  list: listRuns,
+  getGoal: getRunGoal,
+  setGoal: setRunGoal,
+  stepGoal: stepRunGoal,
+  add: addRun,
+  update: updateRun,
+  remove: deleteRun,
+} = outingRepo<Run>(db.runs, 'weeklyRunKm', { start: 10, min: 1, max: 150, fine: 20, small: 1, big: 5 })

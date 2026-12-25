@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import type { CustomExercise, ProgramSession, Run, Workout } from '../db/types'
+import { getRideGoal, listRides } from '../cycling/ridesRepo'
+import type { CustomExercise, ProgramSession, Ride, Run, Workout } from '../db/types'
 import { getRunGoal, listRuns } from '../running/runsRepo'
 import { getWeeklyGoal, listSessions } from './programRepo'
 
@@ -12,9 +13,12 @@ export interface ProgramData {
   runs: Run[]
   /** Objectif de la semaine de course, en kilomètres. */
   runGoal: number
+  rides: Ride[]
+  /** Objectif de la semaine de vélo, en kilomètres. */
+  rideGoal: number
 }
 
-/** Programme, séances, courses et objectifs, tenus à jour ; `undefined` pendant le chargement. */
+/** Programme, séances, courses, sorties à vélo et objectifs, tenus à jour ; `undefined` pendant le chargement. */
 export function useProgramData(): ProgramData | undefined {
   return useLiveQuery(async () => {
     const sessions = await listSessions()
@@ -23,7 +27,9 @@ export function useProgramData(): ProgramData | undefined {
     const customExercises = await db.customExercises.toArray()
     const runs = await listRuns()
     const runGoal = await getRunGoal()
-    return { sessions, workouts, goal, customExercises, runs, runGoal }
+    const rides = await listRides()
+    const rideGoal = await getRideGoal()
+    return { sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal }
   }, [])
 }
 

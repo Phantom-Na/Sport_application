@@ -246,9 +246,9 @@ export interface Workout {
   warmUp?: WorkoutMove[]
   stretches?: WorkoutMove[]
 }
-/** Objectifs de la semaine : séances de musculation, kilomètres de course. */
+/** Objectifs de la semaine : séances de musculation, kilomètres de course et de vélo. */
 export interface ProgramSetting {
-  key: 'weeklyGoal' | 'weeklyRunKm'
+  key: 'weeklyGoal' | 'weeklyRunKm' | 'weeklyRideKm'
   value: number
 }
 export type RunFeeling = 'facile' | 'normal' | 'dur'
@@ -263,6 +263,11 @@ export interface Run {
   feeling?: RunFeeling
   /** Copie de l'objectif de la semaine au moment où la course est notée. */
   weeklyGoalKm: number
+}
+/** Sortie à vélo, notée comme une course. */
+export interface Ride extends Run {
+  /** Mètres grimpés (dénivelé positif), s'il y en a. */
+  climb?: number
 }
 /** Exercice créé par l'utilisateur (identifiant `perso:<uuid>`). */
 export interface CustomExercise {
