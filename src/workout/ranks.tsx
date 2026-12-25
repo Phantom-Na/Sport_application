@@ -2,7 +2,7 @@ import { Crest } from '../football/Crest'
 import { Planet } from './Planet'
 import { PLANETS } from './progress'
 
-export type Sport = 'musculation' | 'course' | 'football'
+export type Sport = 'musculation' | 'course' | 'natation' | 'football'
 
 /** Les échelons de la course à pied, du plus lent au plus rapide. */
 const ANIMALS = [
@@ -18,6 +18,22 @@ const ANIMALS = [
   ['Cheval', '🐎'],
   ['Lièvre', '🐇'],
   ['Guépard', '🐆'],
+] as const
+
+/** Les échelons de la natation : des animaux marins, de la crevette à la baleine. */
+const SEA_ANIMALS = [
+  ['Crevette', '🦐'],
+  ['Poisson-clown', '🐠'],
+  ['Crabe', '🦀'],
+  ['Poisson-globe', '🐡'],
+  ['Homard', '🦞'],
+  ['Pieuvre', '🐙'],
+  ['Manchot', '🐧'],
+  ['Tortue de mer', '🐢'],
+  ['Phoque', '🦭'],
+  ['Dauphin', '🐬'],
+  ['Requin', '🦈'],
+  ['Baleine', '🐋'],
 ] as const
 
 /** Les échelons du football : les divisions françaises, et leur écusson. */
@@ -40,14 +56,18 @@ const DIVISIONS = [
 export const RANK_NAMES: Record<Sport, readonly string[]> = {
   musculation: PLANETS,
   course: ANIMALS.map(([name]) => name),
+  natation: SEA_ANIMALS.map(([name]) => name),
   football: DIVISIONS.map(([name]) => name),
 }
 
-/** Dessin d'un échelon : une planète, un animal dans son rond vert, ou un écusson. `size` : diamètre en pixels. */
+/** Le sport d'une adresse (`?sport=`) ; la musculation si elle n'en dit rien. */
+export const sportOf = (param: string | null): Sport => (Object.keys(RANK_NAMES) as Sport[]).find((sport) => sport === param) ?? 'musculation'
+
+/** Dessin d'un échelon : une planète, un animal dans son rond, ou un écusson. `size` : diamètre en pixels. */
 export function RankIcon({ sport, rank, size, dim = false }: { sport: Sport; rank: number; size: number; dim?: boolean }) {
   if (sport === 'musculation') return <Planet name={PLANETS[rank]} size={size} dim={dim} />
   if (sport === 'football') return <Crest name={DIVISIONS[rank][0]} badge={DIVISIONS[rank][1]} size={size} dim={dim} />
-  const [name, emoji] = ANIMALS[rank]
+  const [name, emoji] = (sport === 'natation' ? SEA_ANIMALS : ANIMALS)[rank]
   return (
     <span className={dim ? 'animal dim' : 'animal'} data-rank={name} style={{ width: size, height: size, fontSize: Math.round(size * 0.58) }} aria-hidden="true">
       {emoji}

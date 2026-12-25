@@ -31,6 +31,64 @@ export const startOf = (r: Pick<Run, 'date' | 'time'>) => new Date(`${r.date}T${
 export const runsInOrder = <T extends Outing>(runs: T[]): T[] =>
   [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
 
+/** Ce que la course et la natation récompensent, chacune à ses distances. */
+interface KmSport<T, K extends string> {
+  /** En dessous, une sortie est gardée mais ne rapporte pas les 100 XP. */
+  minMeters: number
+  kinds: readonly K[]
+  /** Les sortes de records qui se battent vers le bas : un temps, une allure. */
+  lower: readonly K[]
+  marksOf: (outing: T) => Bests<K>
+}
+
+export interface KmGain<K extends string = string> {
+  counted: boolean
+  weekBonus: boolean
+  records: Beaten<K>[]
+  xp: number
+}
+
+/** Records, expérience et bonus de la semaine d'un sport qui compte ses kilomètres. */
+export function kmXp<T extends Outing & Pick<Run, 'meters' | 'weeklyGoalKm'>, K extends string>({ minMeters, kinds, lower, marksOf }: KmSport<T, K>) {
+  /** Ce que chaque sortie rapporte, dans l'ordre des départs. */
+  const gains = (outings: T[]): Map<string, KmGain<K>> => {
+    const all = new Map<string, KmGain<K>>()
+    const best: Bests<K> = {}
+    const countedDays = new Set<string>()
+    const weeks = new Map<string, number>()
+    const bonusWeeks = new Set<string>()
+    for (const o of runsInOrder(outings)) {
+      const counted = o.meters >= minMeters && !countedDays.has(o.date)
+      if (counted) countedDays.add(o.date)
+      const week = weekStartKey(o.date)
+      const meters = (weeks.get(week) ?? 0) + o.meters
+      weeks.set(week, meters)
+      const weekBonus = meters >= o.weeklyGoalKm * 1000 && !bonusWeeks.has(week)
+      if (weekBonus) bonusWeeks.add(week)
+      const records = improve(best, marksOf(o), kinds, lower)
+      const xp = (counted ? SESSION_XP : 0) + (weekBonus ? WEEK_XP : 0) + RECORD_XP * records.length
+      all.set(o.id, { counted, weekBonus, records, xp })
+    }
+    return all
+  }
+  return {
+    gains,
+    best: (outings: T[]) => recordsOf(outings, kinds, marksOf, lower).best,
+    /** L'expérience et l'échelon de ce sport, à part de ceux des autres. */
+    progress: (outings: T[]): Climb & { gains: Map<string, KmGain<K>>; records: number } => {
+      const all = gains(outings)
+      const steps = runsInOrder(outings).map((o) => ({ at: startOf(o).toISOString(), xp: all.get(o.id)!.xp }))
+      return { ...climb(steps), gains: all, records: [...all.values()].reduce((n, g) => n + g.records.length, 0) }
+    },
+    /** Le bonus de la semaine du jour donné a-t-il été gagné ? */
+    weekBonus: (outings: T[], dateKey: string): boolean => {
+      const week = weekStartKey(dateKey)
+      const all = gains(outings)
+      return outings.some((o) => weekStartKey(o.date) === week && all.get(o.id)!.weekBonus)
+    },
+  }
+}
+
 /** Ce qu'une course vaut : sa distance, et son temps moyen sur 5 et 10 km si elle est assez longue. */
 function marksOf(r: Run): Bests<RunRecordKind> {
   const marks: Bests<RunRecordKind> = {}
@@ -38,50 +96,15 @@ function marksOf(r: Run): Bests<RunRecordKind> {
   return { ...marks, distance: r.meters }
 }
 
-const KINDS: RunRecordKind[] = ['5km', '10km', 'distance']
-/** Un temps se bat vers le bas. */
-const TIMES: RunRecordKind[] = ['5km', '10km']
+export type RunGain = KmGain<RunRecordKind>
+export const { gains: runGains, best: bestOf, progress: runProgress, weekBonus } = kmXp<Run, RunRecordKind>({
+  minMeters: MIN_COUNTED_METERS,
+  kinds: ['5km', '10km', 'distance'],
+  lower: ['5km', '10km'],
+  marksOf,
+})
 
-export const bestOf = (runs: Run[]) => recordsOf(runs, KINDS, marksOf, TIMES).best
-
-export interface RunGain {
-  runId: string
-  counted: boolean
-  weekBonus: boolean
-  records: Beaten<RunRecordKind>[]
-  xp: number
-}
-
-/** Ce que chaque course rapporte, dans l'ordre des départs. */
-export function runGains(runs: Run[]): Map<string, RunGain> {
-  const gains = new Map<string, RunGain>()
-  const best: Bests<RunRecordKind> = {}
-  const countedDays = new Set<string>()
-  const weeks = new Map<string, number>()
-  const bonusWeeks = new Set<string>()
-  for (const r of runsInOrder(runs)) {
-    const counted = r.meters >= MIN_COUNTED_METERS && !countedDays.has(r.date)
-    if (counted) countedDays.add(r.date)
-    const week = weekStartKey(r.date)
-    const meters = (weeks.get(week) ?? 0) + r.meters
-    weeks.set(week, meters)
-    const weekBonus = meters >= r.weeklyGoalKm * 1000 && !bonusWeeks.has(week)
-    if (weekBonus) bonusWeeks.add(week)
-    const records = improve(best, marksOf(r), KINDS, TIMES)
-    const xp = (counted ? SESSION_XP : 0) + (weekBonus ? WEEK_XP : 0) + RECORD_XP * records.length
-    gains.set(r.id, { runId: r.id, counted, weekBonus, records, xp })
-  }
-  return gains
-}
-
-/** L'expérience et l'échelon de la course, à part de ceux de la musculation. */
-export function runProgress(runs: Run[]): Climb & { gains: Map<string, RunGain>; records: number } {
-  const gains = runGains(runs)
-  const steps = runsInOrder(runs).map((r) => ({ at: startOf(r).toISOString(), xp: gains.get(r.id)!.xp }))
-  return { ...climb(steps), gains, records: [...gains.values()].reduce((n, g) => n + g.records.length, 0) }
-}
-
-/** Mètres courus dans la semaine (lundi–dimanche) du jour donné. */
+/** Mètres faits dans la semaine (lundi–dimanche) du jour donné. */
 export function weekMeters(runs: Run[], dateKey: string): number {
   const week = weekStartKey(dateKey)
   return runs.reduce((sum, r) => (weekStartKey(r.date) === week ? sum + r.meters : sum), 0)
@@ -94,13 +117,6 @@ export function lastWeeks(runs: Run[], today: string, count = 8): { monday: stri
     const monday = addDays(current, 7 * (i - count + 1))
     return { monday, meters: weekMeters(runs, monday) }
   })
-}
-
-/** Le bonus de la semaine du jour donné a-t-il été gagné ? */
-export function weekBonus(runs: Run[], dateKey: string): boolean {
-  const week = weekStartKey(dateKey)
-  const gains = runGains(runs)
-  return runs.some((r) => weekStartKey(r.date) === week && gains.get(r.id)?.weekBonus)
 }
 
 /** Pourquoi une course ne peut pas être enregistrée, ou `null`. */

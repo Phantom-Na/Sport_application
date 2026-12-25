@@ -37,6 +37,9 @@ test('ligne du bonus', () => {
   expect(plain(bonusLine(13200, 15, false))).toBe('Encore 1,8 km pour le bonus de la semaine (+100 XP)')
   expect(plain(bonusLine(15000, 15, true))).toBe('Bonus de la semaine gagné (+100 XP)')
   // Objectif baissé après coup : la prochaine course déclenchera le bonus.
+  // En natation : des mètres sous un kilomètre, et des mètres impairs qui s'accordent avec ce qui est fait.
+  expect(plain(bonusLine(3305, 4, false, { next: 'séance', format: (m) => `${m} m` }))).toBe('Encore 700 m pour le bonus de la semaine (+100 XP)')
+  expect(plain(bonusLine(4000, 3, false, { next: 'séance' }))).toBe('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance')
   expect(plain(bonusLine(15000, 12, false))).toBe('Le bonus de la semaine (+100 XP) viendra avec ta prochaine course')
 })
 

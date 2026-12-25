@@ -70,14 +70,14 @@ test('tuile Vélo : le sommet en cours, la semaine et la dernière sortie', asyn
   await waitFor(() => expect(plain(tile)).toMatch(/Dernière sortie : 20 km$/))
 })
 
-test('tuile Natation : la traversée en cours, la semaine et la dernière séance', async () => {
+test('tuile Natation : l’échelon, la semaine et la dernière séance', async () => {
   home()
   const tile = await screen.findByRole('link', { name: /^Natation/ })
   expect(tile).toHaveAttribute('href', '#/programme/natation')
-  expect(plain(tile)).toBe('Natation Alcatraz · 0 / 2,5 km›0 / 3 km cette semaineNote ta première séance')
+  expect(plain(tile)).toBe('Natation Crevette · 0 XP🦐›0 / 3 km cette semaineNote ta première séance')
   await db.swims.bulkAdd([swim(8, 1500, 1980), swim(10, 1800, 2304)])
-  await waitFor(() => expect(plain(tile)).toBe('Natation Dardanelles · 0,8 / 4,5 km›3,3 / 3 km cette semaineDernière séance : 1 800 m à 2:08 /100 m'))
-  expect(tile.querySelector('[data-crossing="Dardanelles"]')).not.toBeNull()
+  await waitFor(() => expect(plain(tile)).toBe('Natation Crevette · 320 XP🦐›3,3 / 3 km cette semaineDernière séance : 1 800 m à 2:08 /100 m'))
+  expect(tile.querySelector('[data-rank="Crevette"]')).not.toBeNull()
 })
 
 test('tuile Football : la division, les jours joués et la dernière séance', async () => {

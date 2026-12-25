@@ -22,61 +22,66 @@ const open = async (swims: Swim[], query: string) => {
   return screen.findByRole('heading', { level: 1 })
 }
 
-test('juste enregistrée : les chiffres, la traversée, les records et la semaine, sans XP', async () => {
-  await db.programSettings.put({ key: 'weeklySwimKm', value: 4 })
+test('juste enregistrée : les chiffres, l’expérience ligne par ligne, les records, l’échelon et la semaine', async () => {
   const swims = [swim(12, 2000, 2600), swim(22, 1500, 1980), swim(24, 1800, 2304, { id: 'n', feeling: 'normal' })]
   expect(await open(swims, 'id=n&nouveau=1&retour=%2Faujourdhui')).toHaveTextContent('Séance enregistrée')
   expect(plain(screen.getByRole('group', { name: 'Ta séance' }))).toBe('1 800m38:24durée2:08aux 100 m')
   expect(screen.getByText('Ressenti : normal')).toBeInTheDocument()
-  // 5 300 − 2 500 = 2 800 m sur les Dardanelles.
-  expect(region('Ta traversée')).toContain('Tu traverses · 2 sur 12DardanellesEncore 1,7 km')
-  expect(screen.getByRole('img', { name: '2,8 km nagés sur 4,5 km' })).toBeInTheDocument()
+  expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+210 XPSéance terminée+1001 record battu+10Objectif de la semaine : 3 km+100')
   expect(within(screen.getByRole('list', { name: 'Records battus' })).getAllByRole('listitem').map(plain)).toEqual(['Plus rapide2:08 /100 mavant : 2:10 /100 m'])
-  expect(region('Ta semaine')).toContain('3,3 km sur 4 cette semaine')
-  expect(region('Ta semaine')).toContain('Encore 700 m pour ton objectif')
-  expect(document.body.textContent).not.toMatch(/XP/)
-  expect(screen.queryByRole('dialog')).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
-  expect(location.hash).toBe('#/aujourdhui')
+  expect(document.body).toHaveTextContent('Ton échelon · 2 sur 12Poisson-clown410 XP · encore 590 XP avant Crabe')
+  expect(region('Ta semaine')).toBe('3,3 km sur 3 cette semaineBonus de la semaine gagné (+100 XP)')
+  // On ne parle plus de traversées.
+  expect(document.body.textContent).not.toMatch(/travers/i)
 })
 
-test('une traversée finie : la fête, une seule fois, puis la suivante', async () => {
-  await open([swim(20, 1500, 1980), swim(24, 1800, 2304, { id: 'n' })], 'id=n&nouveau=1')
-  const party = screen.getByRole('dialog', { name: 'Traversée réussie !' })
-  expect(plain(party)).toContain('Alcatraz2,5 km · 1 traversée sur 12Tu l’as nagée en 2 séances.Prochaine traversée : Dardanelles, 4,5 km.')
-  await userEvent.click(within(party).getByRole('button', { name: 'Continuer' }))
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(region('Ta traversée')).toContain('Dardanelles')
-  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
-  await screen.findByRole('heading', { level: 1, name: 'Natation' })
-  history.back()
-  expect(await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })).toBeInTheDocument()
-  expect(screen.queryByRole('dialog')).toBeNull()
+test('objectif pas encore atteint : ce qui manque, en mètres sous un kilomètre', async () => {
+  await db.programSettings.put({ key: 'weeklySwimKm', value: 4 })
+  await open([swim(22, 1500, 1980, { weeklyGoalKm: 4 }), swim(24, 1800, 2304, { id: 'n', weeklyGoalKm: 4 })], 'id=n')
+  expect(region('Ta semaine')).toBe('3,3 km sur 4 cette semaineEncore 700 m pour le bonus de la semaine (+100 XP)')
 })
 
-test('un bilan sans fête n’en gagne pas une plus tard, quand une autre séance finit la traversée', async () => {
-  await open([swim(22, 1600, 2100, { id: 'a' })], 'id=a&nouveau=1')
-  expect(screen.queryByRole('dialog')).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
-  await screen.findByRole('heading', { level: 1, name: 'Natation' })
-  await db.swims.add(swim(24, 1000, 1300))
-  history.back()
-  await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })
-  await waitFor(() => expect(region('Ta traversée')).toContain('Dardanelles'))
-  expect(screen.queryByRole('dialog')).toBeNull()
+test('trop courte, ou deuxième du jour : la phrase qui dit pourquoi les 100 XP manquent', async () => {
+  await open([swim(22, 1500, 1980, { time: '08:00' }), swim(22, 1000, 1400, { id: 'b' }), swim(24, 150, 200, { id: 'c' })], 'id=b')
+  expect(region('Expérience gagnée')).toBe('Gagné le 22 décembre+0 XPUne séance est déjà comptée ce jour-là : celle-ci compte pour tes kilomètres et tes records, mais pas pour les 100 XP.')
+  location.hash = '#/programme/natation/fin?id=c'
+  await waitFor(() => expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+0 XPLes 100 XP viennent à partir de 200 m : celle-ci compte pour tes kilomètres.'))
 })
 
-test('deux traversées d’un coup', async () => {
-  await open([swim(24, 7000, 9000, { id: 'n' })], 'id=n&nouveau=1')
-  expect(plain(screen.getByRole('dialog', { name: '2 traversées réussies !' }))).toContain('Dardanelles4,5 km · 2 traversées sur 12Tu l’as nagée en une séance.')
-})
+describe('nouvel échelon', () => {
+  const before = [swim(8, 800, 1040), swim(9, 800, 1040), swim(10, 800, 1040)]
 
-test('les douze finies : plus rien à traverser, et pas de treizième', async () => {
-  const swims = Array.from({ length: 10 }, (_, i) => swim(i + 1, 30_000, 36_000, i === 9 ? { id: 'n' } : {}))
-  await open(swims, 'id=n&nouveau=1')
-  expect(plain(screen.getByRole('dialog', { name: 'Traversée réussie !' }))).toContain('Lac Léman70 km · 12 traversées sur 12')
-  expect(screen.getByRole('dialog').textContent).toContain('C’est la plus longue de toutes. Bravo !')
-  expect(region('Ta traversée')).toContain('Les 12 traversées sont faites')
+  test('la fête, une seule fois, puis « Terminer »', async () => {
+    await open([...before, swim(24, 1800, 2304, { id: 'n' })], 'id=n&nouveau=1&retour=%2Fprogramme%2Fnatation')
+    const party = screen.getByRole('dialog', { name: 'Nouvel échelon !' })
+    expect(plain(party)).toContain('Poisson-clownÉchelon 2 sur 12Tu as passé le cap des 400 XP.Prochain échelon : Crabe, dans 580 XP.')
+    expect(party.querySelectorAll('[data-rank="Crevette"]')).toHaveLength(1)
+    await userEvent.click(within(party).getByRole('button', { name: 'Continuer' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+    await screen.findByRole('heading', { level: 1, name: 'Natation' })
+    history.back()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('un bilan sans fête n’en gagne pas une plus tard, quand une autre séance fait changer d’échelon', async () => {
+    await open([...before.slice(0, 2), swim(22, 800, 1040, { id: 'a' })], 'id=a&nouveau=1')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+    await screen.findByRole('heading', { level: 1, name: 'Natation' })
+    await db.swims.add(swim(24, 800, 1040))
+    history.back()
+    await screen.findByRole('heading', { level: 1, name: 'Séance enregistrée' })
+    await waitFor(() => expect(document.body).toHaveTextContent('Poisson-clown'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('pas pour une séance de plus dans le même échelon', async () => {
+    await open([...before, swim(17, 800, 1040), swim(24, 800, 1040, { id: 'n' })], 'id=n&nouveau=1')
+    expect(document.body).toHaveTextContent('Poisson-clown')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
 })
 
 test('séance ancienne : le jour, sans fête, et « Modifier »', async () => {

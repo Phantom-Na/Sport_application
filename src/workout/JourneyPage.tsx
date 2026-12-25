@@ -8,6 +8,7 @@ import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { footballProgress } from '../football/football'
 import { runProgress } from '../running/runs'
+import { swimProgress } from '../swimming/swims'
 import { NBSP } from '../lib/text'
 
 /** Les planètes grandissent d'un échelon à l'autre ; les animaux et les écussons ont tous la même taille. */
@@ -17,7 +18,7 @@ const SAME_SIZE = 46
 type Total = { value: number; one: string; many: string }
 const records = (value: number): Total => ({ value, one: 'record', many: 'records' })
 
-/** Ce que chaque sport compte : une séance finie, une course ou un match noté. */
+/** Ce que chaque sport compte : une séance finie ou notée, une course, un match. */
 const SPORTS: Record<Sport, { theme?: string; back: string; from: string; climb: (data: ProgramData) => Climb & { totals: Total[] } }> = {
   musculation: {
     back: ROUTES.strength,
@@ -34,6 +35,15 @@ const SPORTS: Record<Sport, { theme?: string; back: string; from: string; climb:
     climb: ({ runs }) => {
       const p = runProgress(runs)
       return { ...p, totals: [{ value: runs.length, one: 'course', many: 'courses' }, records(p.records)] }
+    },
+  },
+  natation: {
+    theme: 'swim-theme',
+    back: ROUTES.swimming,
+    from: `${ROUTES.rank}?sport=natation`,
+    climb: ({ swims }) => {
+      const p = swimProgress(swims)
+      return { ...p, totals: [{ value: swims.length, one: 'séance', many: 'séances' }, records(p.records)] }
     },
   },
   football: {

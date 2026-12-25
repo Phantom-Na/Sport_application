@@ -1,20 +1,24 @@
 import { ROUTES } from '../app/router'
-import { formatDuration, goalLine } from '../running/format'
+import { formatDuration } from '../running/format'
 import { BeatenRecords, OutingDone, kmWeekOf, useOuting } from '../running/OutingDone'
-import { fmt } from '../workout/format'
-import { SWIM_RECORD_NAMES, formatLeft, formatSwimRecord } from './format'
-import { NewCrossing } from './NewCrossing'
-import { CrossingCard } from './Strait'
-import { crossing, paceOf100, swimRecords } from './swims'
+import { KmXpCard } from '../running/XpCard'
+import { fmt, formatMeters } from '../workout/format'
+import { NewRank } from '../workout/NewRank'
+import { rankOf } from '../workout/progress'
+import { RankCard } from '../workout/RankCard'
+import { SWIM_RECORD_NAMES, formatSwimRecord, swimBonusLine } from './format'
+import { MIN_COUNTED_SWIM, paceOf100, swimProgress, swimWeekBonus } from './swims'
 
-/** Bilan d'une séance. `nouveau` : elle vient d'être notée, avec la fête d'une traversée finie. */
+/** Bilan d'une séance. `nouveau` : elle vient d'être notée, avec la fête d'un nouvel échelon. */
 export function SwimDonePage({ params }: { params: URLSearchParams }) {
   const done = useOuting(params, ROUTES.swimming, ({ swims, swimGoal }) => ({ outings: swims, goal: swimGoal }))
   if (!done) return <main className="page swim-theme" aria-busy="true" />
-  const { outing: swim, outings: swims, others } = done
+  const { outing: swim, outings: swims, others, isToday, day } = done
   const { meters, goalKm, week } = kmWeekOf(done)
-  const stages = crossing(swims)
-  const crossings = stages.reached - crossing(others).reached
+  const { totalXp, rank, gains } = swimProgress(swims)
+  const gain = gains.get(swim.id)!
+  const before = rankOf(swimProgress(others).totalXp)
+  const earned = swimWeekBonus(swims, swim.date)
   return (
     <OutingDone
       done={done}
@@ -26,11 +30,12 @@ export function SwimDonePage({ params }: { params: URLSearchParams }) {
         [formatDuration(swim.seconds), 'durée'],
         [formatDuration(paceOf100(swim)), 'aux 100 m'],
       ]}
-      week={{ ...week, won: meters >= goalKm * 1000, text: goalLine(meters, goalKm, formatLeft) }}
-      party={crossings > 0 && ((close) => <NewCrossing stages={stages} count={crossings} onClose={close} />)}
+      week={{ ...week, won: earned, text: swimBonusLine(meters, goalKm, earned) }}
+      party={rank > before && ((close) => <NewRank sport="natation" rank={rank} xp={totalXp} onClose={close} />)}
     >
-      <CrossingCard stages={stages} />
-      <BeatenRecords records={swimRecords(swims).beaten.get(swim.id)!} names={SWIM_RECORD_NAMES} format={formatSwimRecord} />
+      <KmXpCard title={isToday ? 'Gagné aujourd’hui' : `Gagné le ${day}`} outing={swim} gain={gain} one="séance" tooShort={swim.meters < MIN_COUNTED_SWIM && formatMeters(MIN_COUNTED_SWIM)} />
+      <BeatenRecords records={gain.records} names={SWIM_RECORD_NAMES} format={formatSwimRecord} />
+      <RankCard sport="natation" xp={totalXp} />
     </OutingDone>
   )
 }

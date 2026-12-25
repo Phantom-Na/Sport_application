@@ -1,10 +1,8 @@
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
-import { NBSP } from '../lib/text'
 import { useNow } from '../lib/useNow'
-import { fmt } from '../workout/format'
-import { RANK_NAMES, RankIcon } from '../workout/ranks'
+import { RankLink } from '../workout/RankLink'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
 import { BestList } from './BestList'
 import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord, kmWeek, runHref } from './format'
@@ -17,7 +15,6 @@ import { WeekCard } from './WeekCard'
 const RECORDS: RunRecordKind[] = ['5km', '10km', 'distance']
 
 function Running({ data: { runs, runGoal }, today }: { data: ProgramData; today: string }) {
-  const { totalXp, rank } = runProgress(runs)
   const best = bestOf(runs)
   const meters = weekMeters(runs, today)
   const earned = weekBonus(runs, today)
@@ -25,14 +22,7 @@ function Running({ data: { runs, runGoal }, today }: { data: ProgramData; today:
     <>
       <WeekCard week={kmWeek(meters, runGoal)} text={bonusLine(meters, runGoal, earned)} won={earned} step={stepRunGoal} onGoal={setRunGoal} />
       <a className="button-link primary" href={`#${ROUTES.runForm}`}>+ Noter une course</a>
-      <a className="hub-card run-rank" href={`#${ROUTES.rank}?sport=course`}>
-        <RankIcon sport="course" rank={rank} size={52} />
-        <span className="hub-text">
-          <strong>Échelon</strong>
-          <span>{`${RANK_NAMES.course[rank]} · ${rank + 1} sur ${RANK_NAMES.course.length} · ${fmt(totalXp)}${NBSP}XP`}</span>
-        </span>
-        <span className="hub-chevron" aria-hidden="true">›</span>
-      </a>
+      <RankLink sport="course" climb={runProgress(runs)} />
       {runs.length > 0 && (
         <>
           <h2>Kilomètres par semaine</h2>

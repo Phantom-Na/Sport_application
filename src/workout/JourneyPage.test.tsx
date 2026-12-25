@@ -5,6 +5,7 @@ import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
 import { run } from '../running/testRuns'
+import { swim } from '../swimming/testSwims'
 import { kg, w } from './testWorkouts'
 
 beforeEach(async () => {
@@ -94,6 +95,20 @@ describe('un échelon par sport', () => {
     expect(row('Escargot').getByText('Toi')).toBeInTheDocument()
     expect(screen.getByText(/^310\sXP · encore 90\sXP avant Tortue$/)).toBeInTheDocument()
     expect(document.querySelector('.planet')).toBeNull()
+  })
+
+  test('natation : douze animaux marins dans leur rond, ses séances et ses records, retour à sa page', async () => {
+    await db.swims.bulkAdd([swim(1, 1000, 1300), swim(2, 1500, 1890), swim(7, 800, 1100), swim(8, 800, 1100)])
+    open('sport=natation')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/natation')
+    const list = await screen.findByRole('list')
+    expect(within(list).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
+      '1 Crevette', '2 Poisson-clown', '3 Crabe', '4 Poisson-globe', '5 Homard', '6 Pieuvre',
+      '7 Manchot', '8 Tortue de mer', '9 Phoque', '10 Dauphin', '11 Requin', '12 Baleine',
+    ])
+    expect([...list.querySelectorAll('.animal')].map((a) => a.textContent)).toEqual(['🦐', '🐠', '🦀', '🐡', '🦞', '🐙', '🐧', '🐢', '🦭', '🐬', '🦈', '🐋'])
+    expect(row('Poisson-clown').getByText('Toi')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Totaux' }).textContent).toBe('420XP au total4séances2records')
   })
 
   test('football : douze divisions, ses matchs et ses entraînements, retour à sa page', async () => {

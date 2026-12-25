@@ -1,5 +1,7 @@
 # Natation et traversées — conception
 
+> **Échelons remplacés** (sections 2, 3 et la ligne « Traversées ») par `2026-12-25-natation-animaux-marins-design.md`.
+
 Date : 2026-12-25. L'utilisateur a demandé : « Prépare : Natation avec un programme type d'échelon de progression pour elle.
 Football et un autre ». Devant les maquettes (deux idées d'échelons par sport, les écrans, l'onglet Sport, le Journal), il a
 répondu : « Valide pour tout et le troisième je sais pas encore ». Ordre annoncé : la natation, puis le football. Le football
@@ -16,7 +18,7 @@ Maquettes (chiffres d'exemple) : dossier `2026-12-25-natation-traversees-maquett
 ## 2. Approches
 
 - **Vrais mètres nagés (choisi)** : comme les sommets du vélo, les distances s'additionnent, une traversée après l'autre.
-- Animaux marins avec de l'XP : trop proche de la course. Écarté par l'utilisateur.
+- Animaux marins avec de l'XP. Écarté ici par erreur : c'est ce que l'utilisateur voulait.
 
 ## 3. Traversées
 

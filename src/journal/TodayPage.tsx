@@ -17,6 +17,7 @@ import { RunTile } from '../running/RunTile'
 import { footballGains } from '../football/football'
 import { FootballTile } from '../football/FootballTile'
 import { SwimTile } from '../swimming/SwimTile'
+import { swimGains } from '../swimming/swims'
 import { DoneWorkoutTile, GoalReachedTile, NextWorkoutTile, RunningWorkoutTile } from '../workout/WorkoutTiles'
 import { computeProgress } from '../workout/progress'
 import { useProgramData } from '../workout/useProgramData'
@@ -106,6 +107,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs, rides: program.rides, swims: program.swims, football: program.football }) : []
   const gains = program && items.some((i) => i.kind === 'done-workout') ? computeProgress(program.workouts).gains : undefined
   const runXp = program && items.some((i) => i.kind === 'run') ? runGains(program.runs) : undefined
+  const swimXp = program && items.some((i) => i.kind === 'swim') ? swimGains(program.swims) : undefined
   const footballXp = program && items.some((i) => i.kind === 'football') ? footballGains(program.football) : undefined
 
   const line = (item: TimelineItem, day: string): ReactNode => {
@@ -177,7 +179,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
       case 'swim':
         return (
           <Line key={item.key} label={item.time}>
-            <SwimTile swim={item.swim} from={here} />
+            <SwimTile swim={item.swim} gain={swimXp?.get(item.swim.id)} from={here} />
           </Line>
         )
       case 'football':

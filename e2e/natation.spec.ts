@@ -4,14 +4,14 @@ import { NONE, count, defects, note, open } from './sport'
 test.use({ timezoneId: 'Europe/Paris', locale: 'fr-FR', hasTouch: true })
 
 const swim = (id: string, date: string, meters: number, seconds: number, more = {}) => ({ id, date, time: '12:15', meters, seconds, weeklyGoalKm: 4, ...more })
-/** Des nombres longs : cinq chiffres de mètres, plusieurs heures, et déjà sept traversées. */
+/** Des nombres longs : cinq chiffres de mètres, plusieurs heures. */
 const SWIMS = [
   swim('a', '2026-11-04', 21_250, 28_799), swim('b', '2026-11-20', 25_975, 36_605, { feeling: 'normal', openWater: true }), swim('c', '2026-12-02', 32_675, 43_210),
   swim('d', '2026-12-08', 1500, 13_499, { feeling: 'facile' }), swim('today', '2026-12-10', 12_425, 17_999, { feeling: 'normal', openWater: true }),
 ]
 
-test('noter une séance depuis le Journal, finir une traversée, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
-  await open(page, 390, { swims: [swim('old', '2026-12-08', 1500, 1980)] })
+test('noter une séance depuis le Journal, changer d’échelon, revenir au Journal sans repasser par le formulaire', async ({ page }) => {
+  await open(page, 390, { swims: [swim('o1', '2026-11-24', 1500, 1980), swim('o2', '2026-12-01', 1500, 1980), swim('o3', '2026-12-08', 1500, 1980)] })
   await note(page, 'Natation')
   await page.getByLabel('Distance en mètres').fill('1 800')
   await page.getByLabel('Minutes').fill('38')
@@ -19,32 +19,32 @@ test('noter une séance depuis le Journal, finir une traversée, revenir au Jour
   await expect(page.getByRole('status', { name: 'Ton allure' })).toContainText('2:08')
   await expect(page.getByLabel('Départ')).toHaveValue('18:21')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
-  const party = page.getByRole('dialog', { name: 'Traversée réussie !' })
-  await expect(party).toContainText('Alcatraz')
+  const party = page.getByRole('dialog', { name: 'Nouvel échelon !' })
+  await expect(party).toContainText('Poisson-clown')
   await party.getByRole('button', { name: 'Continuer' }).click()
-  await expect(page.getByRole('region', { name: 'Ta traversée' })).toContainText('Dardanelles')
+  await expect(page.getByRole('region', { name: 'Expérience gagnée' })).toContainText('+120')
 
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Jeudi 10 décembre' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   const tile = page.getByRole('link', { name: /^Natation · 1/ })
+  await expect(tile).toContainText('+120')
   await expect(page.locator('.line', { has: tile }).locator('.line-time')).toHaveText('18:21')
   await tile.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Séance du 10 décembre' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  expect([await count(page, 'swims'), await count(page, 'runs'), await count(page, 'rides')]).toEqual([2, 0, 0])
+  expect([await count(page, 'swims'), await count(page, 'runs'), await count(page, 'rides')]).toEqual([4, 0, 0])
 })
 
-test('supprimer une séance rend la traversée', async ({ page }) => {
-  await open(page, 390, { swims: [swim('old', '2026-12-08', 2600, 3600)] }, '#/programme/natation/traversees')
-  await expect(page.getByRole('region', { name: 'Ta traversée' })).toContainText('Dardanelles')
-  await page.goto('./#/programme/natation')
+test('supprimer une séance fait redescendre', async ({ page }) => {
+  await open(page, 390, { swims: [swim('old', '2026-12-08', 4000, 5200)] }, '#/programme/natation')
+  await expect(page.getByRole('link', { name: /^Échelon/ })).toContainText('200')
   page.on('dialog', (d) => d.accept())
   await page.getByRole('list', { name: 'Tes séances' }).getByRole('link').click()
   await page.getByRole('link', { name: 'Modifier' }).click()
   await page.getByRole('button', { name: 'Supprimer cette séance' }).click()
   await expect(page.getByText('Aucune séance pour l’instant.')).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Traversées/ })).toContainText('Alcatraz')
+  await expect(page.getByRole('link', { name: /^Échelon/ })).toContainText('Crevette · 1 sur 12 · 0')
 })
 
 test.describe('« Quel sport ? »', () => {
@@ -107,7 +107,7 @@ for (const width of [320, 390]) {
     for (const [hash, title] of [
       ['#/programme', 'Sport'],
       ['#/programme/natation', 'Natation'],
-      ['#/programme/natation/traversees', 'Traversées'],
+      ['#/programme/echelon?sport=natation', 'Échelon'],
       ['#/programme/natation/noter?id=b', 'Modifier la séance'],
       ['#/programme/natation/fin?id=b', 'Séance du 20 novembre'],
       ['#/programme/natation/fin?id=today', 'Séance du 10 décembre'],
@@ -125,8 +125,17 @@ for (const width of [320, 390]) {
     const [a, b] = await records.evaluateAll((items) => items.map((i) => i.getBoundingClientRect()))
     expect([a.top, Math.round(a.width)]).toEqual([b.top, Math.round(b.width)])
 
-    await page.goto('./#/programme/natation/fin?id=c&nouveau=1')
-    await expect(page.getByRole('dialog', { name: 'Traversée réussie !' })).toBeVisible()
-    expect(await defects(page), 'fête').toEqual(NONE)
+  })
+
+  test(`à ${width} px, la fête des animaux au nom long tient dans l’écran`, async ({ page }) => {
+    // 100 XP par jour, sans record ni objectif : tout juste 1 800, puis tout juste 7 500.
+    for (const [count, name] of [[18, 'Poisson-globe'], [75, 'Tortue de mer']] as const) {
+      const swims = Array.from({ length: count }, (_, i) => swim(i ? `s${i}` : 'new', new Date(Date.UTC(2026, 11, 10 - i)).toISOString().slice(0, 10), 1000, 1300, { weeklyGoalKm: 50 }))
+      await open(page, width, { swims }, '#/programme/natation/fin?id=new&nouveau=1')
+      await expect(page.getByRole('dialog', { name: 'Nouvel échelon !' })).toContainText(name)
+      const cut = await page.locator('.new-rank').evaluate((d) => [...d.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1).map((e) => e.className))
+      expect(cut, name).toEqual([])
+      expect(await defects(page), name).toEqual(NONE)
+    }
   })
 }

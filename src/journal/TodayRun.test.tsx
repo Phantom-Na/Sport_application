@@ -114,12 +114,12 @@ describe('vélo', () => {
   })
 })
 
-test('natation : la séance à son heure, sans rien à droite ; elle rouvre son bilan avec un retour vers ce jour', async () => {
+test('natation : la séance à son heure, avec son XP ; elle rouvre son bilan avec un retour vers ce jour', async () => {
   await db.swims.add(swim(8, 1800, 2304, { id: 'n' }))
   location.hash = '#/aujourdhui?d=2026-12-08'
   render(<TodayPage />)
   const link = await screen.findByRole('link', { name: /Natation · 1/ })
-  expect(plain(link)).toBe('Natation · 1 800 m38:24 · 2:08 /100 m')
+  expect(plain(link)).toBe('Natation · 1 800 m38:24 · 2:08 /100 m+100 XP')
   expect(link.closest('li')).toHaveTextContent(/^12:15/)
   expect(link).toHaveAttribute('href', '#/programme/natation/fin?id=n&retour=%2Faujourdhui%3Fd%3D2026-12-08')
 })

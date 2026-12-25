@@ -45,7 +45,6 @@
   --swim-text: #a3e6fb;
   --swim-bar: #35bfe6;
   --on-swim: #04222e;
-  --land: #454d61;
   /* Violet : football. */
   --foot-bg: #33275e;
   --foot-text: #d0c2ff;
@@ -425,9 +424,8 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .climb .here { fill: var(--accent-text); }
 .climb .ahead { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 1 7; stroke-linecap: round; }
 .climb .behind { fill: none; stroke: var(--bar); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.shores { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; }
-.peak, .strait { flex: none; display: block; }
-:is(.peak, .strait).dim { filter: grayscale(1); opacity: .4; }
+.peak { flex: none; display: block; }
+.peak.dim { filter: grayscale(1); opacity: .4; }
 .run-week { margin: 0; font-weight: 600; color: var(--muted); }
 .run-week strong { font-family: var(--display); font-size: 26px; line-height: 1.15; color: var(--text); white-space: nowrap; }
 .run-week + .bar { margin: 8px 0 10px; }
@@ -571,8 +569,8 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .journey > li:first-child { border-top: 0; }
 .journey > li.current { border: 2px solid var(--accent); border-radius: 14px; padding: 12px; margin: 4px -6px; }
 .journey > li.current + li { border-top: 0; }
-/* Échelon de la course : un animal dans un rond vert. */
-.animal { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--run-bg); line-height: 1; }
+/* Échelon de la course et de la natation : un animal dans un rond de la couleur du sport. */
+.animal { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--soft); line-height: 1; }
 .animal.dim { filter: grayscale(1); opacity: .45; }
 /* « Départemental » et « entraînement » sont longs : à 320 px, ils tiennent sans déborder. */
 .foot-theme .button-link.primary { font-size: clamp(14.5px, 4.5vw, 16px); }

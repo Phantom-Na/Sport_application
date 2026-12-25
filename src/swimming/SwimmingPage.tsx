@@ -3,34 +3,27 @@ import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { useNow } from '../lib/useNow'
 import { BestList } from '../running/BestList'
-import { formatDuration, goalLine, kmWeek } from '../running/format'
+import { formatDuration, kmWeek } from '../running/format'
 import { OutingList, listWords } from '../running/OutingList'
 import { lastWeeks, weekMeters } from '../running/runs'
 import { WeekBars } from '../running/WeekBars'
 import { WeekCard } from '../running/WeekCard'
 import { formatMeters } from '../workout/format'
+import { RankLink } from '../workout/RankLink'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
-import { SWIM_RECORD_NAMES, crossingLine, formatLeft, formatPace100, formatSwimRecord, swimHref } from './format'
-import { StraitIcon } from './Strait'
-import { MIN_TIMED_METERS, SWIM_RECORDS, crossing, currentCrossing, swimRecords } from './swims'
+import { SWIM_RECORD_NAMES, formatPace100, formatSwimRecord, swimBonusLine, swimHref } from './format'
+import { MIN_TIMED_METERS, SWIM_RECORDS, bestSwims, swimProgress, swimWeekBonus } from './swims'
 import { setSwimGoal, stepSwimGoal } from './swimsRepo'
 
 function Swimming({ data: { swims, swimGoal }, today }: { data: ProgramData; today: string }) {
-  const stages = crossing(swims)
-  const { best } = swimRecords(swims)
+  const best = bestSwims(swims)
   const meters = weekMeters(swims, today)
+  const earned = swimWeekBonus(swims, today)
   return (
     <>
-      <WeekCard week={kmWeek(meters, swimGoal)} text={goalLine(meters, swimGoal, formatLeft)} won={meters >= swimGoal * 1000} step={stepSwimGoal} onGoal={setSwimGoal} />
+      <WeekCard week={kmWeek(meters, swimGoal)} text={swimBonusLine(meters, swimGoal, earned)} won={earned} step={stepSwimGoal} onGoal={setSwimGoal} />
       <a className="button-link primary" href={`#${ROUTES.swimForm}`}>+ Noter une séance</a>
-      <a className="hub-card run-rank" href={`#${ROUTES.crossings}`}>
-        <StraitIcon crossing={currentCrossing(stages)} size={56} />
-        <span className="hub-text">
-          <strong>Traversées</strong>
-          <span>{crossingLine(stages)}</span>
-        </span>
-        <span className="hub-chevron" aria-hidden="true">›</span>
-      </a>
+      <RankLink sport="natation" climb={swimProgress(swims)} />
       {swims.length > 0 && (
         <>
           <h2>Kilomètres par semaine</h2>
@@ -56,7 +49,7 @@ function Swimming({ data: { swims, swimGoal }, today }: { data: ProgramData; tod
   )
 }
 
-/** Natation : la semaine, la traversée en cours, les records et toutes les séances. */
+/** Natation : la semaine, l'échelon, les records et toutes les séances. */
 export function SwimmingPage() {
   const data = useProgramData()
   const today = toLocalDateKey(useNow())

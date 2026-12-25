@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** L'étape en cours (sommet, traversée) : son nom, ce qui manque (`left`) et son dessin. */
+/** L'étape en cours (un sommet) : son nom, ce qui manque (`left`) et son dessin. */
 export function StageCard({ label, top, name, left, children }: { label: string; top: string; name: string; left: string; children: ReactNode }) {
   return (
     <section className="card" aria-label={label}>

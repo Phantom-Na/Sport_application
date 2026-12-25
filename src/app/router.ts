@@ -18,7 +18,6 @@ export const ROUTES = {
   swimming: '/programme/natation',
   swimForm: '/programme/natation/noter',
   swimDone: '/programme/natation/fin',
-  crossings: '/programme/natation/traversees',
   football: '/programme/football',
   footballForm: '/programme/football/noter',
   footballDone: '/programme/football/fin',

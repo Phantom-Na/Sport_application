@@ -1,4 +1,4 @@
-/** Des étapes franchies l'une après l'autre (sommets, traversées), chacune depuis zéro. */
+/** Des étapes franchies l'une après l'autre (les sommets du vélo), chacune depuis zéro. */
 export interface Stages {
   /** Mètres faits depuis le début. */
   total: number

@@ -11,7 +11,6 @@ import { FootballPage } from '../football/FootballPage'
 import { RunDonePage } from '../running/RunDonePage'
 import { RunFormPage } from '../running/RunFormPage'
 import { RunningPage } from '../running/RunningPage'
-import { CrossingsPage } from '../swimming/CrossingsPage'
 import { SwimDonePage } from '../swimming/SwimDonePage'
 import { SwimFormPage } from '../swimming/SwimFormPage'
 import { SwimmingPage } from '../swimming/SwimmingPage'
@@ -23,6 +22,7 @@ import { JourneyPage } from './JourneyPage'
 import { blockFromParam } from './moves'
 import { MyProgrammePage } from './MyProgrammePage'
 import { ProgressionPage } from './ProgressionPage'
+import { sportOf } from './ranks'
 import { SportHome } from './SportHome'
 import { StrengthPage } from './StrengthPage'
 import { WorkoutPage } from './WorkoutPage'
@@ -55,14 +55,10 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.swimming) return <SwimmingPage />
   if (path === ROUTES.swimForm) return <SwimFormPage key={query} params={params} />
   if (path === ROUTES.swimDone) return <SwimDonePage key={query} params={params} />
-  if (path === ROUTES.crossings) return <CrossingsPage />
   if (path === ROUTES.football) return <FootballPage />
   if (path === ROUTES.footballForm) return <FootballFormPage key={query} params={params} />
   if (path === ROUTES.footballDone) return <FootballDonePage key={query} params={params} />
-  if (path === ROUTES.rank) {
-    const sport = params.get('sport')
-    return <JourneyPage sport={sport === 'course' || sport === 'football' ? sport : 'musculation'} />
-  }
+  if (path === ROUTES.rank) return <JourneyPage sport={sportOf(params.get('sport'))} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />
   if (path === ROUTES.workout) {

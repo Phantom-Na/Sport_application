@@ -44,17 +44,17 @@ export const formatRecord = (kind: RunRecordKind, value: number) => (kind === 'd
 /** Une semaine comptée en kilomètres. */
 export const kmWeek = (meters: number, goalKm: number): Week => ({ done: formatKm(meters), goal: goalKm, unit: 'km', percent: meters / (goalKm * 10) })
 
-/** Ce qui manque pour le bonus de la semaine ; il dépend de l'objectif en vigueur à chaque course. */
-export function bonusLine(meters: number, goalKm: number, earned: boolean): string {
+/** Ce qui manque pour le bonus de la semaine ; il dépend de l'objectif en vigueur à chaque sortie. */
+export function bonusLine(meters: number, goalKm: number, earned: boolean, { next = 'course', format = formatKm } = {}): string {
   const bonus = `(+${WEEK_XP}${NBSP}XP)`
   if (earned) return `Bonus de la semaine gagné ${bonus}`
-  const left = goalKm * 1000 - meters
-  return left > 0 ? `Encore ${formatKm(left)} pour le bonus de la semaine ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine course`
+  const left = goalKm * 1000 - floorTen(meters)
+  return left > 0 ? `Encore ${format(left)} pour le bonus de la semaine ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine ${next}`
 }
 
 /** Ce qui manque pour l'objectif de la semaine, dans les sports où l'atteindre n'ajoute rien. */
-export const goalLine = (meters: number, goalKm: number, format = formatKm) =>
-  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${format(goalKm * 1000 - floorTen(meters))} pour ton objectif`
+export const goalLine = (meters: number, goalKm: number) =>
+  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${formatKm(goalKm * 1000 - floorTen(meters))} pour ton objectif`
 
 /** Le bilan d'une course ; `from` : l'écran où revenir. */
 export const runHref = (id: string, from: string) => `#${ROUTES.runDone}?id=${id}&retour=${encodeURIComponent(from)}`

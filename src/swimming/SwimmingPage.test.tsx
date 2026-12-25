@@ -21,16 +21,16 @@ describe('page Natation', () => {
     return screen.findByRole('region', { name: 'Ta semaine' })
   }
 
-  test('vide : la semaine à zéro, la première traversée, des tirets aux records, aucune séance', async () => {
+  test('vide : la semaine à zéro, le premier échelon, des tirets aux records, aucune séance', async () => {
     const week = await open()
     expect(screen.getByRole('heading', { level: 1, name: 'Natation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
     expect(plain(week)).toContain('0 km sur 3 cette semaine')
-    expect(plain(week)).toContain('Encore 3 km pour ton objectif')
+    expect(plain(week)).toContain('Encore 3 km pour le bonus de la semaine (+100 XP)')
     expect(screen.getByRole('link', { name: '+ Noter une séance' })).toHaveAttribute('href', '#/programme/natation/noter')
-    const crossings = screen.getByRole('link', { name: /^Traversées/ })
-    expect(crossings).toHaveAttribute('href', '#/programme/natation/traversees')
-    expect(plain(crossings)).toContain('Alcatraz · 0 / 2,5 km')
+    const rank = screen.getByRole('link', { name: /^Échelon/ })
+    expect(rank).toHaveAttribute('href', '#/programme/echelon?sport=natation')
+    expect(plain(rank)).toContain('Crevette · 1 sur 12 · 0 XP')
     expect(rows('Tes records')).toEqual(['Plus longue—', 'Plus rapide—'])
     expect(screen.getByText('Aucune séance pour l’instant.')).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /Kilomètres par semaine/ })).toBeNull()
@@ -43,7 +43,7 @@ describe('page Natation', () => {
     expect(await db.programSettings.toArray()).toEqual([{ key: 'weeklySwimKm', value: 4 }])
   })
 
-  test('semaine, traversée, graphique, records et liste en mètres, avec le lieu', async () => {
+  test('semaine, échelon, graphique, records et liste en mètres, avec le lieu', async () => {
     await db.swims.bulkAdd([
       swim(24, 1800, 2304, { id: 'last', feeling: 'normal' }),
       swim(22, 1500, 1980, { feeling: 'dur', openWater: true }),
@@ -52,8 +52,9 @@ describe('page Natation', () => {
     ])
     const week = await open()
     expect(plain(week)).toContain('3,3 km sur 3 cette semaine')
-    expect(plain(week)).toContain('Objectif de la semaine atteint')
-    expect(plain(screen.getByRole('link', { name: /^Traversées/ }))).toContain('Dardanelles · 3,2 / 4,5 km')
+    expect(plain(week)).toContain('Bonus de la semaine gagné (+100 XP)')
+    // Quatre jours, deux records (le 19 : la plus longue et la plus rapide), un troisième le 24, et le bonus de la semaine.
+    expect(plain(screen.getByRole('link', { name: /^Échelon/ }))).toContain('Poisson-clown · 2 sur 12 · 530 XP')
     expect(screen.getByRole('img', { name: /Kilomètres par semaine.*du 14 déc\. : 2,4 km ; cette semaine : 3,3 km\. Objectif : 3 km\./ })).toBeInTheDocument()
     expect(rows('Tes records')).toEqual(['Plus longue2 000 m', 'Plus rapide2:08 /100 m'])
     expect(rows('Tes séances')).toEqual([
@@ -83,53 +84,5 @@ describe('page Natation', () => {
     vi.setSystemTime(new Date(2026, 11, 28, 8))
     act(() => void document.dispatchEvent(new Event('visibilitychange')))
     expect(plain(week)).toContain('0 km sur 3')
-  })
-})
-
-describe('page Traversées', () => {
-  const open = async () => {
-    location.hash = '#/programme/natation/traversees'
-    render(<Routed />)
-    return plain(await screen.findByRole('group', { name: 'Totaux' }))
-  }
-  const row = (name: string) => plain(screen.getByRole('listitem', { name }))
-
-  test('au départ : 0 km, sur la première rive', async () => {
-    expect(await open()).toBe('0 kmnagés0séance0traversée')
-    expect(screen.getByRole('heading', { level: 1, name: 'Traversées' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/natation')
-    expect(plain(screen.getByRole('region', { name: 'Ta traversée' }))).toContain('Tu traverses · 1 sur 12AlcatrazEncore 2,5 km')
-    expect(screen.getByRole('img', { name: '0 km nagés sur 2,5 km' })).toBeInTheDocument()
-    expect(row('1 Alcatraz')).toContain('0 / 2,5 kmToi')
-    expect(screen.getAllByRole('listitem')).toHaveLength(12)
-  })
-
-  test('traversées faites avec leur jour, celle en cours, celles à venir avec leur pays', async () => {
-    await db.swims.bulkAdd([swim(1, 2500, 3300), swim(12, 5000, 6600), swim(20, 1800, 2304)])
-    expect(await open()).toBe('9,3 kmnagés3séances2traversées')
-    expect(row('1 Alcatraz')).toContain('2,5 km · faite le 1er déc.')
-    expect(row('2 Dardanelles')).toContain('4,5 km · faite le 12 déc.')
-    expect(row('3 Bosphore')).toContain('2,3 / 6,5 kmToi')
-    expect(row('6 Tsugaru')).toMatch(/19,5 km · Japon$/)
-  })
-
-  test('presque au bout : « 2,49 », jamais « 2,5 / 2,5 »', async () => {
-    await db.swims.add(swim(1, 2499, 3300))
-    await open()
-    expect(row('1 Alcatraz')).toContain('2,49 / 2,5 km')
-    expect(plain(screen.getByRole('region', { name: 'Ta traversée' }))).toContain('Encore 10 m')
-  })
-
-  test('mètres impairs : le total s’écrit comme la traversée', async () => {
-    await db.swims.add(swim(1, 1975, 2600))
-    expect(await open()).toBe('1,97 kmnagés1séance0traversée')
-    expect(row('1 Alcatraz')).toContain('1,97 / 2,5 km')
-  })
-
-  test('tout fait : douze jours, plus de « Toi »', async () => {
-    await db.swims.bulkAdd(Array.from({ length: 10 }, (_, i) => swim(i + 1, 30_000, 36_000)))
-    expect(await open()).toBe('300 kmnagés10séances12traversées')
-    expect(screen.queryByText('Toi')).toBeNull()
-    expect(row('12 Lac Léman')).toContain('70 km · faite le 10 déc.')
   })
 })

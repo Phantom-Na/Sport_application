@@ -11,9 +11,8 @@ import { daysPlayed, footballProgress } from '../football/football'
 import { playedText, resultText } from '../football/format'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
-import { crossingLine, formatPace100 } from '../swimming/format'
-import { StraitIcon } from '../swimming/Strait'
-import { crossing, currentCrossing } from '../swimming/swims'
+import { formatPace100 } from '../swimming/format'
+import { swimProgress } from '../swimming/swims'
 import { nextSession } from './cycle'
 import { fmt, formatMeters, plural } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
@@ -36,7 +35,7 @@ interface SportCardProps {
   className?: string
 }
 
-/** Un sport : son échelon, son sommet ou sa traversée, sa semaine et ce qui vient. */
+/** Un sport : son échelon ou son sommet, sa semaine et ce qui vient. */
 function SportCard({ href, name, icon, level, picture, done, goal, share, detail, className = '' }: SportCardProps) {
   return (
     <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
@@ -90,7 +89,6 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
   const climb = climbing(rides)
   const swum = weekMeters(swims, toLocalDateKey(now))
   const lastSwim = runsInOrder(swims).at(-1)
-  const stages = crossing(swims)
   const played = daysPlayed(football, toLocalDateKey(now))
   const running = workouts.find((w) => w.status === 'en-cours')
   return (
@@ -139,8 +137,7 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           href={ROUTES.swimming}
           name="Natation"
           icon={<SwimmerIcon size={27} />}
-          level={crossingLine(stages)}
-          picture={<StraitIcon crossing={currentCrossing(stages)} size={38} />}
+          {...rankOn('natation', swimProgress(swims))}
           done={kmNumber(swum)}
           goal={`${swimGoal}${NBSP}km`}
           share={swum / (swimGoal * 1000)}

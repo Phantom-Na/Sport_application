@@ -21,13 +21,12 @@ describe('XP', () => {
 
   test('la première course pose les records sans donner de points', () => {
     const r = run(1, 10, 3400)
-    expect(gain([r], r)).toEqual({ runId: r.id, counted: true, weekBonus: false, records: [], xp: 100 })
+    expect(gain([r], r)).toEqual({ counted: true, weekBonus: false, records: [], xp: 100 })
   })
 
   test('+10 par record battu, avec l’ancienne valeur', () => {
     const [a, b] = [run(1, 5.2, 1750), run(3, 8, 2592)]
     expect(gain([b, a], b)).toEqual({
-      runId: b.id,
       counted: true,
       weekBonus: false,
       records: [
