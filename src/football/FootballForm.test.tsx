@@ -73,9 +73,12 @@ test('le gain annoncé tient compte de la journée et de la semaine', async () =
   open('?d=2026-12-24')
   await fill({ [MINUTES]: '60', [US]: '2', [THEM]: '0', [GOALS]: '2' })
   await waitFor(() => expect(gained()).toBe('Gagné+20 XP'))
+  const why = () => screen.queryByText('Une séance est déjà comptée ce jour-là.')
+  expect(why()).toBeInTheDocument()
   await userEvent.clear(field('Date'))
   await userEvent.type(field('Date'), '2026-12-15')
   await waitFor(() => expect(gained()).toBe('Gagné+120 XP'))
+  expect(why()).toBeNull()
 })
 
 describe('fautes de frappe', () => {

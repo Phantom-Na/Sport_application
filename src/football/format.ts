@@ -20,11 +20,17 @@ export function footballTitle({ match }: Pick<Football, 'match'>): string {
   return text[0].toUpperCase() + text.slice(1)
 }
 
-/** « 90 min · 1 but, 1 passe » */
-export function footballFacts({ minutes, match }: Pick<Football, 'minutes' | 'match'>): string {
+/** « 90 min » */
+export const playedText = (minutes: number) => `${minutes}${NBSP}min`
+/** Ce qui précède, puis « · 1 but, 1 passe » s'il y en a. */
+function withMine(text: string, { match }: Pick<Football, 'match'>): string {
   const mine = [match?.goals ? plural(match.goals, 'but') : '', match?.assists ? plural(match.assists, 'passe') : ''].filter(Boolean).join(', ')
-  return `${minutes}${NBSP}min${mine && ` · ${mine}`}`
+  return mine ? `${text} · ${mine}` : text
 }
+/** « 90 min · 1 but, 1 passe » */
+export const footballFacts = (f: Pick<Football, 'minutes' | 'match'>) => withMine(playedText(f.minutes), f)
+/** « Gagné 3 – 1 · 1 but, 1 passe » */
+export const footballNote = (f: Pick<Football, 'match'>) => withMine(footballTitle(f), f)
 
 /** Une semaine comptée en jours joués. */
 export const footballWeek = (days: number, goal: number): Week => ({ done: plural(days, 'séance'), goal, unit: goal > 1 ? 'séances' : 'séance', percent: (days * 100) / goal })

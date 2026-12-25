@@ -574,7 +574,9 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 /* Échelon de la course : un animal dans un rond vert. */
 .animal { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--run-bg); line-height: 1; }
 .animal.dim { filter: grayscale(1); opacity: .45; }
-/* « Départemental » est long : à 320 px, il tient sans déborder. */
+/* « Départemental » et « entraînement » sont longs : à 320 px, ils tiennent sans déborder. */
+.foot-theme .button-link.primary { font-size: clamp(14.5px, 4.5vw, 16px); }
+.foot-theme .summary-title { text-wrap: balance; }
 .foot-theme .run-rank strong { font-size: clamp(16px, 5.3vw, 21px); }
 .foot-theme .rank-row .rank-name { font-size: clamp(17px, 10vw - 15px, 24px); }
 .foot-theme .journey-text strong { font-size: clamp(15px, 4.7vw, 18px); }

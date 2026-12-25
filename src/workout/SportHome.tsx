@@ -8,7 +8,7 @@ import { summitLine } from '../cycling/format'
 import { PeakIcon } from '../cycling/Peak'
 import { climbing, currentSummit } from '../cycling/rides'
 import { daysPlayed, footballProgress } from '../football/football'
-import { resultText } from '../football/format'
+import { playedText, resultText } from '../football/format'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
 import { crossingLine, formatPace100 } from '../swimming/format'
@@ -77,7 +77,7 @@ function strengthDetail({ sessions, workouts }: ProgramData): string {
 function footballDetail({ football }: ProgramData): string {
   const last = runsInOrder(football).at(-1)
   if (!last) return 'Note ton premier match'
-  return last.match ? `Dernier match${NBSP}: ${resultText(last.match)}` : `Dernier entraînement${NBSP}: ${last.minutes}${NBSP}min`
+  return last.match ? `Dernier match${NBSP}: ${resultText(last.match)}` : `Dernier entraînement${NBSP}: ${playedText(last.minutes)}`
 }
 
 function Sports({ data, now }: { data: ProgramData; now: Date }) {

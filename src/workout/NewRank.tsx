@@ -2,7 +2,7 @@ import { NBSP } from '../lib/text'
 import { Celebration } from './Celebration'
 import { fmt } from './format'
 import { RANK_XP } from './progress'
-import { RANK_NAMES, RankIcon, type Sport } from './ranks'
+import { RANK_NAMES, RankIcon, rankInText, type Sport } from './ranks'
 
 /** « Nouvel échelon » (maquette 4), par-dessus l'écran de fin. */
 export function NewRank({ sport, rank, xp, onClose }: { sport: Sport; rank: number; xp: number; onClose: () => void }) {
@@ -14,7 +14,7 @@ export function NewRank({ sport, rank, xp, onClose }: { sport: Sport; rank: numb
       name={RANK_NAMES[sport][rank]}
       place={`Échelon ${rank + 1} sur ${RANK_XP.length}`}
       text={`Tu as passé le cap des ${fmt(RANK_XP[rank])}${NBSP}XP.`}
-      next={next !== undefined ? `Prochain échelon${NBSP}: ${RANK_NAMES[sport][next]}, dans ${fmt(RANK_XP[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}
+      next={next !== undefined ? `Prochain échelon${NBSP}: ${rankInText(sport, next)}, dans ${fmt(RANK_XP[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}
       row={RANK_NAMES[sport].slice(0, rank + 1).map((name, i) => <RankIcon key={name} sport={sport} rank={i} size={sport === 'musculation' ? 12 + i * 2 : 30} />)}
       onClose={onClose}
     />

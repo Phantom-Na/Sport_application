@@ -128,10 +128,10 @@ test('football : match et entraînement à leur heure, avec leur XP ; ils rouvre
   await db.football.bulkAdd([match(8, 3, 1, 1, 1, { id: 'm' }), training(8, { time: '19:00' })])
   location.hash = '#/aujourdhui?d=2026-12-08'
   render(<TodayPage />)
-  const link = await screen.findByRole('link', { name: /Football · gagné/ })
-  expect(plain(link)).toBe('Football · gagné 3 – 190 min · 1 but, 1 passe+120 XP')
+  const link = await screen.findByRole('link', { name: /Football · 90/ })
+  expect(plain(link)).toBe('Football · 90 minGagné 3 – 1 · 1 but, 1 passe+120 XP')
   expect(link.closest('li')).toHaveTextContent(/^15:00/)
   expect(link).toHaveAttribute('href', '#/programme/football/fin?id=m&retour=%2Faujourdhui%3Fd%3D2026-12-08')
   // Deuxième séance du jour : rien à droite.
-  expect(plain(screen.getByRole('link', { name: /Football · entraînement/ }))).toBe('Football · entraînement75 min')
+  expect(plain(screen.getByRole('link', { name: /Football · 75/ }))).toBe('Football · 75 minEntraînement')
 })

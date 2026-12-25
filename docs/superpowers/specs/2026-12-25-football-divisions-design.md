@@ -53,7 +53,7 @@ champions. Un écusson par échelon : D3… L1, ★. Mêmes paliers que les autr
 « Ta saison » compte les matchs, victoires, buts et passes du 1er juillet au 30 juin et dit laquelle (« 2026-2027 ») : les
 chiffres repartent de zéro en juillet, la liste et l'expérience restent.
 
-Journal : la séance à son heure (« Football · gagné 3 – 1 », « Football · entraînement ») et Football dans « Quel sport ? ».
+Journal : la séance à son heure (« Football · 90 min », puis « Gagné 3 – 1 · 1 but, 1 passe » ou « Entraînement ») et Football dans « Quel sport ? ».
 
 Couleurs : `--foot-bg: #33275e`, `--foot-text: #d0c2ff`, `--foot-bar: #9a7cff`, `--on-foot: #170d38`.
 

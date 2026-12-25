@@ -1,4 +1,5 @@
 import { Crest } from '../football/Crest'
+import { NBSP } from '../lib/text'
 import { Planet } from './Planet'
 import { PLANETS } from './progress'
 
@@ -42,6 +43,9 @@ export const RANK_NAMES: Record<Sport, readonly string[]> = {
   course: ANIMALS.map(([name]) => name),
   football: DIVISIONS.map(([name]) => name),
 }
+
+/** Le nom d'un échelon dans une phrase : « Régional 2 » ne se coupe pas avant son chiffre. */
+export const rankInText = (sport: Sport, rank: number) => RANK_NAMES[sport][rank].replace(/ (?=\d)/, NBSP)
 
 /** Dessin d'un échelon : une planète, un animal dans son rond vert, ou un écusson. `size` : diamètre en pixels. */
 export function RankIcon({ sport, rank, size, dim = false }: { sport: Sport; rank: number; size: number; dim?: boolean }) {

@@ -29,6 +29,8 @@ test('un match juste enregistré : le score, les chiffres, l’expérience ligne
   expect(screen.getByText('Ressenti : dur')).toBeInTheDocument()
   expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+230 XPMatch joué+1002 buts+201 passe décisive+10Objectif de la semaine : 2 séances+100')
   expect(screen.getByText('330 XP · encore 70 XP avant Départemental 2')).toBeInTheDocument()
+  // Le chiffre d'une division ne passe pas seul à la ligne.
+  expect(document.body.textContent).toContain('avant Départemental\u00a02')
   expect(region('Ta semaine')).toBe('2 séances sur 2 cette semaineBonus de la semaine gagné (+100 XP)')
   expect(screen.queryByRole('dialog')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
@@ -61,6 +63,7 @@ describe('nouvel échelon', () => {
   test('la fête, une seule fois', async () => {
     await open([...before, match(24, 2, 1, 0, 0, { id: 'm' })], 'id=m&nouveau=1')
     const party = screen.getByRole('dialog', { name: 'Nouvel échelon !' })
+    expect(party.textContent).toContain('Départemental\u00a01, dans')
     expect(plain(party)).toContain('Départemental 2Échelon 2 sur 12Tu as passé le cap des 400 XP.Prochain échelon : Départemental 1, dans 600 XP.')
     await userEvent.click(within(party).getByRole('button', { name: 'Continuer' }))
     expect(screen.queryByRole('dialog')).toBeNull()

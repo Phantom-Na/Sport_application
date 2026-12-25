@@ -27,7 +27,7 @@ test('noter un match depuis le Journal, changer d’échelon, revenir au Journal
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Jeudi 10 décembre' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  const tile = page.getByRole('link', { name: /^Football · gagné 3/ })
+  const tile = page.getByRole('link', { name: /^Football · 90/ })
   await expect(page.locator('.line', { has: tile }).locator('.line-time')).toHaveText('17:30')
   await tile.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Match du 10 décembre' })).toBeVisible()
@@ -53,7 +53,7 @@ test('corriger un match en entraînement, puis le supprimer', async ({ page }) =
 for (const width of [320, 390]) {
   test(`à ${width} px, rien ne dépasse et tout se touche sur les écrans du football`, async ({ page }) => {
     await open(page, width, { football: LIST })
-    await expect(page.getByRole('link', { name: /^Football · gagné 24/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Football · 90/ })).toBeVisible()
     expect(await defects(page), 'journal').toEqual(NONE)
     await page.getByRole('button', { name: '+ Noter un sport' }).click()
     const sheet = page.getByRole('dialog', { name: 'Quel sport ?' })

@@ -56,14 +56,14 @@ function FootballForm({ old, back, day }: FormProps<Football>) {
   const problem = unreadable ?? (input && footballProblem(input, new Date()))
   const ready = problem ? null : input
 
-  /** Ce que la séance rapportera, avec toutes les autres. À la même minute qu'une autre, elle passe après. */
+  /** Ce que la séance rapporte, avec toutes les autres. À la même minute qu'une autre, elle passe après. */
   const gain = () => {
     if (!ready || !saved) return undefined
     const [list, weeklyGoal] = saved
     const id = old?.id ?? 'z'
-    return footballGains([...list.filter((f) => f.id !== id), { weeklyGoal, ...old, ...ready, id }]).get(id)!.xp
+    return footballGains([...list.filter((f) => f.id !== id), { weeklyGoal, ...old, ...ready, id }]).get(id)!
   }
-  const xp = gain()
+  const gained = gain()
 
   return (
     <OutingShell
@@ -105,8 +105,9 @@ function FootballForm({ old, back, day }: FormProps<Football>) {
       )}
       <p className="pace" role="status" aria-label="Expérience gagnée">
         <span>Gagné</span>
-        <strong>{xp === undefined ? '—' : `+${xp}${NBSP}XP`}</strong>
+        <strong>{gained ? `+${gained.xp}${NBSP}XP` : '—'}</strong>
       </p>
+      {gained && !gained.counted && <p className="muted small">Une séance est déjà comptée ce jour-là.</p>}
       {problem && !typing && <p className="field-error" role="alert">{problem}</p>}
     </OutingShell>
   )

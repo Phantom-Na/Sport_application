@@ -1,4 +1,4 @@
-import { footballFacts, footballTitle, footballWeek, footballWeekText, resultText, scoreText } from './format'
+import { footballFacts, footballNote, footballTitle, footballWeek, footballWeekText, resultText, scoreText } from './format'
 import { match, training } from './testFootball'
 
 const plain = (s: string) => s.replace(/\u00a0/g, ' ')
@@ -13,6 +13,10 @@ test('score et résultat, « nous » toujours devant', () => {
 test('temps de jeu, buts et passes, sans les zéros', () => {
   const facts = [match(8, 3, 1, 1, 1), match(8, 3, 1, 2), match(8, 4, 1, 0, 3), match(8, 0, 1), training(8)].map((f) => plain(footballFacts(f)))
   expect(facts).toEqual(['90 min · 1 but, 1 passe', '90 min · 2 buts', '90 min · 3 passes', '90 min', '75 min'])
+})
+
+test('dans le Journal, sous le temps de jeu : le résultat, ses buts et ses passes', () => {
+  expect([match(8, 3, 1, 1, 1), match(8, 0, 1), training(8)].map((f) => plain(footballNote(f)))).toEqual(['Gagné 3 – 1 · 1 but, 1 passe', 'Perdu 0 – 1', 'Entraînement'])
 })
 
 test('la semaine : jours joués, objectif et bonus', () => {
