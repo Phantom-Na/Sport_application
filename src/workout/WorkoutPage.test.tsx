@@ -53,7 +53,11 @@ test('séance de 1 exercice × 3 séries validées → « Terminer » → +100 X
   await vi.waitFor(() => expect(location.hash).toBe(`#/programme/seance?fin=${id}`))
   expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
   expect(screen.getByText('+100 XP')).toBeInTheDocument()
+  expect(screen.getByText('Gagné aujourd’hui')).toBeInTheDocument()
   expect(screen.getByText('Pecs · 3 séries sur 3 · 0 min')).toBeInTheDocument()
+  // L'échelon, son avancée et ce qu'il reste avant le suivant.
+  expect(screen.getByText('Cérès')).toBeInTheDocument()
+  expect(screen.getByText('100 XP · encore 300 XP avant Pluton')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Voir tous les échelons/ })).toHaveAttribute('href', '#/programme/echelon')
   expect(screen.queryByRole('dialog')).toBeNull()
   await tap('Terminer')
@@ -78,7 +82,8 @@ test('pré-rempli depuis la dernière fois ; un record → pastille et +10', asy
   expect(await screen.findByText('+110 XP')).toBeInTheDocument()
   expect(screen.getByText('Pecs · 1 série sur 1 · 0 min')).toBeInTheDocument()
   expect(screen.getByText('1 record battu')).toBeInTheDocument()
-  expect(screen.getByText('Développé couché 62,5 kg × 10')).toBeInTheDocument()
+  const records = within(screen.getByRole('list', { name: 'Records battus' })).getAllByRole('listitem')
+  expect(records.map((r) => r.textContent)).toEqual(['Record62,5\u00a0kg × 10Développé couché'])
 })
 
 test('record au milieu d’un exercice : pastille sur la série', async () => {
@@ -253,6 +258,34 @@ test('passage de 390 à 490 XP → « Nouvel échelon » Pluton', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+})
+
+describe('résumé rouvert depuis le Journal', () => {
+  const reopen = async (retour: string) => {
+    // 400 XP d'un coup : cette séance fait passer à Pluton.
+    const past = [w(7, 'terminee', undefined, 3), w(8, 'terminee', undefined, 3), w(9, 'terminee', undefined, 3)]
+    await db.workouts.bulkAdd(past)
+    location.hash = `#/programme/seance?fin=${past[2].id}&retour=${encodeURIComponent(retour)}`
+    render(<Routed />)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+  }
+
+  test('« Gagné le 9 décembre », pas de fête, retour vers le jour d’où l’on vient', async () => {
+    await reopen('/aujourdhui?d=2026-12-09')
+    expect(screen.getByText('Gagné le 9 décembre')).toBeInTheDocument()
+    expect(screen.getByText('+200 XP')).toBeInTheDocument()
+    expect(screen.getByText('Pluton')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Terminer' })).toBeNull()
+    await tap('Retour')
+    expect(location.hash).toBe('#/aujourdhui?d=2026-12-09')
+  })
+
+  test('une adresse de retour étrangère est ignorée', async () => {
+    await reopen('https://exemple.fr/')
+    await tap('Retour')
+    expect(location.hash).toBe('#/programme/mon-programme')
+  })
 })
 
 test('démonter puis remonter la page : les séries sont toujours là', async () => {

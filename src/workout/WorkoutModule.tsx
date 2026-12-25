@@ -34,7 +34,7 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />
   if (path === ROUTES.workout) {
     const finished = params.get('fin')
-    return finished ? <WorkoutSummary id={finished} /> : <WorkoutPage />
+    return finished ? <WorkoutSummary id={finished} retour={params.get('retour')} /> : <WorkoutPage />
   }
   if (path === ROUTES.myProgrammeEdit) return sessionId ? <EditSessionPage id={sessionId} /> : <EditProgramPage />
   if (path === ROUTES.pickExercise)

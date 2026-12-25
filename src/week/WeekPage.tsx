@@ -10,11 +10,11 @@ const WEEKDAYS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
 
 const dayLabel = (date: string) => `${WEEKDAYS[weekdayMondayFirst(date)]} ${Number(date.slice(8, 10))}`
 
-function MiniBar({ value, target }: { value: number; target: number }) {
+function MiniBar({ value, target, className = '' }: { value: number; target: number; className?: string }) {
   const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0
   return (
     <div className="bar" aria-hidden="true">
-      <div className="bar-fill" style={{ width: `${pct}%` }} />
+      <div className={`bar-fill ${className}`} style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -41,7 +41,7 @@ export function WeekPage({ endDate }: { endDate: string }) {
                   <span>{targets ? `${fmtInt(d.kcal)} / ${fmtInt(targets.kcal)} kcal` : `${fmtInt(d.kcal)} kcal`}</span>
                   {targets && <MiniBar value={d.kcal} target={targets.kcal} />}
                   <span className="muted small">{targets ? `P ${fmtInt(d.protein)} / ${targets.protein} g` : `P ${fmtInt(d.protein)} g`}</span>
-                  {targets && <MiniBar value={d.protein} target={targets.protein} />}
+                  {targets && <MiniBar value={d.protein} target={targets.protein} className="prot" />}
                 </span>
               ) : (
                 <span className="muted">non noté</span>

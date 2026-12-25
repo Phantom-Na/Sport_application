@@ -291,7 +291,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                     <span className="check" aria-hidden="true">✓</span>
                     <span className="set-name">Série {j + 1}</span>
                     <strong>{formatSet(ex.mode, s)}</strong>
-                    {flags[j] && <span className="pill">Record</span>}
+                    {flags[j] && <span className="pill record">Record</span>}
                   </button>
                 </li>
               ))}
@@ -435,7 +435,7 @@ function RunningWorkout({ workout, history, customs }: { workout: Workout; histo
                   {e.name}
                   <span className="muted small">{formatSets(e.mode, e.sets)}</span>
                 </span>
-                {recordFlags(e.mode, pastSets(e, history), e.sets).some(Boolean) && <span className="pill">Record</span>}
+                {recordFlags(e.mode, pastSets(e, history), e.sets).some(Boolean) && <span className="pill record">Record</span>}
                 <button
                   type="button"
                   aria-label={`Rouvrir ${e.name}`}

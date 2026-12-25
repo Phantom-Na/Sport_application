@@ -2,7 +2,8 @@ import type { ProgramSession, Workout } from '../db/types'
 import { daysBetween, toLocalDateKey } from '../lib/dates'
 import { finishedInOrder } from './progress'
 
-const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+/** Dimanche d'abord, comme `Date.getDay`. */
+export const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
 /** Séance qui suit, dans le cycle, le modèle de la dernière séance finie (spec 6.2). */
 export function nextSession(sessions: ProgramSession[], workouts: Workout[]): ProgramSession | undefined {

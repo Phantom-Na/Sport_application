@@ -1,34 +1,42 @@
 import { useState } from 'react'
 import { BackLink, PageHeader } from '../app/nav'
-import { ROUTES, navigate } from '../app/router'
-import { lastDoneLabel, nextSession } from './cycle'
+import { ROUTES } from '../app/router'
+import { WEEKDAYS, lastDoneLabel, nextSession } from './cycle'
 import { plural, sessionSummary } from './format'
 import { setWeeklyGoal } from './programRepo'
-import { weekBonusEarned, weekSessions } from './progress'
+import { weekBonusEarned, weekDays } from './progress'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { startSession } from './startSession'
+import { NextWorkoutTile, RunningWorkoutTile } from './WorkoutTiles'
 
 /** Ce que la carte dit du bonus : il dépend de l'objectif en vigueur au moment de chaque séance, pas seulement de celui d'aujourd'hui. */
 function bonusLine(done: number, goal: number, earned: boolean): string {
-  if (earned) return 'Bonus de la semaine gagné (+100 XP)'
+  if (earned) return 'Bonus de la semaine gagné (+100\u00a0XP)'
   // Objectif baissé après coup : la prochaine séance comptée déclenchera le bonus.
-  if (done >= goal) return 'Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance complète (une par jour)'
-  return `Encore ${plural(goal - done, 'séance')} pour le bonus de la semaine (+100 XP)`
+  if (done >= goal) return 'Le bonus de la semaine (+100\u00a0XP) viendra avec ta prochaine séance complète (une par jour)'
+  return `Encore ${plural(goal - done, 'séance')} pour le bonus de la semaine (+100\u00a0XP)`
 }
 
-function WeekCard({ done, goal, earned }: { done: number; goal: number; earned: boolean }) {
+/** La semaine jour par jour (rempli = séance comptée, contour = aujourd'hui), le bonus et l'objectif. */
+function WeekCard({ days, goal, earned }: { days: ReturnType<typeof weekDays>; goal: number; earned: boolean }) {
+  const done = days.filter((d) => d.counted).length
   return (
     <section className="card" aria-labelledby="week-title">
-      <h2 className="label" id="week-title">Cette semaine</h2>
-      <div className="week-row">
-        <span className="week-dots" aria-hidden="true">
-          {Array.from({ length: Math.max(goal, done) }, (_, i) => (
-            <i key={i} className={i < done ? 'on' : undefined}>{i < done ? '✓' : ''}</i>
-          ))}
-        </span>
-        <strong className="week-count">{`${done} / ${goal}`}</strong>
-      </div>
-      <p className="muted small">{bonusLine(done, goal, earned)}</p>
+      <ol className="week-days" aria-label="Ta semaine">
+        {days.map(({ key, counted, today }, i) => {
+          const name = WEEKDAYS[(i + 1) % 7]
+          const n = Number(key.slice(8))
+          return (
+            <li key={key} className={[counted && 'on', today && 'today'].filter(Boolean).join(' ') || undefined}>
+              <span aria-hidden="true">{name[0].toUpperCase()}</span>
+              <strong aria-hidden="true">{n}</strong>
+              <span className="sr-only">{`${name} ${n}${today ? ', aujourd’hui' : ''}${counted ? ' : séance faite' : ''}`}</span>
+            </li>
+          )
+        })}
+      </ol>
+      <h2 className="week-title" id="week-title">{`${plural(done, 'séance')} sur ${goal} cette semaine`}</h2>
+      <p className={`small ${earned ? 'gold-text' : 'muted'}`}>{bonusLine(done, goal, earned)}</p>
       <div className="goal-row">
         <span className="small">{`Objectif : ${plural(goal, 'séance')} par semaine`}</span>
         <span className="mini-stepper">
@@ -40,7 +48,7 @@ function WeekCard({ done, goal, earned }: { done: number; goal: number; earned: 
   )
 }
 
-/** Mon programme (maquette 1) : échelon, semaine, prochaine séance et cycle. */
+/** Mon programme : semaine, prochaine séance et cycle. */
 export function MyProgrammePage() {
   const data = useProgramData()
   return (
@@ -68,31 +76,16 @@ function MyProgrammeBody({ data }: { data: ProgramData }) {
 
   return (
     <>
-      <WeekCard done={weekSessions(data.workouts, now)} goal={data.goal} earned={weekBonusEarned(data.workouts, now)} />
-      {running ? (
-        <section className="card" aria-labelledby="running-title">
-          <h2 className="label" id="running-title">Séance en cours</h2>
-          <p className="session-title">{running.name}</p>
-          <button type="button" className="primary wide" onClick={() => navigate(ROUTES.workout)}>Reprendre la séance</button>
-        </section>
-      ) : (
-        next && (
-          <section className="card" aria-labelledby="next-title">
-            <h2 className="label" id="next-title">Prochaine séance</h2>
-            <p className="session-title">{next.name}</p>
-            <p className="muted small">{sessionSummary(next)}</p>
-            <button type="button" className="primary wide" onClick={() => startSession(next)}>Commencer</button>
-          </section>
-        )
-      )}
+      <WeekCard days={weekDays(data.workouts, now)} goal={data.goal} earned={weekBonusEarned(data.workouts, now)} />
+      {running ? <RunningWorkoutTile workout={running} /> : next && <NextWorkoutTile session={next} label="Prochaine séance" />}
       <h2 className="section-title" id="cycle-title">Ton cycle</h2>
-      <ul className="card cycle-list" aria-labelledby="cycle-title">
+      <ul className="cycle-list" aria-labelledby="cycle-title">
         {data.sessions.map((s, i) => {
           const done = lastDoneLabel(s.id, data.workouts, now)
           const isNext = s.id === next?.id
           const open = chosen === s.id && !running && s.exercises.length > 0
           return (
-            <li key={s.id}>
+            <li key={s.id} className="tile">
               <button type="button" className="cycle-item" aria-expanded={open} onClick={() => setChosen(open ? undefined : s.id)}>
                 <span className={`cycle-num${isNext ? ' next' : ''}`}>{i + 1}</span>
                 <span className="cycle-text">

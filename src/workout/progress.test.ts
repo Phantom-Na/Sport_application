@@ -1,4 +1,4 @@
-import { computeProgress, rankOf, recordFlags, weekKey, weekSessions, isBetter } from './progress'
+import { computeProgress, rankOf, recordFlags, weekDays, weekKey, weekSessions, isBetter } from './progress'
 import { at, kg, w } from './testWorkouts'
 
 test('seuils des échelons', () => {
@@ -107,4 +107,14 @@ test('modèle supprimé : XP inchangée, séance en cours ignorée', () => {
 test('pastille Record : séries qui battent la meilleure série courante, rien sans historique', () => {
   expect(recordFlags('poids', [], [kg(100, 10)])).toEqual([false])
   expect(recordFlags('poids', [kg(60, 9), kg(60, 10)], [kg(62.5, 10), kg(60, 10), kg(65, 6)])).toEqual([true, false, true])
+})
+
+test('weekDays : du lundi au dimanche, jours comptés et aujourd’hui', () => {
+  // 7 : deux séances, un seul jour ; 8 : incomplète ; 6 : la semaine d'avant.
+  const list = [w(6, 'terminee'), w(7, 'terminee', undefined, 3, 10), w(7, 'terminee', undefined, 3, 19), w(8, 'incomplete'), w(9, 'terminee')]
+  const days = weekDays(list, new Date(2026, 11, 13, 23, 30))
+  expect(days.map((d) => d.key)).toEqual([7, 8, 9, 10, 11, 12, 13].map((d) => `2026-12-${String(d).padStart(2, '0')}`))
+  expect(days.filter((d) => d.counted).map((d) => d.key)).toEqual(['2026-12-07', '2026-12-09'])
+  expect(days.filter((d) => d.today).map((d) => d.key)).toEqual(['2026-12-13'])
+  expect(weekSessions(list, new Date(2026, 11, 13, 23, 30))).toBe(2)
 })

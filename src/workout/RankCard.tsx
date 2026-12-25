@@ -1,4 +1,3 @@
-import { ROUTES } from '../app/router'
 import { fmt } from './format'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, rankOf } from './progress'
@@ -26,11 +25,11 @@ export function rankProgressText(xp: number): string {
   return `${fmt(xp)}${NBSP}XP · encore ${fmt(RANK_XP[rank + 1] - xp)}${NBSP}XP avant ${PLANETS[rank + 1]}`
 }
 
-/** Carte « Ton échelon » (maquettes 1 et 3) ; avec `link`, elle ouvre le sous-onglet Échelon. */
-export function RankCard({ xp, link = false }: { xp: number; link?: boolean }) {
+/** Carte « Ton échelon » en tête de la liste des échelons. */
+export function RankCard({ xp }: { xp: number }) {
   const rank = rankOf(xp)
-  const content = (
-    <>
+  return (
+    <section className="card">
       <span className="rank-row">
         <Planet name={PLANETS[rank]} size={62} />
         <span className="rank-text">
@@ -40,14 +39,6 @@ export function RankCard({ xp, link = false }: { xp: number; link?: boolean }) {
           <span className="muted small">{rankProgressText(xp)}</span>
         </span>
       </span>
-      {link && <span className="rank-link">Voir tous les échelons ›</span>}
-    </>
-  )
-  return link ? (
-    <a className="card highlight rank-card" href={`#${ROUTES.rank}`}>
-      {content}
-    </a>
-  ) : (
-    <section className="card highlight rank-card">{content}</section>
+    </section>
   )
 }

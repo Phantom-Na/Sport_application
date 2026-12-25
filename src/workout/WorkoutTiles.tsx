@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ROUTES, navigate } from '../app/router'
 import type { ProgramSession, Workout } from '../db/types'
 import { NBSP } from '../lib/text'
@@ -15,38 +16,64 @@ function Dumbbell() {
   )
 }
 
-export function NextWorkoutTile({ session }: { session: ProgramSession }) {
-  const [busy, run] = useInFlight()
+function Hero({ label, name, action, children }: { label?: string; name: string; action: ReactNode; children?: ReactNode }) {
   return (
     <section className="tile hero">
       <div className="hero-head">
         <div>
-          <h2>{session.name}</h2>
-          <p>{sessionSummary(session)}</p>
+          {label && <p className="hero-label">{label}</p>}
+          <h2>{name}</h2>
+          {!label && children}
         </div>
         <Dumbbell />
       </div>
-      <button className="hero-button" disabled={busy} onClick={() => run(() => startSession(session))}>
-        Commencer
-      </button>
+      {label && children}
+      {action}
     </section>
+  )
+}
+
+/** Séance à faire. Sur le Journal : une ligne de résumé ; avec `label` (Mon programme) : la liste des exercices. */
+export function NextWorkoutTile({ session, label }: { session: ProgramSession; label?: string }) {
+  const [busy, run] = useInFlight()
+  return (
+    <Hero
+      label={label}
+      name={session.name}
+      action={
+        <button className="hero-button" disabled={busy} onClick={() => run(() => startSession(session))}>
+          Commencer
+        </button>
+      }
+    >
+      {label ? (
+        <ul className="hero-list">
+          {session.exercises.map((e, i) => (
+            <li key={i}>
+              <span>{e.name}</span>
+              <span>{plural(e.sets, 'série')}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{sessionSummary(session)}</p>
+      )}
+    </Hero>
   )
 }
 
 export function RunningWorkoutTile({ workout }: { workout: Workout }) {
   return (
-    <section className="tile hero">
-      <div className="hero-head">
-        <div>
-          <h2>{workout.name}</h2>
-          <p>Séance en cours</p>
-        </div>
-        <Dumbbell />
-      </div>
-      <button className="hero-button" onClick={() => navigate(ROUTES.workout)}>
-        Reprendre la séance
-      </button>
-    </section>
+    <Hero
+      name={workout.name}
+      action={
+        <button className="hero-button" onClick={() => navigate(ROUTES.workout)}>
+          Reprendre la séance
+        </button>
+      }
+    >
+      <p>Séance en cours</p>
+    </Hero>
   )
 }
 

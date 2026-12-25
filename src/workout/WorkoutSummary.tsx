@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { safeReturn } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
-import { fmt, formatElapsed, formatSet, plural } from './format'
+import { toLocalDateKey } from '../lib/dates'
+import { fmt, formatElapsed, formatSet, longDate, plural } from './format'
 import { doneCount } from './moves'
 import { Planet } from './Planet'
 import { PLANETS, RANK_XP, computeProgress, doneSets, finishedInOrder, owedSets, rankOf } from './progress'
-import { RankCard } from './RankCard'
+import { rankProgressText, rankShare } from './RankCard'
 import { useProgramData } from './useProgramData'
 import { NBSP } from '../lib/text'
 
@@ -32,8 +34,33 @@ function NewRank({ rank, xp, onClose }: { rank: number; xp: number; onClose: () 
   )
 }
 
-/** Écran de fin de séance (maquette 3) : expérience gagnée et échelon. */
-export function WorkoutSummary({ id }: { id: string }) {
+const RING = 212
+const RING_R = RING / 2 - 7
+
+/** La planète de l'échelon dans un anneau : la part du chemin faite vers le suivant. */
+function RankRing({ xp }: { xp: number }) {
+  const rank = rankOf(xp)
+  const name = PLANETS[rank]
+  const round = 2 * Math.PI * RING_R
+  return (
+    <a className="rank-ring" href={`#${ROUTES.rank}`}>
+      <span className="rank-dial">
+        <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} fill="none" strokeWidth="13" aria-hidden="true">
+          <circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="var(--track)" />
+          <circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="var(--bar)" strokeLinecap="round" strokeDasharray={`${rankShare(xp) * round} ${round}`} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
+        </svg>
+        {/* Saturne déborde de son diamètre avec ses anneaux. */}
+        <Planet name={name} size={name === 'Saturne' ? 96 : 146} />
+      </span>
+      <strong className="rank-name">{name}</strong>
+      <span className="muted small">{rankProgressText(xp)}</span>
+      <span className="rank-link">Voir tous les échelons ›</span>
+    </a>
+  )
+}
+
+/** Écran de fin de séance : échelon et expérience gagnée. `retour` : rouvert depuis un autre écran, sans la fête du nouvel échelon. */
+export function WorkoutSummary({ id, retour = null }: { id: string; retour?: string | null }) {
   const data = useProgramData()
   const [closed, setClosed] = useState(false)
   if (!data) return <main className="page" aria-busy="true" />
@@ -53,6 +80,8 @@ export function WorkoutSummary({ id }: { id: string }) {
   const before = rankOf(progress.totalXp - gain.xp)
   const after = rankOf(progress.totalXp)
   const complete = workout.status === 'terminee'
+  const now = new Date()
+  const earnedToday = toLocalDateKey(new Date(workout.endedAt)) === toLocalDateKey(now)
   // Les séries d'un exercice à la machine indisponible ne sont plus dues : elles ne manquent pas au compte.
   const planned = workout.exercises.reduce((n, e) => n + owedSets(e), 0)
   const unavailable = workout.exercises.filter((e) => e.unavailable).map((e) => e.name)
@@ -72,9 +101,10 @@ export function WorkoutSummary({ id }: { id: string }) {
         {moves.length > 0 && <p className="muted small summary-moves">{moves.join(' · ')}</p>}
         {unavailable.length > 0 && <p className="muted small summary-moves">{`Machine indisponible${NBSP}: ${unavailable.join(', ')}`}</p>}
       </div>
-      <section className="card highlight" aria-label="Expérience gagnée">
+      <RankRing xp={progress.totalXp} />
+      <section className="card xp-card" aria-label="Expérience gagnée">
         <div className="xp-head">
-          <span className="label">Expérience gagnée</span>
+          <span>{earnedToday ? 'Gagné aujourd’hui' : `Gagné le ${longDate(workout.endedAt, now)}`}</span>
           <strong className="xp-total">{`+${gain.xp} XP`}</strong>
         </div>
         {gain.counted && (
@@ -95,11 +125,7 @@ export function WorkoutSummary({ id }: { id: string }) {
         )}
         {gain.records.length > 0 && (
           <div className="xp-line">
-            <span>
-              {gain.records.length > 1 ? `${gain.records.length} records battus` : '1 record battu'}
-              <br />
-              <span className="muted small">{gain.records.map((r) => `${r.name} ${formatSet(workout.exercises.find((e) => e.exerciseId === r.exerciseId)?.mode ?? 'poids', r.set)}`).join(' · ')}</span>
-            </span>
+            <span>{gain.records.length > 1 ? `${gain.records.length} records battus` : '1 record battu'}</span>
             <b>{`+${gain.records.length * 10}`}</b>
           </div>
         )}
@@ -110,9 +136,19 @@ export function WorkoutSummary({ id }: { id: string }) {
           </div>
         )}
       </section>
-      <RankCard xp={progress.totalXp} link />
-      <button type="button" className="primary wide" onClick={() => navigate(ROUTES.myProgramme)}>Terminer</button>
-      {after > before && !closed && <NewRank rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
+      {gain.records.length > 0 && (
+        <ul className="records" aria-label="Records battus">
+          {gain.records.map((r, i) => (
+            <li key={i}>
+              <span>Record</span>
+              <strong>{formatSet(workout.exercises.find((e) => e.exerciseId === r.exerciseId)?.mode ?? 'poids', r.set)}</strong>
+              <span>{r.name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="primary wide" onClick={() => navigate(safeReturn(retour, ROUTES.myProgramme))}>{retour ? 'Retour' : 'Terminer'}</button>
+      {!retour && after > before && !closed && <NewRank rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
     </main>
   )
 }

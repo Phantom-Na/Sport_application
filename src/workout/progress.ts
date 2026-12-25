@@ -139,12 +139,20 @@ export function computeProgress(workouts: Workout[]): Progress {
   return { totalXp, rank: rankOf(totalXp), reachedAt, gains, sessions, records }
 }
 
-/** Séances comptées dans la semaine (lundi–dimanche locale) de `now`. */
-export function weekSessions(workouts: Workout[], now: Date): number {
-  const wk = weekKey(now.toISOString())
+/** Les sept jours de la semaine de `now`, lundi d'abord ; `counted` : une séance y rapporte son XP. */
+export function weekDays(workouts: Workout[], now: Date): { key: string; counted: boolean; today: boolean }[] {
   const { gains } = computeProgress(workouts)
-  return finishedInOrder(workouts).filter((w) => gains.get(w.id)?.counted && weekKey(w.endedAt) === wk).length
+  const counted = new Set(finishedInOrder(workouts).filter((w) => gains.get(w.id)?.counted).map((w) => dayKey(w.endedAt)))
+  const today = toLocalDateKey(now)
+  const monday = weekKey(now.toISOString())
+  return Array.from({ length: 7 }, (_, i) => {
+    const key = addDays(monday, i)
+    return { key, counted: counted.has(key), today: key === today }
+  })
 }
+
+/** Séances comptées dans la semaine (lundi–dimanche locale) de `now` : au plus une par jour. */
+export const weekSessions = (workouts: Workout[], now: Date): number => weekDays(workouts, now).filter((d) => d.counted).length
 
 /** Le bonus de la semaine de `now` a-t-il déjà été gagné ? */
 export function weekBonusEarned(workouts: Workout[], now: Date): boolean {

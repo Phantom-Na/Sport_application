@@ -35,11 +35,11 @@ test('prochaine séance, puis « Commencer » crée la séance en cours et ouvre
   await db.programSessions.bulkAdd([A, B])
   await db.workouts.add(w(9, 'terminee', undefined, 3, 18, 'a'))
   open()
-  const next = (await screen.findByRole('heading', { name: 'Prochaine séance' })).closest('section')!
-  expect(within(next).getByText('Dos / Biceps')).toBeInTheDocument()
-  expect(within(next).getByText('1 exercice · 3 séries')).toBeInTheDocument()
+  const next = (await screen.findByRole('heading', { level: 2, name: 'Dos / Biceps' })).closest('section')!
+  expect(within(next).getByText('Prochaine séance')).toBeInTheDocument()
+  expect(within(next).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['row3\u00a0séries'])
   expect(screen.queryByText(/Ton échelon/)).toBeNull()
-  expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('Cette semaine')
+  expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('1 séance sur 3 cette semaine')
   const cycle = screen.getByRole('list', { name: 'Ton cycle' })
   expect(within(cycle).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
     expect.stringContaining('Faite hier'),
@@ -63,22 +63,37 @@ test('séance en cours : « Reprendre la séance », plus de « Commencer »', a
   await db.programSessions.bulkAdd([A, B])
   await startWorkout(A, new Date(2026, 11, 10, 11))
   open()
-  await userEvent.click(await screen.findByRole('button', { name: 'Reprendre la séance' }))
+  expect(await screen.findByText('Séance en cours')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Reprendre la séance' }))
   expect(location.hash).toBe('#/programme/seance')
   expect(screen.queryByRole('button', { name: 'Commencer' })).toBeNull()
 })
 
-test('objectif de la semaine réglé à 4 → « 2 / 4 »', async () => {
+test('objectif de la semaine réglé à 4 → « 2 séances sur 4 »', async () => {
   await db.programSessions.bulkAdd([A, B])
   await db.workouts.bulkAdd([w(7, 'terminee'), w(8, 'terminee'), w(9, 'incomplete')])
   open()
-  const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
-  expect(await within(week).findByText('2 / 3')).toBeInTheDocument()
+  const week = (await screen.findByRole('heading', { name: /cette semaine$/ })).closest('section')!
+  expect(await within(week).findByText('2 séances sur 3 cette semaine')).toBeInTheDocument()
   expect(within(week).getByText('Encore 1 séance pour le bonus de la semaine (+100 XP)')).toBeInTheDocument()
   await userEvent.click(within(week).getByRole('button', { name: "Augmenter l'objectif" }))
-  expect(await within(week).findByText('2 / 4')).toBeInTheDocument()
+  expect(await within(week).findByText('2 séances sur 4 cette semaine')).toBeInTheDocument()
   expect(await db.programSettings.get('weeklyGoal')).toEqual({ key: 'weeklyGoal', value: 4 })
   expect(within(week).getByText('Objectif : 4 séances par semaine')).toBeInTheDocument()
+})
+
+test('la semaine en sept jours : séances comptées et jour d’aujourd’hui', async () => {
+  await db.programSessions.bulkAdd([A, B])
+  await db.workouts.bulkAdd([w(6, 'terminee'), w(7, 'terminee'), w(9, 'incomplete')])
+  open()
+  const days = within(await screen.findByRole('list', { name: 'Ta semaine' })).getAllByRole('listitem')
+  expect(days).toHaveLength(7)
+  expect(days[0]).toHaveTextContent(/lundi 7 : séance faite$/)
+  expect(days[2]).toHaveTextContent(/mercredi 9$/)
+  expect(days[3]).toHaveTextContent(/jeudi 10, aujourd’hui$/)
+  expect(days[3]).toHaveClass('today')
+  expect(days[6]).toHaveTextContent(/dimanche 13$/)
+  expect(days.map((d) => d.classList.contains('on'))).toEqual([true, false, false, false, false, false, false])
 })
 
 test('« Modifier le programme » mène à la modification', async () => {
@@ -93,8 +108,8 @@ describe('bonus de la semaine', () => {
     // Trois séances faites avec un objectif de 4 : pas de bonus ; l'objectif est maintenant de 3.
     await db.workouts.bulkAdd([w(7, 'terminee', undefined, 4), w(8, 'terminee', undefined, 4), w(9, 'terminee', undefined, 4)])
     open()
-    const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
-    expect(await within(week).findByText('3 / 3')).toBeInTheDocument()
+    const week = (await screen.findByRole('heading', { name: /cette semaine$/ })).closest('section')!
+    expect(await within(week).findByText('3 séances sur 3 cette semaine')).toBeInTheDocument()
     expect(within(week).getByText('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance complète (une par jour)')).toBeInTheDocument()
     expect(within(week).queryByText(/atteint/)).toBeNull()
   })
@@ -104,8 +119,8 @@ describe('bonus de la semaine', () => {
     await db.workouts.bulkAdd([w(7, 'terminee'), w(8, 'terminee'), w(9, 'terminee')])
     await db.programSettings.put({ key: 'weeklyGoal', value: 4 })
     open()
-    const week = (await screen.findByRole('heading', { name: 'Cette semaine' })).closest('section')!
-    expect(await within(week).findByText('3 / 4')).toBeInTheDocument()
+    const week = (await screen.findByRole('heading', { name: /cette semaine$/ })).closest('section')!
+    expect(await within(week).findByText('3 séances sur 4 cette semaine')).toBeInTheDocument()
     expect(within(week).getByText('Bonus de la semaine gagné (+100 XP)')).toBeInTheDocument()
     expect(within(week).queryByText(/Encore/)).toBeNull()
   })
