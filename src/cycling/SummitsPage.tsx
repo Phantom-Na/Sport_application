@@ -2,10 +2,9 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import type { Ride } from '../db/types'
 import { NBSP } from '../lib/text'
-import { fmt, shortDate } from '../workout/format'
+import { fmt, formatMeters, shortDate } from '../workout/format'
 import { JourneyList, Totals } from '../workout/JourneyList'
 import { useProgramData } from '../workout/useProgramData'
-import { formatClimb } from './format'
 import { ClimbCard, PeakIcon } from './Peak'
 import { SUMMITS, climbing } from './rides'
 
@@ -32,9 +31,9 @@ function Summits({ rides }: { rides: Ride[] }) {
   return (
     <>
       <ClimbCard climb={climb} />
-      <Totals items={[[formatClimb(total), 'grimpés'], [rides.length, rides.length > 1 ? 'sorties' : 'sortie'], [reached, reached > 1 ? 'sommets' : 'sommet']]} />
+      <Totals items={[[formatMeters(total), 'grimpés'], [rides.length, rides.length > 1 ? 'sorties' : 'sortie'], [reached, reached > 1 ? 'sommets' : 'sommet']]} />
       <JourneyList
-        steps={SUMMITS.map(({ name, height }, i) => ({ name, text: text(i, formatClimb(height)), icon: <PeakIcon summit={i} size={50} dim={i > reached} /> }))}
+        steps={SUMMITS.map(({ name, height }, i) => ({ name, text: text(i, formatMeters(height)), icon: <PeakIcon summit={i} size={50} dim={i > reached} /> }))}
         current={reached}
         share={here / (SUMMITS.at(reached)?.height ?? 1)}
         reached="gravi"

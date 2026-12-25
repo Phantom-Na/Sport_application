@@ -11,13 +11,17 @@ interface OutingListProps<T extends Run> {
   today: string
   /** « courses », « sorties ». */
   many: string
-  /** Durée, allure ou vitesse… sous les kilomètres. */
+  /** La distance : « 8 km », « 1 800 m ». */
+  distance?: (meters: number) => string
+  /** Sous le jour : le ressenti, le lieu. */
+  note?: (outing: T) => string | undefined
+  /** Durée, allure ou vitesse… sous la distance. */
   facts: (outing: T) => string
   href: (id: string) => string
 }
 
 /** Titre et liste des sorties, la plus récente d'abord. */
-export function OutingList<T extends Run>({ outings, today, many, facts, href }: OutingListProps<T>) {
+export function OutingList<T extends Run>({ outings, today, many, distance = formatKm, note = (o) => o.feeling, facts, href }: OutingListProps<T>) {
   const [all, setAll] = useState(false)
   const rows = runsInOrder(outings).reverse()
   return (
@@ -31,10 +35,10 @@ export function OutingList<T extends Run>({ outings, today, many, facts, href }:
               <a className="tile" href={href(r.id)}>
                 <span>
                   <strong>{runDay(r.date, today)}</strong>
-                  {r.feeling && <span className="muted small">{r.feeling}</span>}
+                  {note(r) && <span className="muted small">{note(r)}</span>}
                 </span>
                 <span>
-                  <b>{formatKm(r.meters)}</b>
+                  <b>{distance(r.meters)}</b>
                   <span className="muted small">{facts(r)}</span>
                 </span>
               </a>

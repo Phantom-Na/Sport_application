@@ -1,5 +1,6 @@
 import { spoken } from '../lib/text'
-import { formatClimb } from './format'
+import { formatMeters } from '../workout/format'
+import { StageCard } from '../workout/StageCard'
 import type { Stages } from '../workout/stages'
 import { SUMMITS, allReached, currentSummit } from './rides'
 
@@ -51,15 +52,13 @@ export function ClimbCard({ climb }: { climb: Stages }) {
   // Tout en bas, l'altitude s'écrit au-dessus du point : à sa gauche, elle sortirait du dessin.
   const label = x < 80 ? { x: 4, y: y - 28 } : { x: x - 14, y: y - 8, textAnchor: 'end' as const }
   return (
-    <section className="card" aria-label="Ta montée">
-      <p className="climb-top">
-        <span>
-          <span className="muted small">{done ? 'Le toit du monde' : `Tu gravis · ${index + 1} sur ${SUMMITS.length}`}</span>
-          <strong>{name}</strong>
-        </span>
-        <span className="climb-left">{done ? `Les ${SUMMITS.length} sommets sont gravis` : `Encore ${formatClimb(height - here)}`}</span>
-      </p>
-      <svg className="climb" viewBox="0 0 326 158" role="img" aria-label={spoken(`${formatClimb(here)} grimpés sur ${formatClimb(height)}`)}>
+    <StageCard
+      label="Ta montée"
+      top={done ? 'Le toit du monde' : `Tu gravis · ${index + 1} sur ${SUMMITS.length}`}
+      name={name}
+      left={done ? `Les ${SUMMITS.length} sommets sont gravis` : `Encore ${formatMeters(height - here)}`}
+    >
+      <svg className="climb" viewBox="0 0 326 158" role="img" aria-label={spoken(`${formatMeters(here)} grimpés sur ${formatMeters(height)}`)}>
         <path d="M150 150L236 62L262 84L284 70L326 118V150Z" fill="var(--surface-2)" />
         <path d={`${line(RIDGE)}L206 58L226 74L250 108L280 124L306 150Z`} fill="var(--soft)" />
         {height > SNOW && <path d="M182 24L206 58L196 54L186 64L176 50L168 56L172 40L164 40Z" fill="#fff" opacity=".9" />}
@@ -68,9 +67,9 @@ export function ClimbCard({ climb }: { climb: Stages }) {
         <path className="behind" d={line(path)} />
         <path d="M182 24V6l16 6-16 6" fill="var(--bar)" stroke="var(--bar)" strokeWidth="2" strokeLinejoin="round" />
         <circle cx={x} cy={y} r="8" fill="var(--accent-text)" stroke="var(--surface)" strokeWidth="3" />
-        {!done && <text className="here" {...label}>{formatClimb(here)}</text>}
-        <text x="206" y="18">{formatClimb(height)}</text>
+        {!done && <text className="here" {...label}>{formatMeters(here)}</text>}
+        <text x="206" y="18">{formatMeters(height)}</text>
       </svg>
-    </section>
+    </StageCard>
   )
 }

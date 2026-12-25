@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { getRideGoal, listRides } from '../cycling/ridesRepo'
-import type { CustomExercise, ProgramSession, Ride, Run, Workout } from '../db/types'
+import type { CustomExercise, ProgramSession, Ride, Run, Swim, Workout } from '../db/types'
 import { getRunGoal, listRuns } from '../running/runsRepo'
+import { getSwimGoal, listSwims } from '../swimming/swimsRepo'
 import { getWeeklyGoal, listSessions } from './programRepo'
 
 export interface ProgramData {
@@ -16,20 +17,28 @@ export interface ProgramData {
   rides: Ride[]
   /** Objectif de la semaine de vélo, en kilomètres. */
   rideGoal: number
+  swims: Swim[]
+  /** Objectif de la semaine de natation, en kilomètres. */
+  swimGoal: number
 }
 
-/** Programme, séances, courses, sorties à vélo et objectifs, tenus à jour ; `undefined` pendant le chargement. */
+/** Programme, séances, courses, sorties à vélo, natation et objectifs, tenus à jour ; `undefined` pendant le chargement. */
 export function useProgramData(): ProgramData | undefined {
   return useLiveQuery(async () => {
-    const sessions = await listSessions()
-    const workouts = await db.workouts.toArray()
-    const goal = await getWeeklyGoal()
-    const customExercises = await db.customExercises.toArray()
-    const runs = await listRuns()
-    const runGoal = await getRunGoal()
-    const rides = await listRides()
-    const rideGoal = await getRideGoal()
-    return { sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal }
+    // Toutes les lectures à la fois : l'une après l'autre, chaque sport ajouté retarderait toutes les pages.
+    const [sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal] = await Promise.all([
+      listSessions(),
+      db.workouts.toArray(),
+      getWeeklyGoal(),
+      db.customExercises.toArray(),
+      listRuns(),
+      getRunGoal(),
+      listRides(),
+      getRideGoal(),
+      listSwims(),
+      getSwimGoal(),
+    ])
+    return { sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal }
   }, [])
 }
 

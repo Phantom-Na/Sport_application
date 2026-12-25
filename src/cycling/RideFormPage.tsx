@@ -1,6 +1,6 @@
 import { ROUTES } from '../app/router'
 import { db } from '../db/db'
-import { OutingFormPage, type OutingKind } from '../running/OutingFormPage'
+import { IN_KM, OutingFormPage, type OutingKind } from '../running/OutingFormPage'
 import { formatSpeed } from './format'
 import { rideProblem } from './rides'
 import { addRide, deleteRide, updateRide } from './ridesRepo'
@@ -17,6 +17,7 @@ const RIDE: OutingKind = {
     unknown: 'Sortie introuvable.',
   },
   speed: { label: 'Ta vitesse moyenne', of: formatSpeed },
+  distance: IN_KM,
   climbs: true,
   find: (id) => db.rides.get(id),
   problem: rideProblem,

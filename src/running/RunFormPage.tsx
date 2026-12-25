@@ -1,7 +1,7 @@
 import { ROUTES } from '../app/router'
 import { db } from '../db/db'
 import { formatPace } from './format'
-import { OutingFormPage, type OutingKind } from './OutingFormPage'
+import { IN_KM, OutingFormPage, type OutingKind } from './OutingFormPage'
 import { runProblem } from './runs'
 import { addRun, deleteRun, updateRun } from './runsRepo'
 
@@ -17,7 +17,7 @@ const RUN: OutingKind = {
     unknown: 'Course introuvable.',
   },
   speed: { label: 'Ton allure', of: formatPace },
-  climbs: false,
+  distance: IN_KM,
   find: (id) => db.runs.get(id),
   problem: runProblem,
   add: addRun,

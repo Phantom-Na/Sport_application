@@ -9,7 +9,8 @@ import { lastWeeks, weekMeters } from '../running/runs'
 import { WeekBars } from '../running/WeekBars'
 import { WeekCard } from '../running/WeekCard'
 import { useProgramData, type ProgramData } from '../workout/useProgramData'
-import { RIDE_RECORD_NAMES, formatClimb, formatRideRecord, formatSpeed, rideHref, summitLine } from './format'
+import { formatMeters } from '../workout/format'
+import { RIDE_RECORD_NAMES, formatRideRecord, formatSpeed, rideHref, summitLine } from './format'
 import { PeakIcon } from './Peak'
 import { RIDE_RECORDS, climbing, currentSummit, rideRecords } from './rides'
 import { setRideGoal, stepRideGoal } from './ridesRepo'
@@ -46,7 +47,7 @@ function Riding({ data: { rides, rideGoal }, today }: { data: ProgramData; today
         outings={rides}
         today={today}
         many="sorties"
-        facts={(r) => [formatDuration(r.seconds), formatSpeed(r), ...(r.climb ? [formatClimb(r.climb)] : [])].join(' · ')}
+        facts={(r) => [formatDuration(r.seconds), formatSpeed(r), ...(r.climb ? [formatMeters(r.climb)] : [])].join(' · ')}
         href={(id) => rideHref(id, ROUTES.riding)}
       />
     </>

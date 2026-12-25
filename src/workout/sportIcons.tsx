@@ -22,6 +22,17 @@ export const BikeIcon = (props: IconProps) =>
     </>,
   )
 
+/** Nageur sur les vagues : la natation. */
+export const SwimmerIcon = (props: IconProps) =>
+  icon(
+    props,
+    <>
+      <circle cx="17.6" cy="8.4" r="2.1" />
+      <path d="M4 13.4l5.6-3.6 4 3.4M9.6 9.8L13 6.4 9.4 4.6" />
+      <path d="M2.5 17q2.4-2 4.75 0t4.75 0 4.75 0 4.75 0M2.5 21q2.4-2 4.75 0t4.75 0 4.75 0 4.75 0" />
+    </>,
+  )
+
 /** Coureur : la course à pied. */
 export const RunnerIcon = (props: IconProps) =>
   icon(

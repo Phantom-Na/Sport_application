@@ -4,13 +4,13 @@ import { ROUTES } from '../app/router'
 import { NBSP } from '../lib/text'
 import { useNow } from '../lib/useNow'
 import { toLocalDateKey } from '../lib/dates'
-import { formatClimb, summitLine } from '../cycling/format'
+import { summitLine } from '../cycling/format'
 import { PeakIcon } from '../cycling/Peak'
 import { climbing, currentSummit } from '../cycling/rides'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
 import { nextSession } from './cycle'
-import { fmt } from './format'
+import { fmt, formatMeters } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { BikeIcon, DumbbellIcon, RunnerIcon } from './sportIcons'
@@ -117,7 +117,7 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           done={kmNumber(ridden)}
           goal={`${rideGoal}${NBSP}km`}
           share={ridden / (rideGoal * 1000)}
-          detail={lastRide ? `Dernière sortie${NBSP}: ${formatKm(lastRide.meters)}${lastRide.climb ? ` et ${formatClimb(lastRide.climb)} grimpés` : ''}` : 'Note ta première sortie'}
+          detail={lastRide ? `Dernière sortie${NBSP}: ${formatKm(lastRide.meters)}${lastRide.climb ? ` et ${formatMeters(lastRide.climb)} grimpés` : ''}` : 'Note ta première sortie'}
         />
       </div>
     </>

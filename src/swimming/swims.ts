@@ -28,7 +28,7 @@ export const currentCrossing = (s: Stages) => currentStage(s, CROSSINGS.length)
 export const paceOf100 = ({ meters, seconds }: Effort): number => Math.round((seconds * 100) / meters)
 
 /** En dessous, l'allure ne compte pas comme record : un sprint suffirait. */
-const MIN_TIMED_METERS = 400
+export const MIN_TIMED_METERS = 400
 
 export type SwimRecordKind = 'distance' | 'pace'
 export const SWIM_RECORDS: SwimRecordKind[] = ['distance', 'pace']

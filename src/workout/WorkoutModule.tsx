@@ -8,6 +8,10 @@ import { SummitsPage } from '../cycling/SummitsPage'
 import { RunDonePage } from '../running/RunDonePage'
 import { RunFormPage } from '../running/RunFormPage'
 import { RunningPage } from '../running/RunningPage'
+import { CrossingsPage } from '../swimming/CrossingsPage'
+import { SwimDonePage } from '../swimming/SwimDonePage'
+import { SwimFormPage } from '../swimming/SwimFormPage'
+import { SwimmingPage } from '../swimming/SwimmingPage'
 import { CustomExercisePage } from './CustomExercisePage'
 import { EditProgramPage } from './EditProgramPage'
 import { EditSessionPage } from './EditSessionPage'
@@ -25,7 +29,7 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Sport, musculation, course à pied et vélo. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation, course à pied, vélo et natation. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
@@ -45,6 +49,10 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.rideForm) return <RideFormPage key={query} params={params} />
   if (path === ROUTES.rideDone) return <RideDonePage key={query} params={params} />
   if (path === ROUTES.summits) return <SummitsPage />
+  if (path === ROUTES.swimming) return <SwimmingPage />
+  if (path === ROUTES.swimForm) return <SwimFormPage key={query} params={params} />
+  if (path === ROUTES.swimDone) return <SwimDonePage key={query} params={params} />
+  if (path === ROUTES.crossings) return <CrossingsPage />
   if (path === ROUTES.rank) return <JourneyPage sport={params.get('sport') === 'course' ? 'course' : 'musculation'} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />

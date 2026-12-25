@@ -2,8 +2,8 @@ import { ROUTES } from '../app/router'
 import { formatDuration, goalLine, kmNumber } from '../running/format'
 import { BeatenRecords, OutingDone, useOuting } from '../running/OutingDone'
 import { useCelebrated } from '../workout/Celebration'
-import { fmt } from '../workout/format'
-import { RIDE_RECORD_NAMES, formatClimb, formatRideRecord, speedNumber } from './format'
+import { fmt, formatMeters } from '../workout/format'
+import { RIDE_RECORD_NAMES, formatRideRecord, speedNumber } from './format'
 import { NewSummit } from './NewSummit'
 import { ClimbCard } from './Peak'
 import { climbing, rideRecords, speedOf } from './rides'
@@ -35,7 +35,7 @@ export function RideDonePage({ params }: { params: URLSearchParams }) {
         <section className="card xp-card" aria-label="Mètres grimpés">
           <div className="xp-head">
             <span>{isToday ? 'Grimpé aujourd’hui' : `Grimpé le ${day}`}</span>
-            <strong className="xp-total">{`+${formatClimb(ride.climb)}`}</strong>
+            <strong className="xp-total">{`+${formatMeters(ride.climb)}`}</strong>
           </div>
         </section>
       ) : (
