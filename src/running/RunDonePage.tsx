@@ -9,7 +9,7 @@ import { NewRank } from '../workout/NewRank'
 import { RECORD_XP, SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
 import { useProgramData } from '../workout/useProgramData'
-import { RECORD_NAMES, bonusLine, formatDuration, formatKm, formatPace, formatRecord } from './format'
+import { RECORD_NAMES, bonusLine, formatDuration, formatPace, formatRecord, kmNumber } from './format'
 import { UnknownRun } from './RunFormPage'
 import { MIN_COUNTED_METERS, runProgress, weekBonus, weekMeters, type RunGain } from './runs'
 import { WeekLine } from './WeekLine'
@@ -77,7 +77,7 @@ export function RunDonePage({ params }: { params: URLSearchParams }) {
         {run.feeling && <p className="muted">{`Ressenti : ${run.feeling}`}</p>}
       </div>
       <section className="card run-stats" role="group" aria-label="Ta course">
-        <span><strong>{formatKm(run.meters)}</strong><span className="muted small">distance</span></span>
+        <span><strong>{kmNumber(run.meters)}</strong><span className="muted small">km</span></span>
         <span><strong>{formatDuration(run.seconds)}</strong><span className="muted small">durée</span></span>
         <span><strong>{formatPace(run).split(NBSP)[0]}</strong><span className="muted small">par km</span></span>
       </section>

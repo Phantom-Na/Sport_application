@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('mon programme : créer une séance, la faire, la reprendre après un rechargement, gagner 100 XP', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('./#/programme')
+  await page.getByRole('link', { name: /^Musculation/ }).click()
   await page.getByRole('link', { name: /Mon programme/ }).click()
   await page.getByRole('link', { name: 'Crée ta première séance' }).click()
   await page.getByLabel('Nom de la nouvelle séance').fill('Pecs / Triceps')
@@ -151,7 +152,7 @@ test('progression : deux séances à 20 puis 22,5 kg, la courbe et l’écart ap
   await session()
   await session('22,5')
 
-  await page.goto('./#/programme')
+  await page.goto('./#/programme/musculation')
   await expect(page.locator('.hub-card strong')).toHaveText(['Échelon', 'Mon programme', 'Progression', 'Exercices'])
   await expect(page.getByRole('link', { name: /^Progression/ })).toContainText('Meilleure progression : Développé couché à la barre +2,5 kg')
   expect(await noOverflow()).toBe(true)

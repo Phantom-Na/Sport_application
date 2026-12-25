@@ -28,7 +28,7 @@ test('juste enregistrée : distance, durée, allure, XP, record et semaine', asy
   const title = await open([old, last], 'id=r&nouveau=1&retour=%2Faujourdhui')
   expect(title).toHaveTextContent('Course enregistrée')
   expect(screen.getByText('Bravo !')).toBeInTheDocument()
-  expect(plain(screen.getByRole('group', { name: 'Ta course' }))).toBe('5 kmdistance27:00durée5:24par km')
+  expect(plain(screen.getByRole('group', { name: 'Ta course' }))).toBe('5km27:00durée5:24par km')
   expect(xp()).toBe('Gagné aujourd’hui+110 XPCourse terminée+1001 record battu+10')
   const records = within(screen.getByRole('list', { name: 'Records battus' })).getAllByRole('listitem')
   expect(records.map(plain)).toEqual(['5 km27:00avant : 28:03'])

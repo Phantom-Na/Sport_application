@@ -367,7 +367,7 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .feelings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .feelings button { padding: 0 4px; background: var(--surface); }
 .feelings button[aria-pressed='true'] { background: var(--run-bg); color: var(--run-text); border-color: var(--run-bar); }
-.run-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.run-stats { display: flex; justify-content: space-around; gap: 8px; text-align: center; }
 .run-stats > span { display: flex; flex-direction: column; min-width: 0; }
 .run-stats strong { font-family: var(--display); font-size: clamp(19px, 6vw, 24px); line-height: 1.2; }
 .run-week { margin: 0; font-weight: 600; color: var(--muted); }
@@ -391,10 +391,10 @@ a.run-rank { margin: 12px 0; }
 .run-list a > span:last-child { flex: none; text-align: right; }
 .run-list b { font-family: var(--display); font-size: 17px; }
 /* Sport : une tuile par sport, à sa couleur. */
-.sport-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 16px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
-.sport-top { display: flex; align-items: center; gap: 12px; }
+.sport-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
+.sport-top { display: flex; align-items: center; gap: 10px; }
 .sport-top .planet { flex: none; }
-.sport-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--accent); color: var(--accent-contrast); }
+.sport-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: var(--accent-contrast); }
 .sport-week { font-size: 15px; font-weight: 600; color: var(--muted); }
 .sport-week b { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--text); }
 .sport-detail { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }

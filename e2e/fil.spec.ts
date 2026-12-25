@@ -189,8 +189,8 @@ for (const scroll of [0, 100, 150]) {
   test(`double toucher sur « Commencer » (page descendue de ${scroll} px) : la séance s'ouvre intacte`, async ({ page }) => {
     await openHome(page, 390)
     // L'écran de séance déjà chargé, il s'affiche aussitôt.
-    await page.getByRole('link', { name: 'Programme' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Programme' })).toBeVisible()
+    await page.getByRole('link', { name: 'Sport', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Sport' })).toBeVisible()
     await page.getByRole('link', { name: 'Journal' }).click()
     const start = page.getByRole('button', { name: 'Commencer' })
     await expect(start).toBeVisible()
