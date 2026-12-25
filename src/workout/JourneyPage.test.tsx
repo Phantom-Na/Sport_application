@@ -122,6 +122,8 @@ describe('un échelon par sport', () => {
     ])
     expect(row('Départemental 5').getByText('Toi')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Ton échelon · 2 sur 15')
+    // 410 XP, entre 200 et 500 : 70 % de la marche, en haut et dans la liste.
+    expect([...document.querySelectorAll<HTMLElement>('.xp-bar i')].map((i) => i.style.width)).toEqual(['70%', '70%'])
     expect(row('Départemental 4').getByText(/^À 500\sXP$/)).toBeInTheDocument()
     expect(row('Ligue des champions').getByText(/^À 22\s000\sXP$/)).toBeInTheDocument()
     expect([...list.querySelectorAll('svg[data-rank] text')].map((t) => t.textContent)).toEqual(['D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'R3', 'R2', 'R1', 'N2', 'N1', 'L3', 'L2', 'L1'])

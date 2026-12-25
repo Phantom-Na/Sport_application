@@ -20,7 +20,7 @@ test('noter une séance depuis le Journal, changer d’échelon, revenir au Jour
   await expect(page.getByLabel('Départ')).toHaveValue('18:21')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   const party = page.getByRole('dialog', { name: 'Nouvel échelon !' })
-  await expect(party).toContainText('Poisson-clown')
+  await expect(party.locator('.new-rank-name')).toHaveText(/^Poisson-\u2060clown$/)
   await party.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByRole('region', { name: 'Expérience gagnée' })).toContainText('+120')
 
@@ -132,7 +132,10 @@ for (const width of [320, 390]) {
     for (const [count, name] of [[18, 'Poisson-globe'], [75, 'Tortue de mer']] as const) {
       const swims = Array.from({ length: count }, (_, i) => swim(i ? `s${i}` : 'new', new Date(Date.UTC(2026, 11, 10 - i)).toISOString().slice(0, 10), 1000, 1300, { weeklyGoalKm: 50 }))
       await open(page, width, { swims }, '#/programme/natation/fin?id=new&nouveau=1')
-      await expect(page.getByRole('dialog', { name: 'Nouvel échelon !' })).toContainText(name)
+      await expect(page.locator('.new-rank-name')).toHaveText(new RegExp(name.replace('-', '-\\u2060')))
+      // Le nom entier sur une ligne : ni son chiffre, ni sa fin après le tiret ne passent dessous.
+      const lines = await page.locator('.new-rank-name').evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+      expect(lines, name).toBe(1)
       const cut = await page.locator('.new-rank').evaluate((d) => [...d.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1).map((e) => e.className))
       expect(cut, name).toEqual([])
       expect(await defects(page), name).toEqual(NONE)

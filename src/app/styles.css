@@ -713,7 +713,8 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .swim-theme .new-rank-planet { background: radial-gradient(circle, rgba(53, 191, 230, .3) 0%, rgba(53, 191, 230, 0) 68%); }
 .foot-theme .new-rank-planet { background: radial-gradient(circle, rgba(154, 124, 255, .3) 0%, rgba(154, 124, 255, 0) 68%); }
 .new-rank-name { font-family: var(--display); font-weight: 700; font-size: 42px; line-height: 1.1; margin: 0; }
-.foot-theme .new-rank-name { font-size: clamp(33px, 10.6vw, 42px); }
+/* « Départemental 5 » et « Poisson-globe » tiennent sur une ligne à 320 px. */
+:is(.swim-theme, .foot-theme) .new-rank-name { font-size: clamp(32px, 10.3vw, 42px); }
 .new-rank-text { margin: 22px 8px 8px; font-size: 16px; line-height: 1.45; }
 .new-rank-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 28px; }
 .new-rank button.wide { max-width: 480px; }

@@ -120,6 +120,10 @@ test('weekDays : du lundi au dimanche, jours comptés et aujourd’hui', () => {
   expect(weekSessions(list, new Date(2026, 11, 13, 23, 30))).toBe(2)
 })
 
+test('paliers du football : ceux de la conception', () => {
+  expect(FOOTBALL_RANK_XP).toEqual([0, 200, 500, 1000, 1700, 2600, 3700, 5000, 6600, 8500, 10_700, 13_200, 16_000, 18_900, 22_000])
+})
+
 test('paliers : toujours plus hauts, des marches toujours plus grandes, et le même sommet partout', () => {
   for (const levels of [RANK_XP, FOOTBALL_RANK_XP]) {
     const steps = levels.slice(1).map((xp, i) => xp - levels[i])

@@ -42,7 +42,7 @@ export function footballWeekText(days: number, goal: number, earned: boolean): s
   return days < goal ? `Match ou entraînement${NBSP}: encore ${goal - days} pour ton objectif ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine séance`
 }
 
-/** « 2 240 XP · prochain à 2 800 » */
+/** « 2 240 XP · prochain à 2 600 » */
 export function nextRankText(xp: number): string {
   const next = FOOTBALL_RANK_XP[rankOf(xp, FOOTBALL_RANK_XP) + 1]
   return `${fmt(xp)}${NBSP}XP · ${next === undefined ? 'échelon maximal' : `prochain à ${fmt(next)}`}`

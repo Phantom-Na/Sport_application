@@ -13,7 +13,7 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-const plain = (el: Element) => el.textContent!.replace(/[\u00a0\u202f]/g, ' ')
+const plain = (el: Element) => el.textContent!.replace(/[\u00a0\u202f]/g, ' ').replace(/\u2060/g, '')
 const region = (name: string) => plain(screen.getByRole('region', { name }))
 const open = async (swims: Swim[], query: string) => {
   await db.swims.bulkAdd(swims)
@@ -46,6 +46,16 @@ test('trop courte, ou deuxième du jour : la phrase qui dit pourquoi les 100 XP 
   expect(region('Expérience gagnée')).toBe('Gagné le 22 décembre+0 XPUne séance est déjà comptée ce jour-là : celle-ci compte pour tes kilomètres et tes records, mais pas pour les 100 XP.')
   location.hash = '#/programme/natation/fin?id=c'
   await waitFor(() => expect(region('Expérience gagnée')).toBe('Gagné aujourd’hui+0 XPLes 100 XP viennent à partir de 200 m : celle-ci compte pour tes kilomètres.'))
+})
+
+test('objectif baissé après coup : le bonus reste à venir, sans la couleur de ce qui est gagné', async () => {
+  await db.programSettings.put({ key: 'weeklySwimKm', value: 1 })
+  await open([swim(24, 1800, 2304, { id: 'n' })], 'id=n')
+  const text = screen.getByText(/viendra avec ta prochaine séance/)
+  expect(text).not.toHaveClass('gold-text')
+  location.hash = '#/programme/natation'
+  await screen.findByRole('heading', { level: 1, name: 'Natation' })
+  expect(await screen.findByText(/viendra avec ta prochaine séance/)).not.toHaveClass('gold-text')
 })
 
 describe('nouvel échelon', () => {

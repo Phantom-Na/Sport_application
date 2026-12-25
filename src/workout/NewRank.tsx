@@ -11,7 +11,7 @@ export function NewRank({ sport, rank, xp, onClose }: { sport: Sport; rank: numb
     <Celebration
       title="Nouvel échelon !"
       picture={<RankIcon sport={sport} rank={rank} size={150} />}
-      name={RANK_NAMES[sport][rank]}
+      name={keepTogether(RANK_NAMES[sport][rank])}
       place={`Échelon ${rank + 1} sur ${levels.length}`}
       text={`Tu as passé le cap des ${fmt(levels[rank])}${NBSP}XP.`}
       next={next !== undefined ? `Prochain échelon${NBSP}: ${keepTogether(RANK_NAMES[sport][next])}, dans ${fmt(levels[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}

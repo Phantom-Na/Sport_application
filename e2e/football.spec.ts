@@ -106,6 +106,9 @@ for (const width of [320, 390]) {
     ] as const) {
       await open(page, width, { football: [...football] }, '#/programme/football/fin?id=new&nouveau=1')
       await expect(page.getByRole('dialog', { name: 'Nouvel échelon !' })).toContainText(name)
+      // Le nom entier sur une ligne : ni son chiffre, ni sa fin après le tiret ne passent dessous.
+      const lines = await page.locator('.new-rank-name').evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+      if (name === 'Départemental 5') expect(lines, name).toBe(1)
       const cut = await page.locator('.new-rank').evaluate((d) => [...d.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1).map((e) => e.className))
       expect(cut, name).toEqual([])
       expect(await defects(page), name).toEqual(NONE)

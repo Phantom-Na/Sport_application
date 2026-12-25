@@ -1,7 +1,7 @@
-import { footballFacts, footballNote, footballTitle, footballWeek, footballWeekText, resultText, scoreText } from './format'
+import { footballFacts, footballNote, footballTitle, footballWeek, footballWeekText, nextRankText, resultText, scoreText } from './format'
 import { match, training } from './testFootball'
 
-const plain = (s: string) => s.replace(/\u00a0/g, ' ')
+const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ')
 
 test('score et résultat, « nous » toujours devant', () => {
   const at = (us: number, them: number) => match(8, us, them).match!
@@ -27,4 +27,10 @@ test('la semaine : jours joués, objectif et bonus', () => {
   expect(plain(footballWeekText(2, 2, true))).toBe('Bonus de la semaine gagné (+100 XP)')
   // Objectif baissé après coup.
   expect(plain(footballWeekText(2, 1, false))).toBe('Le bonus de la semaine (+100 XP) viendra avec ta prochaine séance')
+})
+
+test('le prochain palier est celui du football, pas celui des autres sports', () => {
+  expect([0, 199, 250, 2240, 21_999, 22_000].map((xp) => plain(nextRankText(xp)))).toEqual([
+    '0 XP · prochain à 200', '199 XP · prochain à 200', '250 XP · prochain à 500', '2 240 XP · prochain à 2 600', '21 999 XP · prochain à 22 000', '22 000 XP · échelon maximal',
+  ])
 })
