@@ -6,18 +6,19 @@ import { JourneyList, Totals } from './JourneyList'
 import { RankCard, rankShare } from './RankCard'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { useProgramData, type ProgramData } from './useProgramData'
+import { footballProgress } from '../football/football'
 import { runProgress } from '../running/runs'
 import { NBSP } from '../lib/text'
 
-/** Les planètes grandissent d'un échelon à l'autre ; les animaux ont tous la même taille. */
+/** Les planètes grandissent d'un échelon à l'autre ; les animaux et les écussons ont tous la même taille. */
 const SIZES = [18, 20, 22, 24, 26, 30, 32, 36, 38, 40, 46, 52]
-const ANIMAL_SIZE = 46
+const SAME_SIZE = 46
 
 type Total = { value: number; one: string; many: string }
 const records = (value: number): Total => ({ value, one: 'record', many: 'records' })
 
-/** Ce que chaque sport compte : une séance finie, une course notée. */
-const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramData) => Climb & { totals: Total[] } }> = {
+/** Ce que chaque sport compte : une séance finie, une course ou un match noté. */
+const SPORTS: Record<Sport, { theme?: string; back: string; from: string; climb: (data: ProgramData) => Climb & { totals: Total[] } }> = {
   musculation: {
     back: ROUTES.strength,
     from: ROUTES.rank,
@@ -27,6 +28,7 @@ const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramD
     },
   },
   course: {
+    theme: 'run-theme',
     back: ROUTES.running,
     from: `${ROUTES.rank}?sport=course`,
     climb: ({ runs }) => {
@@ -34,14 +36,23 @@ const SPORTS: Record<Sport, { back: string; from: string; climb: (data: ProgramD
       return { ...p, totals: [{ value: runs.length, one: 'course', many: 'courses' }, records(p.records)] }
     },
   },
+  football: {
+    theme: 'foot-theme',
+    back: ROUTES.football,
+    from: `${ROUTES.rank}?sport=football`,
+    climb: ({ football }) => {
+      const p = footballProgress(football)
+      return { ...p, totals: [{ value: p.matches, one: 'match', many: 'matchs' }, { value: p.trainings, one: 'entraînement', many: 'entraînements' }] }
+    },
+  },
 }
 
 /** Échelon d'un sport : l'échelon actuel, les totaux et le parcours des 12 échelons (maquette 5). */
 export function JourneyPage({ sport }: { sport: Sport }) {
   const data = useProgramData()
-  const { back, from, climb } = SPORTS[sport]
+  const { theme, back, from, climb } = SPORTS[sport]
   return (
-    <main className={sport === 'course' ? 'page run-theme' : 'page'} aria-busy={data ? undefined : true}>
+    <main className={theme ? `page ${theme}` : 'page'} aria-busy={data ? undefined : true}>
       <BackLink to={back} />
       <PageHeader title="Échelon" from={from} />
       {data && <Journey sport={sport} {...climb(data)} />}
@@ -66,7 +77,7 @@ function Journey({ sport, totalXp, rank, reachedAt, totals }: Climb & { sport: S
         steps={RANK_NAMES[sport].map((name, i) => ({
           name,
           text: text(i),
-          icon: <RankIcon sport={sport} rank={i} size={sport === 'course' ? ANIMAL_SIZE : SIZES[i]} dim={i > rank} />,
+          icon: <RankIcon sport={sport} rank={i} size={sport === 'musculation' ? SIZES[i] : SAME_SIZE} dim={i > rank} />,
         }))}
         current={rank}
         share={rankShare(totalXp)}

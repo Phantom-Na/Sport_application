@@ -46,6 +46,11 @@
   --swim-bar: #35bfe6;
   --on-swim: #04222e;
   --land: #454d61;
+  /* Violet : football. */
+  --foot-bg: #33275e;
+  --foot-text: #d0c2ff;
+  --foot-bar: #9a7cff;
+  --on-foot: #170d38;
   --display: Lexend, Figtree, -apple-system, sans-serif;
   color-scheme: dark;
   font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -381,17 +386,23 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 .swim-theme {
   --accent: var(--swim-text); --accent-contrast: var(--on-swim); --accent-text: var(--swim-text); --bar: var(--swim-bar); --soft: var(--swim-bg);
 }
+.foot-theme {
+  --accent: var(--foot-text); --accent-contrast: var(--on-foot); --accent-text: var(--foot-text); --bar: var(--foot-bar); --soft: var(--foot-bg);
+}
 .hub-chevron { font-size: 30px; font-weight: 700; line-height: 1; color: var(--accent-text); }
-/* Course à pied, vélo et natation : saisie et bilan. */
+/* Course à pied, vélo, natation et football : saisie et bilan. */
 .unit-field { position: relative; }
 .unit-field input { min-height: 58px; padding-right: 48px; font-family: var(--display); font-weight: 700; font-size: 26px; }
 .unit-field span { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--muted); font-weight: 600; font-size: 15px; pointer-events: none; }
 .duration { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .duration .unit-field input { padding-left: 10px; padding-right: 40px; }
 .duration .unit-field span { right: 10px; font-size: 14px; }
+/* Deux cases côte à côte : le score, ses buts et ses passes. */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pair .unit-field input { padding-right: 62px; }
 .group-label { margin: 16px 0 6px; color: var(--muted); font-size: 0.9rem; }
 /* Le champ « Départ » du téléphone a sa propre largeur : il se serre dans la sienne. */
-:is(.run-theme, .bike-theme, .swim-theme) .row > * { min-width: 0; }
+:is(.run-theme, .bike-theme, .swim-theme, .foot-theme) .row > * { min-width: 0; }
 .pace { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 18px; border-radius: 20px; background: var(--soft); color: var(--accent-text); font-weight: 600; }
 .pace strong { font-family: var(--display); font-size: 28px; line-height: 1.1; }
 /* « 2:08 /100 m » est long : à 320 px, il laisse « Ton allure » sur une ligne. */
@@ -563,6 +574,16 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 /* Échelon de la course : un animal dans un rond vert. */
 .animal { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--run-bg); line-height: 1; }
 .animal.dim { filter: grayscale(1); opacity: .45; }
+/* « Départemental » est long : à 320 px, il tient sans déborder. */
+.foot-theme .run-rank strong { font-size: clamp(16px, 5.3vw, 21px); }
+.foot-theme .rank-row .rank-name { font-size: clamp(17px, 10vw - 15px, 24px); }
+.foot-theme .journey-text strong { font-size: clamp(15px, 4.7vw, 18px); }
+/* Échelon du football : un écusson. */
+.crest { flex: none; display: block; }
+.crest .shield { fill: var(--foot-bg); stroke: var(--foot-bar); stroke-width: 3; stroke-linejoin: round; }
+.crest text { fill: var(--foot-text); font-family: var(--display); font-size: 19px; font-weight: 700; }
+.crest .star { fill: var(--foot-text); }
+.crest.dim { filter: grayscale(1); opacity: .45; }
 .journey-planet { width: 64px; display: flex; justify-content: center; flex: none; }
 .journey-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .journey-text strong { font-family: var(--display); font-weight: 700; font-size: 18px; }
@@ -685,7 +706,9 @@ button.abandon { display: block; margin: 8px auto 12px; }
 .run-theme .new-rank-planet { background: radial-gradient(circle, rgba(127, 194, 74, .3) 0%, rgba(127, 194, 74, 0) 68%); }
 .bike-theme .new-rank-planet { background: radial-gradient(circle, rgba(240, 139, 62, .3) 0%, rgba(240, 139, 62, 0) 68%); }
 .swim-theme .new-rank-planet { background: radial-gradient(circle, rgba(53, 191, 230, .3) 0%, rgba(53, 191, 230, 0) 68%); }
+.foot-theme .new-rank-planet { background: radial-gradient(circle, rgba(154, 124, 255, .3) 0%, rgba(154, 124, 255, 0) 68%); }
 .new-rank-name { font-family: var(--display); font-weight: 700; font-size: 42px; line-height: 1.1; margin: 0; }
+.foot-theme .new-rank-name { font-size: clamp(33px, 10.6vw, 42px); }
 .new-rank-text { margin: 22px 8px 8px; font-size: 16px; line-height: 1.45; }
 .new-rank-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 28px; }
 .new-rank button.wide { max-width: 480px; }

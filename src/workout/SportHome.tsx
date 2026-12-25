@@ -7,16 +7,18 @@ import { toLocalDateKey } from '../lib/dates'
 import { summitLine } from '../cycling/format'
 import { PeakIcon } from '../cycling/Peak'
 import { climbing, currentSummit } from '../cycling/rides'
+import { daysPlayed, footballProgress } from '../football/football'
+import { resultText } from '../football/format'
 import { formatKm, formatPace, kmNumber } from '../running/format'
 import { runProgress, runsInOrder, weekMeters } from '../running/runs'
 import { crossingLine, formatPace100 } from '../swimming/format'
 import { StraitIcon } from '../swimming/Strait'
 import { crossing, currentCrossing } from '../swimming/swims'
 import { nextSession } from './cycle'
-import { fmt, formatMeters } from './format'
+import { fmt, formatMeters, plural } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
-import { BikeIcon, DumbbellIcon, RunnerIcon, SwimmerIcon } from './sportIcons'
+import { BallIcon, BikeIcon, DumbbellIcon, RunnerIcon, SwimmerIcon } from './sportIcons'
 import { useProgramData, type ProgramData } from './useProgramData'
 
 interface SportCardProps {
@@ -72,8 +74,14 @@ function strengthDetail({ sessions, workouts }: ProgramData): string {
   return next ? `Prochaine séance${NBSP}: ${next.name}` : 'Crée ton programme'
 }
 
+function footballDetail({ football }: ProgramData): string {
+  const last = runsInOrder(football).at(-1)
+  if (!last) return 'Note ton premier match'
+  return last.match ? `Dernier match${NBSP}: ${resultText(last.match)}` : `Dernier entraînement${NBSP}: ${last.minutes}${NBSP}min`
+}
+
 function Sports({ data, now }: { data: ProgramData; now: Date }) {
-  const { workouts, goal, runs, runGoal, rides, rideGoal, swims, swimGoal } = data
+  const { workouts, goal, runs, runGoal, rides, rideGoal, swims, swimGoal, football, footballGoal } = data
   const sessions = weekSessions(workouts, now)
   const meters = weekMeters(runs, toLocalDateKey(now))
   const lastRun = runsInOrder(runs).at(-1)
@@ -83,6 +91,7 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
   const swum = weekMeters(swims, toLocalDateKey(now))
   const lastSwim = runsInOrder(swims).at(-1)
   const stages = crossing(swims)
+  const played = daysPlayed(football, toLocalDateKey(now))
   const running = workouts.find((w) => w.status === 'en-cours')
   return (
     <>
@@ -136,6 +145,17 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           goal={`${swimGoal}${NBSP}km`}
           share={swum / (swimGoal * 1000)}
           detail={lastSwim ? `Dernière séance${NBSP}: ${formatMeters(lastSwim.meters)} à ${formatPace100(lastSwim)}` : 'Note ta première séance'}
+        />
+        <SportCard
+          className="foot-theme"
+          href={ROUTES.football}
+          name="Football"
+          icon={<BallIcon size={27} />}
+          {...rankOn('football', footballProgress(football))}
+          done={String(played)}
+          goal={plural(footballGoal, 'séance')}
+          share={played / footballGoal}
+          detail={footballDetail(data)}
         />
       </div>
     </>

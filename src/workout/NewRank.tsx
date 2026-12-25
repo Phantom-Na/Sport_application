@@ -15,7 +15,7 @@ export function NewRank({ sport, rank, xp, onClose }: { sport: Sport; rank: numb
       place={`Échelon ${rank + 1} sur ${RANK_XP.length}`}
       text={`Tu as passé le cap des ${fmt(RANK_XP[rank])}${NBSP}XP.`}
       next={next !== undefined ? `Prochain échelon${NBSP}: ${RANK_NAMES[sport][next]}, dans ${fmt(RANK_XP[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}
-      row={RANK_NAMES[sport].slice(0, rank + 1).map((name, i) => <RankIcon key={name} sport={sport} rank={i} size={sport === 'course' ? 30 : 12 + i * 2} />)}
+      row={RANK_NAMES[sport].slice(0, rank + 1).map((name, i) => <RankIcon key={name} sport={sport} rank={i} size={sport === 'musculation' ? 12 + i * 2 : 30} />)}
       onClose={onClose}
     />
   )

@@ -1,6 +1,7 @@
 import type { Entry, Meal, ProgramSession, Supplement, SupplementIntake, Workout } from '../db/types'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
+import { match, training } from '../football/testFootball'
 import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
 import { swim } from '../swimming/testSwims'
@@ -36,6 +37,7 @@ const line = (i: TimelineItem): string => {
     : i.kind === 'run' ? `${i.run.meters} m`
     : i.kind === 'ride' ? `${i.ride.meters} m`
     : i.kind === 'swim' ? `${i.swim.meters} m`
+    : i.kind === 'football' ? `${i.football.minutes} min`
     : i.workout.templateId
   return `${time} ${i.kind} ${what}`.trim()
 }
@@ -183,6 +185,16 @@ describe('lastMealTimes', () => {
     expect([...times]).toEqual([[mealKey('Déjeuner'), '13:05']])
     expect(await db.meals.count()).toBe(4)
   })
+})
+
+test('football : à l’heure du départ, les séances de ce jour seulement', () => {
+  expect(lines({ now: now(23), football: [match(9, 1, 0), match(10, 1, 0), training(10, { time: '21:00' }), training(11)] })).toEqual([
+    '08:00 proposal Petit-déjeuner',
+    '12:30 proposal Déjeuner',
+    '15:00 football 90 min',
+    '20:00 proposal Dîner',
+    '21:00 football 75 min',
+  ])
 })
 
 test('vélo et natation : à leur heure de départ, ceux de ce jour seulement, mêlés aux courses', () => {

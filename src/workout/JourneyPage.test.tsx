@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { db } from '../db/db'
+import { match, training } from '../football/testFootball'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
@@ -93,5 +94,20 @@ describe('un échelon par sport', () => {
     expect(row('Escargot').getByText('Toi')).toBeInTheDocument()
     expect(screen.getByText(/^310\sXP · encore 90\sXP avant Tortue$/)).toBeInTheDocument()
     expect(document.querySelector('.planet')).toBeNull()
+  })
+
+  test('football : douze divisions, ses matchs et ses entraînements, retour à sa page', async () => {
+    await db.football.bulkAdd([training(8), training(10), match(13, 2, 1, 1)])
+    open('sport=football')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/football')
+    const list = await screen.findByRole('list')
+    expect(within(list).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
+      '1 Départemental 3', '2 Départemental 2', '3 Départemental 1', '4 Régional 3', '5 Régional 2', '6 Régional 1',
+      '7 National 2', '8 National 1', '9 Ligue 3', '10 Ligue 2', '11 Ligue 1', '12 Ligue des champions',
+    ])
+    expect(row('Départemental 2').getByText('Toi')).toBeInTheDocument()
+    expect([...list.querySelectorAll('svg[data-rank] text')].map((t) => t.textContent)).toEqual(['D3', 'D2', 'D1', 'R3', 'R2', 'R1', 'N2', 'N1', 'L3', 'L2', 'L1'])
+    expect(list.querySelector('svg[data-rank="Ligue des champions"]')).not.toBeNull()
+    expect(screen.getByRole('group', { name: 'Totaux' }).textContent).toBe('410XP au total1match2entraînements')
   })
 })

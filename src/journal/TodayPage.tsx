@@ -14,6 +14,8 @@ import { listIntakes, listSupplements } from '../supplements/supplementsRepo'
 import { WaterTile } from '../water/WaterTile'
 import { runGains } from '../running/runs'
 import { RunTile } from '../running/RunTile'
+import { footballGains } from '../football/football'
+import { FootballTile } from '../football/FootballTile'
 import { SwimTile } from '../swimming/SwimTile'
 import { DoneWorkoutTile, GoalReachedTile, NextWorkoutTile, RunningWorkoutTile } from '../workout/WorkoutTiles'
 import { computeProgress } from '../workout/progress'
@@ -101,9 +103,10 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const here = date === today ? ROUTES.today : `${ROUTES.today}?d=${date}`
   const noteHref = (form: string) => `#${form}?${date === today ? '' : `d=${date}&`}retour=${encodeURIComponent(here)}`
 
-  const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs, rides: program.rides, swims: program.swims }) : []
+  const items = data && program ? buildTimeline({ ...data, now, program, runs: program.runs, rides: program.rides, swims: program.swims, football: program.football }) : []
   const gains = program && items.some((i) => i.kind === 'done-workout') ? computeProgress(program.workouts).gains : undefined
   const runXp = program && items.some((i) => i.kind === 'run') ? runGains(program.runs) : undefined
+  const footballXp = program && items.some((i) => i.kind === 'football') ? footballGains(program.football) : undefined
 
   const line = (item: TimelineItem, day: string): ReactNode => {
     switch (item.kind) {
@@ -175,6 +178,12 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
         return (
           <Line key={item.key} label={item.time}>
             <SwimTile swim={item.swim} from={here} />
+          </Line>
+        )
+      case 'football':
+        return (
+          <Line key={item.key} label={item.time}>
+            <FootballTile football={item.football} gain={footballXp?.get(item.football.id)} from={here} />
           </Line>
         )
       case 'running':

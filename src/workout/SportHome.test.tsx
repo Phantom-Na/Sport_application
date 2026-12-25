@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
+import { match, training } from '../football/testFootball'
 import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
 import { swim } from '../swimming/testSwims'
@@ -25,7 +26,7 @@ test('base vide : une tuile par sport, au premier échelon, qui invite à commen
   const { container } = home()
   expect(screen.getByRole('heading', { level: 1, name: 'Sport' })).toBeInTheDocument()
   expect(await screen.findByText('Crée ton programme')).toBeInTheDocument()
-  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied', 'Vélo', 'Natation'])
+  expect(cardTitles(container)).toEqual(['Musculation', 'Course à pied', 'Vélo', 'Natation', 'Football'])
   const strength = screen.getByRole('link', { name: /^Musculation/ })
   expect(strength).toHaveAttribute('href', '#/programme/musculation')
   expect(plain(strength)).toContain('Cérès · 0 XP')
@@ -77,6 +78,18 @@ test('tuile Natation : la traversée en cours, la semaine et la dernière séanc
   await db.swims.bulkAdd([swim(8, 1500, 1980), swim(10, 1800, 2304)])
   await waitFor(() => expect(plain(tile)).toBe('Natation Dardanelles · 0,8 / 4,5 km›3,3 / 3 km cette semaineDernière séance : 1 800 m à 2:08 /100 m'))
   expect(tile.querySelector('[data-crossing="Dardanelles"]')).not.toBeNull()
+})
+
+test('tuile Football : la division, les jours joués et la dernière séance', async () => {
+  home()
+  const tile = await screen.findByRole('link', { name: /^Football/ })
+  expect(tile).toHaveAttribute('href', '#/programme/football')
+  expect(plain(tile)).toBe('Football Départemental 3 · 0 XPD3›0 / 2 séances cette semaineNote ton premier match')
+  await db.football.bulkAdd([training(7), match(9, 3, 1, 1, 0)])
+  await waitFor(() => expect(plain(tile)).toBe('Football Départemental 3 · 310 XPD3›2 / 2 séances cette semaineDernier match : gagné 3 – 1'))
+  expect(tile.querySelector('[data-rank="Départemental 3"]')).not.toBeNull()
+  await db.football.add(training(10))
+  await waitFor(() => expect(plain(tile)).toContain('Dernier entraînement : 75 min'))
 })
 
 test('appli gardée ouverte jusqu’au lundi suivant : les deux semaines repartent de zéro', async () => {

@@ -33,6 +33,16 @@ export const SwimmerIcon = (props: IconProps) =>
     </>,
   )
 
+/** Ballon : le football. */
+export const BallIcon = (props: IconProps) =>
+  icon(
+    props,
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.3l-4.8 1.5M17.4 19.4l-3.1-4.2M6.6 19.4l3.1-4.2M3.4 9.3l4.8 1.5" />
+    </>,
+  )
+
 /** Coureur : la course à pied. */
 export const RunnerIcon = (props: IconProps) =>
   icon(

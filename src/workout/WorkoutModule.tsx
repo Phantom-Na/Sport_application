@@ -5,6 +5,9 @@ import { RideDonePage } from '../cycling/RideDonePage'
 import { RideFormPage } from '../cycling/RideFormPage'
 import { RidingPage } from '../cycling/RidingPage'
 import { SummitsPage } from '../cycling/SummitsPage'
+import { FootballDonePage } from '../football/FootballDonePage'
+import { FootballFormPage } from '../football/FootballFormPage'
+import { FootballPage } from '../football/FootballPage'
 import { RunDonePage } from '../running/RunDonePage'
 import { RunFormPage } from '../running/RunFormPage'
 import { RunningPage } from '../running/RunningPage'
@@ -29,7 +32,7 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Sport, musculation, course à pied, vélo et natation. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation, course à pied, vélo, natation et football. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
@@ -53,7 +56,13 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.swimForm) return <SwimFormPage key={query} params={params} />
   if (path === ROUTES.swimDone) return <SwimDonePage key={query} params={params} />
   if (path === ROUTES.crossings) return <CrossingsPage />
-  if (path === ROUTES.rank) return <JourneyPage sport={params.get('sport') === 'course' ? 'course' : 'musculation'} />
+  if (path === ROUTES.football) return <FootballPage />
+  if (path === ROUTES.footballForm) return <FootballFormPage key={query} params={params} />
+  if (path === ROUTES.footballDone) return <FootballDonePage key={query} params={params} />
+  if (path === ROUTES.rank) {
+    const sport = params.get('sport')
+    return <JourneyPage sport={sport === 'course' || sport === 'football' ? sport : 'musculation'} />
+  }
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />
   if (path === ROUTES.workout) {

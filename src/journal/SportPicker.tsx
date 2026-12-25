@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { ROUTES } from '../app/router'
 import { TAP_GUARD_MS } from '../lib/useInFlight'
-import { BikeIcon, RunnerIcon, SwimmerIcon } from '../workout/sportIcons'
+import { BallIcon, BikeIcon, RunnerIcon, SwimmerIcon } from '../workout/sportIcons'
 
 const SPORTS = [
   { name: 'Course à pied', theme: 'run-theme', form: ROUTES.runForm, Icon: RunnerIcon },
   { name: 'Vélo', theme: 'bike-theme', form: ROUTES.rideForm, Icon: BikeIcon },
   { name: 'Natation', theme: 'swim-theme', form: ROUTES.swimForm, Icon: SwimmerIcon },
+  { name: 'Football', theme: 'foot-theme', form: ROUTES.footballForm, Icon: BallIcon },
 ]
 
 /** « + Noter un sport » et sa feuille « Quel sport ? ». `noteHref` : l'adresse d'un formulaire pour le jour affiché. */

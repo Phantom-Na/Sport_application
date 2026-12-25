@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
+import { match, training } from '../football/testFootball'
 import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
 import { swim } from '../swimming/testSwims'
@@ -51,6 +52,7 @@ describe('bouton « + Noter un sport »', () => {
       ['Course à pied', '#/programme/course/noter?retour=%2Faujourdhui'],
       ['Vélo', '#/programme/velo/noter?retour=%2Faujourdhui'],
       ['Natation', '#/programme/natation/noter?retour=%2Faujourdhui'],
+      ['Football', '#/programme/football/noter?retour=%2Faujourdhui'],
     ])
   })
 
@@ -58,7 +60,7 @@ describe('bouton « + Noter un sport »', () => {
     location.hash = '#/aujourdhui?d=2026-12-08'
     render(<TodayPage />)
     const from = '?d=2026-12-08&retour=%2Faujourdhui%3Fd%3D2026-12-08'
-    expect(rows(await pick()).map(([, href]) => href)).toEqual([`#/programme/course/noter${from}`, `#/programme/velo/noter${from}`, `#/programme/natation/noter${from}`])
+    expect(rows(await pick()).map(([, href]) => href)).toEqual([`#/programme/course/noter${from}`, `#/programme/velo/noter${from}`, `#/programme/natation/noter${from}`, `#/programme/football/noter${from}`])
   })
 
   test('« Annuler », ou toucher à côté : la feuille se ferme, et se rouvre', async () => {
@@ -120,4 +122,16 @@ test('natation : la séance à son heure, sans rien à droite ; elle rouvre son 
   expect(plain(link)).toBe('Natation · 1 800 m38:24 · 2:08 /100 m')
   expect(link.closest('li')).toHaveTextContent(/^12:15/)
   expect(link).toHaveAttribute('href', '#/programme/natation/fin?id=n&retour=%2Faujourdhui%3Fd%3D2026-12-08')
+})
+
+test('football : match et entraînement à leur heure, avec leur XP ; ils rouvrent leur bilan', async () => {
+  await db.football.bulkAdd([match(8, 3, 1, 1, 1, { id: 'm' }), training(8, { time: '19:00' })])
+  location.hash = '#/aujourdhui?d=2026-12-08'
+  render(<TodayPage />)
+  const link = await screen.findByRole('link', { name: /Football · gagné/ })
+  expect(plain(link)).toBe('Football · gagné 3 – 190 min · 1 but, 1 passe+120 XP')
+  expect(link.closest('li')).toHaveTextContent(/^15:00/)
+  expect(link).toHaveAttribute('href', '#/programme/football/fin?id=m&retour=%2Faujourdhui%3Fd%3D2026-12-08')
+  // Deuxième séance du jour : rien à droite.
+  expect(plain(screen.getByRole('link', { name: /Football · entraînement/ }))).toBe('Football · entraînement75 min')
 })

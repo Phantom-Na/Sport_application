@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { getRideGoal, listRides } from '../cycling/ridesRepo'
-import type { CustomExercise, ProgramSession, Ride, Run, Swim, Workout } from '../db/types'
+import type { CustomExercise, Football, ProgramSession, Ride, Run, Swim, Workout } from '../db/types'
+import { getFootballGoal, listFootball } from '../football/footballRepo'
 import { getRunGoal, listRuns } from '../running/runsRepo'
 import { getSwimGoal, listSwims } from '../swimming/swimsRepo'
 import { getWeeklyGoal, listSessions } from './programRepo'
@@ -20,13 +21,16 @@ export interface ProgramData {
   swims: Swim[]
   /** Objectif de la semaine de natation, en kilomètres. */
   swimGoal: number
+  football: Football[]
+  /** Objectif de la semaine de football, en jours joués. */
+  footballGoal: number
 }
 
-/** Programme, séances, courses, sorties à vélo, natation et objectifs, tenus à jour ; `undefined` pendant le chargement. */
+/** Programme, séances, courses, sorties à vélo, natation, football et objectifs, tenus à jour ; `undefined` pendant le chargement. */
 export function useProgramData(): ProgramData | undefined {
   return useLiveQuery(async () => {
     // Toutes les lectures à la fois : l'une après l'autre, chaque sport ajouté retarderait toutes les pages.
-    const [sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal] = await Promise.all([
+    const [sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal, football, footballGoal] = await Promise.all([
       listSessions(),
       db.workouts.toArray(),
       getWeeklyGoal(),
@@ -37,8 +41,10 @@ export function useProgramData(): ProgramData | undefined {
       getRideGoal(),
       listSwims(),
       getSwimGoal(),
+      listFootball(),
+      getFootballGoal(),
     ])
-    return { sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal }
+    return { sessions, workouts, goal, customExercises, runs, runGoal, rides, rideGoal, swims, swimGoal, football, footballGoal }
   }, [])
 }
 
