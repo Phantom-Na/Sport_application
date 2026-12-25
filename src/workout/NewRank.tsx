@@ -1,4 +1,4 @@
-import { NBSP, keepNumber } from '../lib/text'
+import { NBSP, keepTogether } from '../lib/text'
 import { Celebration } from './Celebration'
 import { fmt } from './format'
 import { RANK_NAMES, RankIcon, levelsOf, type Sport } from './ranks'
@@ -14,7 +14,7 @@ export function NewRank({ sport, rank, xp, onClose }: { sport: Sport; rank: numb
       name={RANK_NAMES[sport][rank]}
       place={`Échelon ${rank + 1} sur ${levels.length}`}
       text={`Tu as passé le cap des ${fmt(levels[rank])}${NBSP}XP.`}
-      next={next !== undefined ? `Prochain échelon${NBSP}: ${keepNumber(RANK_NAMES[sport][next])}, dans ${fmt(levels[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}
+      next={next !== undefined ? `Prochain échelon${NBSP}: ${keepTogether(RANK_NAMES[sport][next])}, dans ${fmt(levels[next] - xp)}${NBSP}XP.` : "C'est l'échelon maximal. Bravo !"}
       row={RANK_NAMES[sport].slice(0, rank + 1).map((name, i) => <RankIcon key={name} sport={sport} rank={i} size={sport === 'musculation' ? 12 + i * 2 : 30} />)}
       onClose={onClose}
     />

@@ -1,7 +1,7 @@
 import { fmt } from './format'
 import { rankOf } from './progress'
 import { RANK_NAMES, RankIcon, levelsOf, type Sport } from './ranks'
-import { NBSP, keepNumber } from '../lib/text'
+import { NBSP, keepTogether } from '../lib/text'
 
 /** Avancée vers l'échelon suivant, de 0 à 1 (pleine au dernier échelon). */
 export function rankShare(xp: number, sport: Sport): number {
@@ -24,7 +24,7 @@ export function rankProgressText(xp: number, sport: Sport): string {
   const levels = levelsOf(sport)
   const rank = rankOf(xp, levels)
   if (rank === levels.length - 1) return `${fmt(xp)}${NBSP}XP · Échelon maximal atteint`
-  return `${fmt(xp)}${NBSP}XP · encore ${fmt(levels[rank + 1] - xp)}${NBSP}XP avant ${keepNumber(RANK_NAMES[sport][rank + 1])}`
+  return `${fmt(xp)}${NBSP}XP · encore ${fmt(levels[rank + 1] - xp)}${NBSP}XP avant ${keepTogether(RANK_NAMES[sport][rank + 1])}`
 }
 
 /** Carte « Ton échelon » en tête de la liste des échelons. */
