@@ -34,7 +34,8 @@ Mont Blanc 4806, Kilimandjaro 5895, Denali 6190, Aconcagua 6961, K2 8611, Everes
   règles de date et d'heure. La vitesse moyenne se calcule, à 0,1 km/h.
 - Sans dénivelé (vide ou 0), la sortie compte pour les kilomètres et ne fait pas monter.
 - Refusée : plus de 500 km ; vitesse sous 3 ou au-dessus de 70 km/h ; plus de 120 m grimpés par kilomètre (les cols les plus
-  durs d'Europe sont juste en dessous) ; départ dans le futur.
+  durs d'Europe sont juste en dessous) ou plus de 1 600 m grimpés par heure (5200 tapé pour 520 sur une longue sortie) ;
+  départ dans le futur.
 - Records : plus longue, plus grimpée, plus rapide (moyenne, à partir de 10 km). La première marque n'est pas un record battu.
 - Objectif : kilomètres par semaine, 50 au départ, de 5 à 500, par pas de 5 puis de 10 au-delà de 100. Copié sur chaque
   sortie, comme pour la course. L'atteindre n'ajoute rien.

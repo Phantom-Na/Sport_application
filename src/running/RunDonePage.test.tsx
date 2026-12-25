@@ -9,6 +9,8 @@ import { run } from './testRuns'
 
 beforeEach(async () => {
   await resetDb()
+  // La fête déjà vue se retient avec la page de l'historique.
+  history.replaceState(null, '')
   vi.useFakeTimers({ now: new Date(2026, 11, 24, 18), toFake: ['Date'] })
 })
 afterEach(() => vi.useRealTimers())
@@ -71,6 +73,11 @@ describe('nouvel échelon', () => {
     const dialog = screen.getByRole('dialog', { name: 'Nouvel échelon !' })
     expect(within(dialog).getByText('Tortue')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+    await screen.findByRole('heading', { level: 1, name: 'Course à pied' })
+    history.back()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Course enregistrée' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

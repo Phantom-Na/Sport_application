@@ -15,7 +15,7 @@ export function PeakIcon({ summit, size, dim = false }: { summit: number; size: 
   const side = (26 * snow) / h
   return (
     <svg className={dim ? 'peak dim' : 'peak'} data-summit={name} width={size} height={size} viewBox="0 0 58 54" aria-hidden="true">
-      <path d={`M3 50L27 ${top + 2}Q29 ${top - 1} 31 ${top + 2}L55 50Z`} fill="var(--bar)" />
+      <path d={`M3 50L29 ${top}L55 50Z`} fill="var(--bar)" />
       <path d={`M29 ${top}L55 50H35Z`} opacity=".25" />
       {height > SNOW && (
         <path d={`M29 ${top}L${29 + side} ${top + snow}L33 ${top + snow * 0.7}L29 ${top + snow}L25 ${top + snow * 0.7}L${29 - side} ${top + snow}Z`} fill="#fff" />
@@ -62,13 +62,13 @@ export function ClimbCard({ climb }: { climb: Climbing }) {
         <path d="M150 150L236 62L262 84L284 70L326 118V150Z" fill="var(--surface-2)" />
         <path d={`${line(RIDGE)}L206 58L226 74L250 108L280 124L306 150Z`} fill="var(--soft)" />
         {height > SNOW && <path d="M182 24L206 58L196 54L186 64L176 50L168 56L172 40L164 40Z" fill="#fff" opacity=".9" />}
+        <path className="ground" d="M4 150H322" stroke="var(--border-strong)" strokeWidth="2" />
         <path className="ahead" d={line(RIDGE)} />
         <path className="behind" d={line(path)} />
         <path d="M182 24V6l16 6-16 6" fill="var(--bar)" stroke="var(--bar)" strokeWidth="2" strokeLinejoin="round" />
         <circle cx={x} cy={y} r="8" fill="var(--accent-text)" stroke="var(--surface)" strokeWidth="3" />
         {!done && <text className="here" {...label}>{formatClimb(here)}</text>}
         <text x="206" y="18">{formatClimb(height)}</text>
-        <path d="M4 150H322" stroke="var(--border-strong)" strokeWidth="2" />
       </svg>
     </section>
   )

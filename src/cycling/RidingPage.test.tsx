@@ -102,7 +102,14 @@ describe('page Sommets', () => {
     expect(row('1 Butte Montmartre')).toContain('130 m · gravi le 3 déc.')
     expect(row('2 Puy de Dôme')).toContain('1 465 m · gravi le 12 déc.')
     expect(row('3 Mont Ventoux')).toContain('1 745 / 1 910 mToi')
+    expect(screen.getByRole('listitem', { name: '3 Mont Ventoux' }).textContent).toContain('745\u00a0/\u00a01')
     expect(row('4 Canigou')).toMatch(/2 784 m$/)
+  })
+
+  test('le premier du mois : « 1er »', async () => {
+    await db.rides.add(ride(1, 30, 5400, 200))
+    await open()
+    expect(row('1 Butte Montmartre')).toContain('gravi le 1er déc.')
   })
 
   test('tout gravi : douze jours, plus de « Toi »', async () => {

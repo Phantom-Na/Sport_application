@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { safeReturn } from '../app/nav'
 import { ROUTES, navigate } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { formatElapsed, formatSet, longDate, plural } from './format'
 import { doneCount } from './moves'
+import { useCelebrated } from './Celebration'
 import { NewRank } from './NewRank'
 import { Planet } from './Planet'
 import { PLANETS, computeProgress, doneSets, finishedInOrder, owedSets, rankOf } from './progress'
@@ -39,7 +39,7 @@ function RankRing({ xp }: { xp: number }) {
 /** Écran de fin de séance : échelon et expérience gagnée. `retour` : rouvert depuis un autre écran, sans la fête du nouvel échelon. */
 export function WorkoutSummary({ id, retour = null }: { id: string; retour?: string | null }) {
   const data = useProgramData()
-  const [closed, setClosed] = useState(false)
+  const [celebrated, close] = useCelebrated()
   if (!data) return <main className="page" aria-busy="true" />
   const workout = finishedInOrder(data.workouts).find((w) => w.id === id)
   if (!workout)
@@ -125,7 +125,7 @@ export function WorkoutSummary({ id, retour = null }: { id: string; retour?: str
         </ul>
       )}
       <button type="button" className="primary wide" onClick={() => navigate(safeReturn(retour, ROUTES.myProgramme))}>{retour ? 'Retour' : 'Terminer'}</button>
-      {!retour && after > before && !closed && <NewRank sport="musculation" rank={after} xp={progress.totalXp} onClose={() => setClosed(true)} />}
+      {!retour && after > before && !celebrated && <NewRank sport="musculation" rank={after} xp={progress.totalXp} onClose={close} />}
     </main>
   )
 }

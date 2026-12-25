@@ -50,11 +50,22 @@ test.each(['', '0'])('dénivelé « %s » : la sortie s’enregistre sans', asyn
   expect((await db.rides.toArray())[0]).not.toHaveProperty('climb')
 })
 
+test.each([['1 200', 1200], ['1.200', 1200], ['1\u202f200', 1200], ['520,4', 520]])('dénivelé collé « %s » : %i m', async (typed, meters) => {
+  open()
+  await type('42,5', '1', '48')
+  await userEvent.type(climb(), typed)
+  await userEvent.click(save())
+  await waitFor(async () => expect((await db.rides.toArray())[0]?.climb).toBe(meters))
+})
+
 test('dénivelé illisible ou impossible : bouton éteint, et la phrase qui dit pourquoi', async () => {
   open()
   await type('42,5', '1', '48')
-  await userEvent.type(climb(), '52x')
+  await userEvent.type(climb(), '520 m')
   expect(save()).toBeDisabled()
+  expect(screen.queryByRole('alert')).toBeNull()
+  await userEvent.tab()
+  expect(screen.getByRole('alert').textContent!.replace(/\u00a0/g, ' ')).toBe('Écris le dénivelé en mètres, par exemple 520.')
   await userEvent.clear(climb())
   await userEvent.type(climb(), '5200')
   expect(save()).toBeDisabled()

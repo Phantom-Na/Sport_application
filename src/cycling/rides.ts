@@ -94,13 +94,17 @@ const SLOWEST = 3
 const FASTEST = 70
 /** Mètres grimpés par kilomètre : les cols les plus durs d'Europe sont juste en dessous. */
 const STEEPEST = 120
+/** Mètres grimpés par heure : un professionnel dans un col. Arrête « 5200 » tapé pour « 520 » sur une longue sortie. */
+const FASTEST_CLIMB = 1600
 
 /** Pourquoi une sortie ne peut pas être enregistrée, ou `null`. */
 export function rideProblem(r: Effort & Pick<Ride, 'date' | 'time' | 'climb'>, now: Date): string | null {
   if (r.meters > MAX_METERS) return 'La distance est limitée à 500 km.'
   const speed = (r.meters * 3.6) / r.seconds
   if (speed < SLOWEST || speed > FASTEST) return 'Cette vitesse semble impossible. Vérifie la distance et la durée.'
-  if ((r.climb ?? 0) * 1000 > STEEPEST * r.meters) return 'Ce dénivelé semble impossible. Vérifie la distance et les mètres grimpés.'
+  const climb = r.climb ?? 0
+  if (climb * 1000 > STEEPEST * r.meters || climb * 3600 > FASTEST_CLIMB * r.seconds)
+    return 'Ce dénivelé semble impossible. Vérifie la distance et les mètres grimpés.'
   if (startOf(r) > now) return 'Le départ est dans le futur.'
   return null
 }

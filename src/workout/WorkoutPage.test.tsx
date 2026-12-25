@@ -258,6 +258,12 @@ test('passage de 390 à 490 XP → « Nouvel échelon » Pluton', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+  // Revenir en arrière sur ce résumé ne la rejoue pas.
+  await tap('Terminer')
+  await screen.findByRole('heading', { level: 1, name: 'Mon programme' })
+  history.back()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Séance terminée' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 describe('résumé rouvert depuis le Journal', () => {

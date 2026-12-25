@@ -72,7 +72,7 @@ test('détail : phrases, courbe, record et séances', async () => {
   expect(sessions.map((li) => li.textContent)).toEqual([
     expect.stringContaining('5 déc.'),
     expect.stringContaining('3 déc.'),
-    expect.stringContaining('1 déc.'),
+    expect.stringContaining('1er déc.'),
   ])
   expect(sessions[0]).toHaveTextContent('20 kg × 10')
   expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/progression')

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { safeReturn } from '../app/nav'
 import { ROUTES, navigate, replaceWith } from '../app/router'
 import { toLocalDateKey, weekStartKey } from '../lib/dates'
@@ -6,7 +6,8 @@ import { useNow } from '../lib/useNow'
 import { formatDuration, kmNumber } from '../running/format'
 import { weekMeters } from '../running/runs'
 import { WeekLine } from '../running/WeekLine'
-import { longDate } from '../workout/format'
+import { useCelebrated } from '../workout/Celebration'
+import { fmt, longDate } from '../workout/format'
 import { useProgramData } from '../workout/useProgramData'
 import { RIDE_RECORD_NAMES, formatClimb, formatRideRecord, speedNumber, weekLine } from './format'
 import { NewSummit } from './NewSummit'
@@ -17,7 +18,7 @@ import { climbing, rideRecords, speedOf } from './rides'
 export function RideDonePage({ params }: { params: URLSearchParams }) {
   const data = useProgramData()
   const now = useNow()
-  const [closed, setClosed] = useState(false)
+  const [celebrated, close] = useCelebrated()
   const id = params.get('id')
   const fresh = params.has('nouveau')
   const back = safeReturn(params.get('retour'), ROUTES.riding)
@@ -43,7 +44,7 @@ export function RideDonePage({ params }: { params: URLSearchParams }) {
     [kmNumber(ride.meters), 'km'],
     [formatDuration(ride.seconds), 'durée'],
     [speedNumber(speedOf(ride)), 'km/h'],
-    ...(ride.climb ? [[String(ride.climb), 'm grimpés']] : []),
+    ...(ride.climb ? [[fmt(ride.climb), 'm grimpés']] : []),
   ]
 
   return (
@@ -86,7 +87,7 @@ export function RideDonePage({ params }: { params: URLSearchParams }) {
       </section>
       <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>
       <a className="button-link ghost" href={`#${ROUTES.rideForm}?id=${ride.id}&retour=${encodeURIComponent(back)}`}>Modifier</a>
-      {fresh && summits > 0 && !closed && <NewSummit climb={climb} count={summits} onClose={() => setClosed(true)} />}
+      {fresh && summits > 0 && !celebrated && <NewSummit climb={climb} count={summits} onClose={close} />}
     </main>
   )
 }

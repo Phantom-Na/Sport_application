@@ -8,6 +8,8 @@ import { ride } from './testRides'
 
 beforeEach(async () => {
   await resetDb()
+  // La fête déjà vue se retient avec la page de l'historique.
+  history.replaceState(null, '')
   vi.useFakeTimers({ now: new Date(2026, 11, 24, 18), toFake: ['Date'] })
 })
 afterEach(() => vi.useRealTimers())
@@ -41,6 +43,11 @@ test('juste enregistrée : les quatre chiffres, les mètres, la montée, les rec
   expect(location.hash).toBe('#/aujourdhui')
 })
 
+test('mille mètres et plus : écrits pareil partout', async () => {
+  await open([ride(24, 142.5, 21_600, 4020, { id: 'v' })], 'id=v')
+  expect(plain(screen.getByRole('group', { name: 'Ta sortie' }))).toContain('4 020m grimpés')
+})
+
 test('sans dénivelé : trois chiffres, et une phrase plutôt que des mètres', async () => {
   await open([ride(24, 20, 3600, undefined, { id: 'v' })], 'id=v&nouveau=1')
   expect(plain(screen.getByRole('group', { name: 'Ta sortie' }))).toBe('20km1:00:00durée20km/h')
@@ -54,10 +61,18 @@ test('un sommet franchi : la fête, une seule fois', async () => {
   await open(rides, 'id=v&nouveau=1')
   const party = screen.getByRole('dialog', { name: 'Sommet atteint !' })
   expect(plain(party)).toContain('Mont Ventoux1 910 m · 3 sommets sur 12')
+  expect(party.textContent).toContain('3\u00a0sommets sur 12')
+  expect(party.textContent).toContain('2\u00a0sorties')
   expect(plain(party)).toContain('Tu l’as gravi en 2 sorties.Prochain sommet : Canigou, 2 784 m.')
   await userEvent.click(within(party).getByRole('button', { name: 'Continuer' }))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(plain(screen.getByRole('region', { name: 'Ta montée' }))).toContain('Canigou')
+  // Revenir en arrière sur ce bilan ne la rejoue pas.
+  await userEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  await screen.findByRole('heading', { level: 1, name: 'Vélo' })
+  history.back()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Sortie enregistrée' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('deux sommets d’un coup : le plus haut, et le compte', async () => {

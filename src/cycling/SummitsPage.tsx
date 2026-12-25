@@ -1,6 +1,7 @@
 import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import type { Ride } from '../db/types'
+import { NBSP } from '../lib/text'
 import { fmt, shortDate } from '../workout/format'
 import { XpBar } from '../workout/RankCard'
 import { useProgramData } from '../workout/useProgramData'
@@ -43,7 +44,7 @@ function Summits({ rides }: { rides: Ride[] }) {
                 {state === 'current' ? (
                   <>
                     <XpBar share={here / height} />
-                    <span className="accent small">{`${fmt(here)} / ${formatClimb(height)}`}</span>
+                    <span className="accent small">{`${fmt(here)}${NBSP}/${NBSP}${formatClimb(height)}`}</span>
                   </>
                 ) : (
                   <span className="muted small">{`${formatClimb(height)}${state === 'past' ? ` · gravi le ${shortDate(`${reachedOn[i]}T12:00:00`, now)}` : ''}`}</span>

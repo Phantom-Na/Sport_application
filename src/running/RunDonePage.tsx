@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { safeReturn } from '../app/nav'
 import { ROUTES, navigate, replaceWith } from '../app/router'
 import type { Run } from '../db/types'
 import { toLocalDateKey, weekStartKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { useNow } from '../lib/useNow'
+import { useCelebrated } from '../workout/Celebration'
 import { longDate } from '../workout/format'
 import { NewRank } from '../workout/NewRank'
 import { RECORD_XP, SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
@@ -51,7 +52,7 @@ function XpCard({ run, gain, title }: { run: Run; gain: RunGain; title: string }
 export function RunDonePage({ params }: { params: URLSearchParams }) {
   const data = useProgramData()
   const now = useNow()
-  const [closed, setClosed] = useState(false)
+  const [celebrated, close] = useCelebrated()
   const id = params.get('id')
   const fresh = params.has('nouveau')
   const back = safeReturn(params.get('retour'), ROUTES.running)
@@ -104,7 +105,7 @@ export function RunDonePage({ params }: { params: URLSearchParams }) {
       </section>
       <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>
       <a className="button-link ghost" href={`#${ROUTES.runForm}?id=${run.id}&retour=${encodeURIComponent(back)}`}>Modifier</a>
-      {fresh && rank > before && !closed && <NewRank sport="course" rank={rank} xp={totalXp} onClose={() => setClosed(true)} />}
+      {fresh && rank > before && !celebrated && <NewRank sport="course" rank={rank} xp={totalXp} onClose={close} />}
     </main>
   )
 }

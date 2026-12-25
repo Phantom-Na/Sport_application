@@ -4,6 +4,7 @@ import { BackLink, safeReturn } from '../app/nav'
 import { replaceWith } from '../app/router'
 import type { Ride, RunFeeling } from '../db/types'
 import { nowTimeHHMM, toLocalDateKey } from '../lib/dates'
+import { NBSP } from '../lib/text'
 import { parseDecimal } from '../lib/parseDecimal'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
 import { formatKm, kmNumber } from './format'
@@ -41,9 +42,10 @@ function metersOf(text: string): number | null {
   return km === null ? null : Math.round(km * 100) * 10 || null
 }
 
-/** Mètres grimpés tapés ; une case vide vaut 0, `null` si elle ne se lit pas. */
+/** Mètres grimpés tapés ou collés (« 1 200 », « 1.200 ») ; une case vide vaut 0, `null` si elle ne se lit pas. */
 function climbOf(text: string): number | null {
-  const meters = text.trim() === '' ? 0 : parseDecimal(text, { allowZero: true })
+  const digits = text.replace(/\s/g, '').replace(/^(\d{1,3})[.,](\d{3})$/, '$1$2')
+  const meters = digits === '' ? 0 : parseDecimal(digits, { allowZero: true })
   return meters === null ? null : Math.round(meters)
 }
 
@@ -107,7 +109,7 @@ function OutingForm({ kind, old, back, day = null }: { kind: OutingKind; old?: R
     meters && seconds && climb !== null && date && time
       ? { date, time, meters, seconds, ...(climb ? { climb } : {}), ...(feeling ? { feeling } : {}) }
       : null
-  const problem = input && kind.problem(input, now)
+  const problem = climb === null ? `Écris le dénivelé en mètres, par exemple${NBSP}520.` : input && kind.problem(input, now)
   const focus = { onFocus: () => setTyping(true), onBlur: () => setTyping(false) }
 
   const done = (id: string, fresh: boolean) => replaceWith(`${routes.done}?id=${id}${fresh ? '&nouveau=1' : ''}&retour=${encodeURIComponent(back)}`)

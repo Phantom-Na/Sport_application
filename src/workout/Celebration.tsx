@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 interface CelebrationProps {
   title: string
@@ -10,6 +10,16 @@ interface CelebrationProps {
   /** Tout ce qui est déjà atteint, en petit. */
   row: ReactNode
   onClose: () => void
+}
+
+/** La fête déjà vue, et de quoi la fermer : retenu avec la page, pour ne pas la rejouer en revenant en arrière. */
+export function useCelebrated(): [boolean, () => void] {
+  const [seen, setSeen] = useState(() => history.state?.celebrated === true)
+  const close = () => {
+    history.replaceState({ ...history.state, celebrated: true }, '')
+    setSeen(true)
+  }
+  return [seen, close]
 }
 
 /** Fête en plein écran, par-dessus le bilan : un échelon ou un sommet atteint. */

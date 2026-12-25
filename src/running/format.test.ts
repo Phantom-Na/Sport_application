@@ -24,7 +24,7 @@ test.each([
   ['2026-12-24', 'Aujourd’hui'],
   ['2026-12-23', 'Hier'],
   ['2026-12-22', 'Mardi 22 déc.'],
-  ['2025-12-01', 'Lundi 1 déc. 2025'],
+  ['2025-12-01', 'Lundi 1er déc. 2025'],
 ])('runDay(%s)', (date, text) => expect(runDay(date, '2026-12-24')).toBe(text))
 
 test('records', () => {

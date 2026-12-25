@@ -8,10 +8,11 @@ export const plural = (n: number, word: string, many = `${word}s`) => `${n}${NBS
 /** « 6 exercices · 18 séries » */
 export const sessionSummary = (s: ProgramSession) =>
   `${plural(s.exercises.length, 'exercice')} · ${plural(s.exercises.reduce((sum, e) => sum + e.sets, 0), 'série')}`
-/** « 4 déc. », avec l'année si ce n'est pas celle de `now`. */
+/** « 4 déc. », « 1er déc. », avec l'année si ce n'est pas celle de `now`. */
 export function shortDate(iso: string, now: Date): string {
   const d = new Date(iso)
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) })
+  const text = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) })
+  return text.replace(/^1(?=\s)/, '1er')
 }
 
 /** « 1er décembre », « 9 décembre », avec l'année si ce n'est pas celle de `now`. */

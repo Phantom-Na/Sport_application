@@ -22,7 +22,7 @@ export function formatDuration(seconds: number): string {
 /** « 5:24 /km » */
 export const formatPace = (run: Pick<Run, 'meters' | 'seconds'>) => `${formatDuration(paceOf(run))}${NBSP}/km`
 
-/** « Aujourd’hui », « Hier », « Mardi 22 déc. », avec l'année si ce n'est pas celle de `today`. */
+/** « Aujourd’hui », « Hier », « Mardi 22 déc. », « Lundi 1er déc. », avec l'année si ce n'est pas celle de `today`. */
 export function runDay(date: string, today: string): string {
   if (date === today) return 'Aujourd’hui'
   if (date === addDays(today, -1)) return 'Hier'
@@ -32,7 +32,7 @@ export function runDay(date: string, today: string): string {
     month: 'short',
     ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
   })
-  return text[0].toUpperCase() + text.slice(1)
+  return (text[0].toUpperCase() + text.slice(1)).replace(/\b1(?=\s)/, '1er')
 }
 
 export const RECORD_NAMES: Record<RunRecordKind, string> = { '5km': `5${NBSP}km`, '10km': `10${NBSP}km`, distance: 'Plus longue' }
