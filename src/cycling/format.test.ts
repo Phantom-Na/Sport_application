@@ -1,4 +1,4 @@
-import { formatClimb, formatRideRecord, formatSpeed, rideHref, summitLine, weekLine } from './format'
+import { formatClimb, formatRideRecord, formatSpeed, rideHref, summitLine } from './format'
 import { climbing } from './rides'
 import { ride } from './testRides'
 
@@ -10,11 +10,6 @@ test('mètres, vitesse et records', () => {
   expect(plain(formatSpeed(ride(1, 42.5, 6510)))).toBe('23,5 km/h')
   expect(plain(formatSpeed(ride(1, 20, 3600)))).toBe('20 km/h')
   expect(['distance', 'climb', 'speed'].map((k, i) => plain(formatRideRecord(k as 'distance', [58_000, 870, 23.5][i])))).toEqual(['58 km', '870 m', '23,5 km/h'])
-})
-
-test('ce qui manque pour l’objectif, sans parler d’XP', () => {
-  expect(plain(weekLine(61_500, 80))).toBe('Encore 18,5 km pour ton objectif')
-  expect(weekLine(80_000, 80)).toBe('Objectif de la semaine atteint')
 })
 
 test('le sommet en cours : l’altitude ne se coupe pas en deux', () => {

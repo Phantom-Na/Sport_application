@@ -1,5 +1,7 @@
 import type { Ride } from '../db/types'
+import { recordsOf } from '../running/records'
 import { runsInOrder, startOf, type Effort } from '../running/runs'
+import { currentStage, passStages, type Stages } from '../workout/stages'
 
 /** Les sommets à gravir l'un après l'autre, chacun depuis zéro ; altitudes en mètres. */
 export const SUMMITS = [
@@ -17,42 +19,16 @@ export const SUMMITS = [
   { name: 'Everest', height: 8849 },
 ]
 
-export interface Climbing {
-  /** Mètres grimpés depuis la première sortie. */
-  total: number
-  /** Nombre de sommets gravis. */
-  reached: number
-  /** Mètres déjà montés sur le sommet suivant. */
-  here: number
-  /** Pour chaque sommet gravi : le jour, et le nombre de sorties qu'il a demandées. */
-  reachedOn: string[]
-  outings: number[]
-}
-
-/** La montée, recalculée depuis toutes les sorties dans l'ordre des départs. */
-export function climbing(rides: Ride[]): Climbing {
-  const c: Climbing = { total: 0, reached: 0, here: 0, reachedOn: [], outings: [] }
-  let outings = 0
-  for (const { climb, date } of runsInOrder(rides)) {
-    if (!climb) continue
-    outings++
-    c.total += climb
-    c.here += climb
-    while (c.reached < SUMMITS.length && c.here >= SUMMITS[c.reached].height) {
-      c.here -= SUMMITS[c.reached].height
-      c.reached++
-      c.reachedOn.push(date)
-      c.outings.push(outings)
-      // Les mètres en trop comptent déjà pour le sommet suivant.
-      outings = c.here > 0 ? 1 : 0
-    }
-  }
-  return c
-}
+/** La montée, recalculée depuis toutes les sorties qui grimpent, dans l'ordre des départs. */
+export const climbing = (rides: Ride[]): Stages =>
+  passStages(
+    runsInOrder(rides).flatMap(({ date, climb }) => (climb ? [{ date, meters: climb }] : [])),
+    SUMMITS.map((s) => s.height),
+  )
 
 /** Rang du sommet en cours ; l'Everest quand tout est gravi. */
-export const currentSummit = (c: Climbing) => Math.min(c.reached, SUMMITS.length - 1)
-export const allReached = (c: Climbing) => c.reached === SUMMITS.length
+export const currentSummit = (c: Stages) => currentStage(c, SUMMITS.length)
+export const allReached = (c: Stages) => c.reached === SUMMITS.length
 
 /** Kilomètres par heure, à 0,1 près comme à l'affichage. */
 export const speedOf = ({ meters, seconds }: Effort): number => Math.round((meters * 36) / seconds) / 10
@@ -62,31 +38,14 @@ const MIN_TIMED_METERS = 10_000
 
 export type RideRecordKind = 'distance' | 'climb' | 'speed'
 export const RIDE_RECORDS: RideRecordKind[] = ['distance', 'climb', 'speed']
-export interface RideRecord {
-  kind: RideRecordKind
-  value: number
-  previous: number
-}
 
-/** Les meilleures marques, et les records battus par chaque sortie (la première marque n'en est pas un). */
-export function rideRecords(rides: Ride[]): { best: Partial<Record<RideRecordKind, number>>; beaten: Map<string, RideRecord[]> } {
-  const best: Partial<Record<RideRecordKind, number>> = {}
-  const beaten = new Map<string, RideRecord[]>()
-  for (const r of runsInOrder(rides)) {
-    const marks = { distance: r.meters, climb: r.climb, speed: r.meters >= MIN_TIMED_METERS ? speedOf(r) : undefined }
-    beaten.set(
-      r.id,
-      RIDE_RECORDS.flatMap((kind) => {
-        const value = marks[kind]
-        const previous = best[kind]
-        if (!value || (previous !== undefined && value <= previous)) return []
-        best[kind] = value
-        return previous === undefined ? [] : [{ kind, value, previous }]
-      }),
-    )
-  }
-  return { best, beaten }
-}
+/** Les meilleures marques, et les records battus par chaque sortie. */
+export const rideRecords = (rides: Ride[]) =>
+  recordsOf(runsInOrder(rides), RIDE_RECORDS, (r) => ({
+    distance: r.meters,
+    ...(r.climb ? { climb: r.climb } : {}),
+    ...(r.meters >= MIN_TIMED_METERS ? { speed: speedOf(r) } : {}),
+  }))
 
 const MAX_METERS = 500_000
 /** Vitesses possibles, en km/h : au-delà, c'est une faute de frappe. */

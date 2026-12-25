@@ -3,13 +3,14 @@ import { NBSP } from '../lib/text'
 import { formatKm } from '../running/format'
 import type { Effort } from '../running/runs'
 import { fmt } from '../workout/format'
-import { SUMMITS, allReached, currentSummit, speedOf, type Climbing, type RideRecordKind } from './rides'
+import type { Stages } from '../workout/stages'
+import { SUMMITS, allReached, currentSummit, speedOf, type RideRecordKind } from './rides'
 
 /** « 2 784 m » */
 export const formatClimb = (meters: number) => `${fmt(meters)}${NBSP}m`
 
 /** « Canigou · 1 835 / 2 784 m » */
-export function summitLine(climb: Climbing): string {
+export function summitLine(climb: Stages): string {
   if (allReached(climb)) return `Les ${SUMMITS.length} sommets sont gravis`
   const { name, height } = SUMMITS[currentSummit(climb)]
   return `${name} · ${fmt(climb.here)}${NBSP}/${NBSP}${formatClimb(height)}`
@@ -25,10 +26,6 @@ export function formatRideRecord(kind: RideRecordKind, value: number): string {
   if (kind === 'distance') return formatKm(value)
   return kind === 'climb' ? formatClimb(value) : `${speedNumber(value)}${NBSP}km/h`
 }
-
-/** Ce qui manque pour l'objectif de la semaine ; l'atteindre n'ajoute pas de mètres. */
-export const weekLine = (meters: number, goalKm: number) =>
-  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${formatKm(goalKm * 1000 - meters)} pour ton objectif`
 
 /** Le bilan d'une sortie ; `from` : l'écran où revenir. */
 export const rideHref = (id: string, from: string) => `#${ROUTES.rideDone}?id=${id}&retour=${encodeURIComponent(from)}`

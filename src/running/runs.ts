@@ -1,6 +1,7 @@
 import type { Run } from '../db/types'
 import { addDays, weekStartKey } from '../lib/dates'
 import { RECORD_XP, SESSION_XP, WEEK_XP, climb, type Climb } from '../workout/progress'
+import { improve, recordsOf, type Beaten, type Bests } from './records'
 
 /** En dessous, une course est gardée mais ne rapporte pas les 100 XP. */
 export const MIN_COUNTED_METERS = 1000
@@ -10,7 +11,6 @@ const FASTEST = 120
 const SLOWEST = 1800
 
 export type RunRecordKind = '5km' | '10km' | 'distance'
-type Bests = Partial<Record<RunRecordKind, number>>
 /** Distances dont on suit le meilleur temps, en secondes. */
 const TIMED: [RunRecordKind, number][] = [
   ['5km', 5000],
@@ -30,49 +30,30 @@ export const runsInOrder = <T extends Run>(runs: T[]): T[] =>
   [...runs].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.id.localeCompare(b.id))
 
 /** Ce qu'une course vaut : sa distance, et son temps moyen sur 5 et 10 km si elle est assez longue. */
-function marksOf(r: Run): Bests {
-  const marks: Bests = {}
+function marksOf(r: Run): Bests<RunRecordKind> {
+  const marks: Bests<RunRecordKind> = {}
   for (const [kind, meters] of TIMED) if (r.meters >= meters) marks[kind] = Math.round((r.seconds * meters) / r.meters)
   return { ...marks, distance: r.meters }
 }
 
 const KINDS: RunRecordKind[] = ['5km', '10km', 'distance']
-const beats = (kind: RunRecordKind, value: number, best: number) => (kind === 'distance' ? value > best : value < best)
+/** Un temps se bat vers le bas. */
+const TIMES: RunRecordKind[] = ['5km', '10km']
 
-/** Garde dans `best` le meilleur des deux ; renvoie les records battus (la première marque n'en est pas un). */
-function improve(best: Bests, marks: Bests): RunRecord[] {
-  return KINDS.flatMap((kind) => {
-    const value = marks[kind]
-    const previous = best[kind]
-    if (value === undefined || (previous !== undefined && !beats(kind, value, previous))) return []
-    best[kind] = value
-    return previous === undefined ? [] : [{ kind, value, previous }]
-  })
-}
+export const bestOf = (runs: Run[]) => recordsOf(runs, KINDS, marksOf, TIMES).best
 
-export function bestOf(runs: Run[]): Bests {
-  const best: Bests = {}
-  for (const r of runs) improve(best, marksOf(r))
-  return best
-}
-
-export interface RunRecord {
-  kind: RunRecordKind
-  value: number
-  previous: number
-}
 export interface RunGain {
   runId: string
   counted: boolean
   weekBonus: boolean
-  records: RunRecord[]
+  records: Beaten<RunRecordKind>[]
   xp: number
 }
 
 /** Ce que chaque course rapporte, dans l'ordre des départs. */
 export function runGains(runs: Run[]): Map<string, RunGain> {
   const gains = new Map<string, RunGain>()
-  const best: Bests = {}
+  const best: Bests<RunRecordKind> = {}
   const countedDays = new Set<string>()
   const weeks = new Map<string, number>()
   const bonusWeeks = new Set<string>()
@@ -84,7 +65,7 @@ export function runGains(runs: Run[]): Map<string, RunGain> {
     weeks.set(week, meters)
     const weekBonus = meters >= r.weeklyGoalKm * 1000 && !bonusWeeks.has(week)
     if (weekBonus) bonusWeeks.add(week)
-    const records = improve(best, marksOf(r))
+    const records = improve(best, marksOf(r), KINDS, TIMES)
     const xp = (counted ? SESSION_XP : 0) + (weekBonus ? WEEK_XP : 0) + RECORD_XP * records.length
     gains.set(r.id, { runId: r.id, counted, weekBonus, records, xp })
   }

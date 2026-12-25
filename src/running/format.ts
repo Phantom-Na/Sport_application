@@ -46,5 +46,9 @@ export function bonusLine(meters: number, goalKm: number, earned: boolean): stri
   return left > 0 ? `Encore ${formatKm(left)} pour le bonus de la semaine ${bonus}` : `Le bonus de la semaine ${bonus} viendra avec ta prochaine course`
 }
 
+/** Ce qui manque pour l'objectif de la semaine, dans les sports où l'atteindre n'ajoute rien. */
+export const goalLine = (meters: number, goalKm: number, format = formatKm) =>
+  meters >= goalKm * 1000 ? 'Objectif de la semaine atteint' : `Encore ${format(goalKm * 1000 - meters)} pour ton objectif`
+
 /** Le bilan d'une course ; `from` : l'écran où revenir. */
 export const runHref = (id: string, from: string) => `#${ROUTES.runDone}?id=${id}&retour=${encodeURIComponent(from)}`

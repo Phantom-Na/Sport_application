@@ -1,5 +1,5 @@
 import { NBSP } from '../lib/text'
-import { bonusLine, formatDuration, formatKm, formatPace, formatRecord, runDay } from './format'
+import { bonusLine, formatDuration, formatKm, formatPace, formatRecord, goalLine, runDay } from './format'
 
 test.each([
   [8000, '8 km'],
@@ -38,4 +38,9 @@ test('ligne du bonus', () => {
   expect(plain(bonusLine(15000, 15, true))).toBe('Bonus de la semaine gagné (+100 XP)')
   // Objectif baissé après coup : la prochaine course déclenchera le bonus.
   expect(plain(bonusLine(15000, 12, false))).toBe('Le bonus de la semaine (+100 XP) viendra avec ta prochaine course')
+})
+
+test('ce qui manque pour l’objectif, sans parler d’XP', () => {
+  expect(goalLine(61_500, 80)).toBe(`Encore 18,5${NBSP}km pour ton objectif`)
+  expect(goalLine(80_000, 80)).toBe('Objectif de la semaine atteint')
 })

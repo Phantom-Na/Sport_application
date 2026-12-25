@@ -1,19 +1,13 @@
-import { useEffect } from 'react'
-import { safeReturn } from '../app/nav'
-import { ROUTES, navigate, replaceWith } from '../app/router'
+import { ROUTES } from '../app/router'
 import type { Run } from '../db/types'
-import { toLocalDateKey, weekStartKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
-import { useNow } from '../lib/useNow'
 import { useCelebrated } from '../workout/Celebration'
-import { longDate } from '../workout/format'
 import { NewRank } from '../workout/NewRank'
 import { RECORD_XP, SESSION_XP, WEEK_XP, rankOf } from '../workout/progress'
 import { RankCard } from '../workout/RankCard'
-import { useProgramData } from '../workout/useProgramData'
 import { RECORD_NAMES, bonusLine, formatDuration, formatPace, formatRecord, kmNumber } from './format'
-import { MIN_COUNTED_METERS, runProgress, weekBonus, weekMeters, type RunGain } from './runs'
-import { WeekLine } from './WeekLine'
+import { BeatenRecords, OutingDone, useOuting } from './OutingDone'
+import { MIN_COUNTED_METERS, runProgress, weekBonus, type RunGain } from './runs'
 
 /** Pourquoi une course ne rapporte pas les 100 XP. */
 const notCounted = (run: Run) =>
@@ -50,62 +44,31 @@ function XpCard({ run, gain, title }: { run: Run; gain: RunGain; title: string }
 
 /** Bilan d'une course. `nouveau` : elle vient d'être notée, avec la fête d'un nouvel échelon. */
 export function RunDonePage({ params }: { params: URLSearchParams }) {
-  const data = useProgramData()
-  const now = useNow()
   const [celebrated, close] = useCelebrated()
-  const id = params.get('id')
-  const fresh = params.has('nouveau')
-  const back = safeReturn(params.get('retour'), ROUTES.running)
-  const run = data?.runs.find((r) => r.id === id)
-  // Le retour en arrière après une suppression repasse par ici : il n'y a plus rien à montrer.
-  const gone = !!data && !run
-  useEffect(() => {
-    if (gone) replaceWith(back)
-  }, [gone, back])
-  if (!data || !run) return <main className="page run-theme" aria-busy="true" />
-
-  const { totalXp, rank, gains } = runProgress(data.runs)
+  const done = useOuting(params, ROUTES.running, ({ runs, runGoal }) => ({ outings: runs, goalKm: runGoal }))
+  if (!done) return <main className="page run-theme" aria-busy="true" />
+  const { outing: run, outings: runs, others, fresh, isToday, day, meters, goalKm } = done
+  const { totalXp, rank, gains } = runProgress(runs)
   const gain = gains.get(run.id)!
-  const before = rankOf(runProgress(data.runs.filter((r) => r !== run)).totalXp)
-  const today = toLocalDateKey(now)
-  const day = longDate(`${run.date}T12:00:00`, now)
-  const thisWeek = weekStartKey(run.date) === weekStartKey(today)
-  const meters = weekMeters(data.runs, run.date)
-  const goal = thisWeek ? data.runGoal : run.weeklyGoalKm
-  const earned = weekBonus(data.runs, run.date)
-
+  const before = rankOf(runProgress(others).totalXp)
+  const earned = weekBonus(runs, run.date)
   return (
-    <main className="page summary-page run-theme">
-      <div className="summary-head">
-        {fresh && <p className="label">Bravo !</p>}
-        <h1 className="summary-title">{fresh ? 'Course enregistrée' : `Course du ${day}`}</h1>
-        {run.feeling && <p className="muted">{`Ressenti : ${run.feeling}`}</p>}
-      </div>
-      <section className="card run-stats" role="group" aria-label="Ta course">
-        <span><strong>{kmNumber(run.meters)}</strong><span className="muted small">km</span></span>
-        <span><strong>{formatDuration(run.seconds)}</strong><span className="muted small">durée</span></span>
-        <span><strong>{formatPace(run).split(NBSP)[0]}</strong><span className="muted small">par km</span></span>
-      </section>
-      <XpCard run={run} gain={gain} title={run.date === today ? 'Gagné aujourd’hui' : `Gagné le ${day}`} />
-      {gain.records.length > 0 && (
-        <ul className="records" aria-label="Records battus">
-          {gain.records.map(({ kind, value, previous }) => (
-            <li key={kind}>
-              <span>{RECORD_NAMES[kind]}</span>
-              <strong>{formatRecord(kind, value)}</strong>
-              <span>{`avant : ${formatRecord(kind, previous)}`}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+    <OutingDone
+      done={done}
+      theme="run-theme"
+      form={ROUTES.runForm}
+      words={{ saved: 'Course enregistrée', of: 'Course du', yours: 'Ta course' }}
+      stats={[
+        [kmNumber(run.meters), 'km'],
+        [formatDuration(run.seconds), 'durée'],
+        [formatPace(run).split(NBSP)[0], 'par km'],
+      ]}
+      week={{ won: earned, text: bonusLine(meters, goalKm, earned) }}
+      party={fresh && rank > before && !celebrated && <NewRank sport="course" rank={rank} xp={totalXp} onClose={close} />}
+    >
+      <XpCard run={run} gain={gain} title={isToday ? 'Gagné aujourd’hui' : `Gagné le ${day}`} />
+      <BeatenRecords records={gain.records} names={RECORD_NAMES} format={formatRecord} />
       <RankCard sport="course" xp={totalXp} />
-      <section className="card" aria-label="Ta semaine">
-        <WeekLine meters={meters} goalKm={goal} when={thisWeek ? 'cette semaine' : 'cette semaine-là'} />
-        {(thisWeek || earned) && <p className={`small ${earned ? 'gold-text' : 'muted'}`}>{bonusLine(meters, goal, earned)}</p>}
-      </section>
-      <button type="button" className="primary wide" onClick={() => navigate(back)}>{fresh ? 'Terminer' : 'Retour'}</button>
-      <a className="button-link ghost" href={`#${ROUTES.runForm}?id=${run.id}&retour=${encodeURIComponent(back)}`}>Modifier</a>
-      {fresh && rank > before && !celebrated && <NewRank sport="course" rank={rank} xp={totalXp} onClose={close} />}
-    </main>
+    </OutingDone>
   )
 }

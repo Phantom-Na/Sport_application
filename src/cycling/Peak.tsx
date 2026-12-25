@@ -1,6 +1,7 @@
 import { spoken } from '../lib/text'
 import { formatClimb } from './format'
-import { SUMMITS, allReached, currentSummit, type Climbing } from './rides'
+import type { Stages } from '../workout/stages'
+import { SUMMITS, allReached, currentSummit } from './rides'
 
 const HIGHEST = SUMMITS[SUMMITS.length - 1].height
 /** Neige à partir de cette altitude. */
@@ -40,7 +41,7 @@ function pathTo(share: number): number[][] {
 }
 
 /** Le sommet en cours : le point monte le long de l'arête, à l'altitude atteinte. */
-export function ClimbCard({ climb }: { climb: Climbing }) {
+export function ClimbCard({ climb }: { climb: Stages }) {
   const done = allReached(climb)
   const index = currentSummit(climb)
   const { name, height } = SUMMITS[index]

@@ -2,7 +2,8 @@ import { BackLink, PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { fmt, shortDate } from './format'
 import { RANK_XP, computeProgress, type Climb } from './progress'
-import { RankCard, XpBar, rankShare } from './RankCard'
+import { JourneyList, Totals } from './JourneyList'
+import { RankCard, rankShare } from './RankCard'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
 import { useProgramData, type ProgramData } from './useProgramData'
 import { runProgress } from '../running/runs'
@@ -47,38 +48,26 @@ export function JourneyPage({ sport }: { sport: Sport }) {
 function Journey({ sport, totalXp, rank, reachedAt, done, records }: Climb & { sport: Sport; done: Total; records: number }) {
   const now = new Date()
   const last = RANK_XP.length - 1
+  const text = (i: number) => {
+    if (i > rank) return `À ${fmt(RANK_XP[i])}${NBSP}XP`
+    if (i === rank) return `${fmt(totalXp)}${NBSP}XP · ${i === last ? 'Échelon maximal atteint' : `prochain à ${fmt(RANK_XP[i + 1])}${NBSP}XP`}`
+    const at = reachedAt[i]
+    return at ? `Atteint le ${shortDate(at, now)}` : 'Au départ'
+  }
   return (
     <>
       <RankCard sport={sport} xp={totalXp} />
-      <div className="card totals" role="group" aria-label="Totaux">
-        <span><strong className="accent">{fmt(totalXp)}</strong><span className="muted small">XP au total</span></span>
-        <span><strong>{done.value}</strong><span className="muted small">{done.value > 1 ? done.many : done.one}</span></span>
-        <span><strong>{records}</strong><span className="muted small">{records > 1 ? 'records' : 'record'}</span></span>
-      </div>
-      <ol className="card journey">
-        {RANK_NAMES[sport].map((name, i) => {
-          const state = i < rank ? 'past' : i === rank ? 'current' : 'future'
-          const at = reachedAt[i]
-          return (
-            <li key={name} className={state} aria-label={`${i + 1} ${name}`}>
-              <span className="journey-planet"><RankIcon sport={sport} rank={i} size={sport === 'course' ? ANIMAL_SIZE : SIZES[i]} dim={state === 'future'} /></span>
-              <span className="journey-text">
-                <span><span className="muted small">{i + 1}</span> <strong>{name}</strong></span>
-                {state === 'current' ? (
-                  <>
-                    <XpBar share={rankShare(totalXp)} />
-                    <span className="accent small">{i === last ? `${fmt(totalXp)}${NBSP}XP · Échelon maximal atteint` : `${fmt(totalXp)}${NBSP}XP · prochain à ${fmt(RANK_XP[i + 1])}${NBSP}XP`}</span>
-                  </>
-                ) : (
-                  <span className="muted small">{state === 'future' ? `À ${fmt(RANK_XP[i])}${NBSP}XP` : at ? `Atteint le ${shortDate(at, now)}` : 'Au départ'}</span>
-                )}
-              </span>
-              {state === 'past' && <span className="check" aria-label="atteint">✓</span>}
-              {state === 'current' && <span className="pill">Toi</span>}
-            </li>
-          )
-        })}
-      </ol>
+      <Totals items={[[fmt(totalXp), 'XP au total'], [done.value, done.value > 1 ? done.many : done.one], [records, records > 1 ? 'records' : 'record']]} />
+      <JourneyList
+        steps={RANK_NAMES[sport].map((name, i) => ({
+          name,
+          text: text(i),
+          icon: <RankIcon sport={sport} rank={i} size={sport === 'course' ? ANIMAL_SIZE : SIZES[i]} dim={i > rank} />,
+        }))}
+        current={rank}
+        share={rankShare(totalXp)}
+        reached="atteint"
+      />
     </>
   )
 }

@@ -1,12 +1,13 @@
 import { NBSP } from '../lib/text'
 import { Celebration } from '../workout/Celebration'
 import { plural } from '../workout/format'
+import type { Stages } from '../workout/stages'
 import { formatClimb } from './format'
 import { PeakIcon } from './Peak'
-import { SUMMITS, type Climbing } from './rides'
+import { SUMMITS } from './rides'
 
 /** « Sommet atteint ! », par-dessus le bilan. `count` : les sommets franchis par cette sortie. */
-export function NewSummit({ climb, count, onClose }: { climb: Climbing; count: number; onClose: () => void }) {
+export function NewSummit({ climb, count, onClose }: { climb: Stages; count: number; onClose: () => void }) {
   const last = climb.reached - 1
   const next = SUMMITS.at(climb.reached)
   const outings = climb.outings[last]
