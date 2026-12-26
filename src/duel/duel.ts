@@ -34,6 +34,11 @@ export function duelEnd(pauses: Pauses): string {
   return end
 }
 
+/** La pause en cours. */
+export const openPause = (pauses: Pauses) => pauses.find((p) => !p.to)
+/** Premier jour possible d'une nouvelle pause. */
+export const pauseFloor = (pauses: Pauses) => pauses.at(-1)?.to ?? DUEL_START
+
 export const countOf = (day: DuelDay | undefined) => day?.sets.reduce((sum, n) => sum + n, 0) ?? 0
 
 export type Missing = 'pushUps' | 'videoSent' | 'videoReceived'

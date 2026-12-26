@@ -3,6 +3,8 @@ import type {
   CustomExercise,
   CustomFood,
   DayTemplate,
+  Duel,
+  DuelDay,
   Entry,
   Expenditure,
   Favorite,
@@ -53,6 +55,8 @@ export class SportDb extends Dexie {
   rides!: EntityTable<Ride, 'id'>
   swims!: EntityTable<Swim, 'id'>
   football!: EntityTable<Football, 'id'>
+  duel!: EntityTable<Duel, 'id'>
+  duelDays!: EntityTable<DuelDay, 'date'>
 
   constructor() {
     super('sport')
@@ -103,6 +107,10 @@ export class SportDb extends Dexie {
     this.version(11).stores({
       football: 'id, date',
     })
+    this.version(12).stores({
+      duel: 'id',
+      duelDays: 'date',
+    })
   }
 }
 
@@ -134,6 +142,8 @@ export const DATA_TABLES: Table[] = [
   db.rides,
   db.swims,
   db.football,
+  db.duel,
+  db.duelDays,
 ]
 
 export async function requestPersistentStorage(): Promise<boolean> {
