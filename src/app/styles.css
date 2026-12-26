@@ -50,6 +50,11 @@
   --foot-text: #d0c2ff;
   --foot-bar: #9a7cff;
   --on-foot: #170d38;
+  /* Rouge : défi. */
+  --duel-bg: #4a1a1c;
+  --duel-text: #ffb4ab;
+  --duel-bar: #ff6257;
+  --on-duel: #2e0a0a;
   --display: Lexend, Figtree, -apple-system, sans-serif;
   color-scheme: dark;
   font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -387,6 +392,9 @@ button.star { font-size: 1.3rem; color: var(--gold-text); }
 }
 .foot-theme {
   --accent: var(--foot-text); --accent-contrast: var(--on-foot); --accent-text: var(--foot-text); --bar: var(--foot-bar); --soft: var(--foot-bg);
+}
+.duel-theme {
+  --accent: var(--duel-text); --accent-contrast: var(--on-duel); --accent-text: var(--duel-text); --bar: var(--duel-bar); --soft: var(--duel-bg);
 }
 .hub-chevron { font-size: 30px; font-weight: 700; line-height: 1; color: var(--accent-text); }
 /* Course à pied, vélo, natation et football : saisie et bilan. */

@@ -52,3 +52,13 @@ export const RunnerIcon = (props: IconProps) =>
       <path d="M6.5 9.5l3.6-2.4 3.7 1.9-2.6 4.6 3.6 2.6-1 4.8M11.2 13.6l-2 3.4H5M13.8 9l2 2.4h3.2" />
     </>,
   )
+
+/** Une pompe, bras tendus : le défi. */
+export const PushUpIcon = (props: IconProps) =>
+  icon(
+    props,
+    <>
+      <circle cx="19" cy="8.4" r="2" />
+      <path d="M2.6 17.6l9-4.4 4.6-2.2M16.2 11l.6 6.6M11.6 13.2l.4 4.4M1.8 20.6h20.4" />
+    </>,
+  )
