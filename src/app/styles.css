@@ -569,6 +569,7 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .duel-hero .duel-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 4px 0 2px; font-family: var(--display); font-weight: 700; }
 .duel-count b { font-size: clamp(56px, 18.4vw, 72px); line-height: 1.05; }
 .duel-count span { font-size: clamp(20px, 6.6vw, 26px); color: var(--accent-text); }
+.duel-count.long span { font-size: clamp(18px, 5.6vw, 22px); }
 .duel-hero .bar { height: 12px; margin: 8px 0 14px; background: rgba(0, 0, 0, .35); }
 .duel-hero .button-link { margin-top: 14px; }
 .duel-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
@@ -580,11 +581,15 @@ button.duel-all:disabled { opacity: 1; border-color: var(--accent-text); backgro
 .duel-videos { padding: 6px 16px; }
 .duel-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px; margin: 0; padding: 6px 0; color: var(--text); font-size: 16px; cursor: pointer; }
 .duel-row + .duel-row { border-top: 1px solid var(--border); }
-.duel-row input { width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
+.duel-row input { appearance: none; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--muted); border-radius: 8px; background: none; cursor: pointer; }
+/* La coche est dessinée en --on-duel. */
+.duel-row input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e0a0a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
 .duel-row .name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
 .duel-row small { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.duel-rival { display: flex; gap: 8px; }
-.duel-rival input { flex: 1; min-width: 0; }
+/* Un long prénom se lit en entier : à 320 px, le bouton passe dessous. */
+.duel-rival { display: flex; flex-wrap: wrap; gap: 8px; }
+.duel-rival input { flex: 1 1 200px; min-width: 0; }
+.duel-rival button { flex: 1 0 auto; }
 .versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .versus > div { padding: 14px 16px; border-radius: 20px; background: var(--surface); }
 .versus small { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
@@ -598,12 +603,13 @@ button.duel-all:disabled { opacity: 1; border-color: var(--accent-text); backgro
 .year i { aspect-ratio: 1; border: 1.5px solid transparent; border-radius: 4.5px; background: var(--track) padding-box; }
 .year i[data-date] { cursor: pointer; }
 :is(.year, .year-key) .held { background-color: var(--bar); }
-:is(.year, .year-key) .check { background-color: transparent; box-shadow: inset 0 0 0 2px var(--bar); }
+:is(.year, .year-key) .missing { background-color: transparent; box-shadow: inset 0 0 0 2px var(--bar); }
 :is(.year, .year-key) .paused { background: linear-gradient(var(--muted), var(--muted)) center / 60% 2px no-repeat; }
 .year .off { background: none; }
 .year .today { box-shadow: inset 0 0 0 2px var(--text); }
 .year-key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; }
 .year-key span { display: inline-flex; align-items: center; gap: 6px; }
+.year-key + p { margin: 6px 0 0; }
 .year-key i { width: 13px; height: 13px; border-radius: 3px; }
 a.duel-link, button.duel-link {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 10px 0; padding: 10px 16px;
@@ -611,6 +617,9 @@ a.duel-link, button.duel-link {
 }
 .duel-link > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .duel-link small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.duel-pauses { padding: 2px 16px; }
+.duel-pauses > li { min-height: 60px; }
+.duel-pauses > li:last-child { border-bottom: 0; }
 .duel-rules { padding: 4px 16px; list-style: none; }
 .duel-rules > li { padding: 12px 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
 .duel-rules > li + li { border-top: 1px solid var(--border); }

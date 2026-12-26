@@ -78,7 +78,7 @@ export function neighbour(date: string, dir: -1 | 1, pauses: Pauses, today: stri
   return next <= today && typeof duelDay(next, pauses) === 'number' ? next : undefined
 }
 
-export type CellState = 'held' | 'check' | 'paused' | 'next'
+export type CellState = 'held' | 'missing' | 'paused' | 'next'
 
 export interface DuelMonth {
   name: string
@@ -102,7 +102,7 @@ export function yearMonths({ pauses, days }: DuelData, today: string): DuelMonth
       months.push({ name: DUEL_START.startsWith(year) ? name : `${name} ${year}`, offset: weekdayMondayFirst(date), cells: [] })
     }
     const number = duelDay(date, planned)
-    const state = typeof number !== 'number' ? 'paused' : isHeld(noted.get(date), number) ? 'held' : date < today ? 'check' : 'next'
+    const state = typeof number !== 'number' ? 'paused' : isHeld(noted.get(date), number) ? 'held' : date < today ? 'missing' : 'next'
     months.at(-1)!.cells.push({ date, state })
   }
   return months

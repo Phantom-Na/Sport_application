@@ -159,8 +159,9 @@ test('l’année : un carré par jour, plein, à vérifier, en pause ou à venir
   const year = screen.getByRole('img', { name: /^43 jours tenus/ })
   expect(year.querySelectorAll('i[class]:not(.off)')).toHaveLength(366)
   const february = within(year).getByText('Févr.').parentElement!
-  expect([...february.querySelectorAll('i')].slice(0, 15).map((i) => i.className)).toEqual(['paused', 'held', 'check', ...Array(10).fill('held'), 'held today', 'next'])
+  expect([...february.querySelectorAll('i')].slice(0, 15).map((i) => i.className)).toEqual(['paused', 'held', 'missing', ...Array(10).fill('held'), 'held today', 'next'])
   expect(container.querySelector('[data-date="2027-02-01"]')).toBeNull()
+  expect(screen.getByText('Touche un jour passé pour le corriger.')).toBeInTheDocument()
 })
 
 test('avant le départ : le compte à rebours, le prénom et les règles, rien à noter', async () => {
@@ -185,6 +186,7 @@ test('en pause : le nombre qui attend et le chemin de la reprise, rien à noter'
   expect(screen.getByRole('link', { name: 'Reprendre le défi' })).toHaveAttribute('href', '#/programme/defi/pause')
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(versus()).toBe('Toi 42 jours Sam 42 jours')
+  expect(plain(screen.getByRole('link', { name: /^Blessé ou malade/ }))).toContain('En pause depuis le 12 février')
 })
 
 test('après la fin : le bilan, et les jours restent corrigeables', async () => {
@@ -193,8 +195,17 @@ test('après la fin : le bilan, et les jours restent corrigeables', async () => 
   await seed('Sam')
   await open()
   expect(hero()).toContain('Défi terminé le vendredi 31 décembre 2027')
-  expect(plain(screen.getByRole('status'))).toBe('364 / 365 jours tenus')
+  expect(plain(screen.getByRole('status'))).toBe('364 / 365 jours')
   expect(screen.getByRole('link', { name: /^1.jour à vérifier/ })).toHaveAttribute('href', '#/programme/defi?d=2027-12-31')
+  expect(screen.queryByRole('link', { name: /pause/ })).toBeNull()
+})
+
+test('après la fin, les pauses se corrigent encore, mais plus rien à mettre en pause', async () => {
+  vi.setSystemTime(new Date(2028, 0, 9, 12))
+  await seed('Sam', [{ from: '2027-02-14', to: '2027-02-19' }])
+  await open()
+  expect(screen.queryByRole('link', { name: /^Blessé ou malade/ })).toBeNull()
+  expect(screen.getByRole('link', { name: /^Vos pauses/ })).toHaveAttribute('href', '#/programme/defi/pause')
 })
 
 test('la page suit le jour : ouverte la veille, elle passe au lendemain au retour dans l’appli', async () => {

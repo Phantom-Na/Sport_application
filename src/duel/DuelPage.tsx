@@ -14,8 +14,8 @@ import { addPushUps, readDuel, setRival, setVideo, undoPushUps } from './duelRep
 const dayHref = (date: string, today: string) => (date === today ? ROUTES.duel : `${ROUTES.duel}?d=${date}`)
 
 /** Un grand nombre et la suite : « 20 / 45 pompes ». */
-const Count = ({ big, rest }: { big: number; rest: string }) => (
-  <p className="duel-count" role="status">
+const Count = ({ big, rest, long = false }: { big: number; rest: string; long?: boolean }) => (
+  <p className={long ? 'duel-count long' : 'duel-count'} role="status">
     <b>{big}</b> <span>{rest}</span>
   </p>
 )
@@ -154,9 +154,10 @@ function Year({ data, today, held, total }: { data: DuelData; today: string; hel
         </div>
         <p className="year-key muted small">
           <span><i className="held" />tenu</span>
-          {states.has('check') && <span><i className="check" />à vérifier</span>}
+          {states.has('missing') && <span><i className="missing" />à vérifier</span>}
           {states.has('paused') && <span><i className="paused" />pause</span>}
         </p>
+        {DUEL_START < today && <p className="muted small">Touche un jour passé pour le corriger.</p>}
       </section>
     </>
   )
@@ -168,7 +169,7 @@ function StateCard({ data, now, today, held }: { data: DuelData; now: Exclude<Re
     return (
       <section className="duel-hero" aria-label="Le jour">
         <p className="duel-day">{`Départ le ${dayName(DUEL_START, today)}`}</p>
-        <Count big={now.left} rest={`${now.left > 1 ? 'jours' : 'jour'} avant le départ`} />
+        <Count big={now.left} rest={`${now.left > 1 ? 'jours' : 'jour'} avant le départ`} long />
         <p>1 pompe le premier jour, puis une de plus chaque jour.</p>
       </section>
     )
@@ -176,14 +177,14 @@ function StateCard({ data, now, today, held }: { data: DuelData; now: Exclude<Re
     return (
       <section className="duel-hero" aria-label="Le jour">
         <p className="duel-day">{`En pause depuis le ${dayName(now.from, today)}`}</p>
-        <Count big={now.number} rest={`${now.number > 1 ? 'pompes' : 'pompe'} à la reprise`} />
+        <Count big={now.number} rest={`${now.number > 1 ? 'pompes' : 'pompe'} à la reprise`} long />
         <a className="button-link primary" href={`#${ROUTES.duelPause}`}>Reprendre le défi</a>
       </section>
     )
   return (
     <section className="duel-hero" aria-label="Le jour">
       <p className="duel-day">{`Défi terminé le ${dayName(duelEnd(data.pauses), today)}`}</p>
-      <Count big={held} rest={`/ ${plural(DUEL_DAYS, 'jour')} tenus`} />
+      <Count big={held} rest={`/ ${plural(DUEL_DAYS, 'jour')}`} />
       <Bar share={held / DUEL_DAYS} />
     </section>
   )
@@ -216,13 +217,9 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
         </>
       )}
       <DuelLink href={ROUTES.duelRules} title="Les règles du contrat" text="Vidéo, restaurant, cas particuliers" />
-      {(now.kind === 'day' || pauses.length > 0) && (
-        <DuelLink
-          href={ROUTES.duelPause}
-          title={`Blessé ou malade${NBSP}?`}
-          text={now.kind === 'paused' ? `En pause depuis le ${dayMonth(now.from, today)}` : 'Mettre le défi en pause pour vous deux'}
-        />
-      )}
+      {now.kind === 'day' && <DuelLink href={ROUTES.duelPause} title={`Blessé ou malade${NBSP}?`} text="Mettre le défi en pause pour vous deux" />}
+      {now.kind === 'paused' && <DuelLink href={ROUTES.duelPause} title={`Blessé ou malade${NBSP}?`} text={`En pause depuis le ${dayMonth(now.from, today)}`} />}
+      {now.kind === 'over' && pauses.length > 0 && <DuelLink href={ROUTES.duelPause} title="Vos pauses" text="Corriger une date" />}
       {rival && <Rival rival={rival} />}
     </>
   )

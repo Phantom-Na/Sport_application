@@ -122,7 +122,7 @@ describe('les règles', () => {
     await open('regles')
     expect(screen.getByRole('heading', { level: 1, name: 'Les règles' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme/defi')
-    for (const rule of ['1 le 1er janvier, 365 le 31 décembre', 'Jamais la veille ni le lendemain', 'Pas sur les genoux', 'jusqu’au lendemain 23 h 59', 'Dans les 30 jours', '40 € au plus', 'c’est le gagnant qui le choisit', 'chacun paie sa part', 'si l’autre est d’accord'])
+    for (const rule of ['1 le 1er janvier, 365 le 31 décembre', 'Jamais la veille ni le lendemain', 'Pas sur les genoux', 'jusqu’au lendemain 23 h 59', 'dans les 30 jours', '40 € au plus', 'c’est le gagnant qui le choisit', 'chacun paie sa part', 'si l’autre est d’accord'])
       expect(main()).toContain(rule)
     expect(screen.getByRole('link', { name: 'Mettre en pause' })).toHaveAttribute('href', '#/programme/defi/pause')
   })

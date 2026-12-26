@@ -79,7 +79,7 @@ function PauseList({ data: { pauses }, today }: { data: DuelData; today: string 
       {pauses.length > 0 && (
         <>
           <h2 id="duel-pauses">Vos pauses</h2>
-          <ul className="card list" aria-labelledby="duel-pauses">
+          <ul className="card list duel-pauses" aria-labelledby="duel-pauses">
             {pauses.map((p) => {
               const text = pauseText(p, today)
               return (

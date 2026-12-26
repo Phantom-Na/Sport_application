@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 
-type Table = 'runs' | 'rides' | 'swims' | 'football'
+type Table = 'runs' | 'rides' | 'swims' | 'football' | 'duel' | 'duelDays'
 
-/** Ouvre l'appli le jeudi 10 décembre 2026 à 19 h, avec ces sorties et ces objectifs de la semaine. */
-export async function open(page: Page, width: number, tables: Partial<Record<Table, object[]>>, hash = '') {
+/** Ouvre l'appli le jeudi 10 décembre 2026 à 19 h (ou à `now`), avec ces sorties et ces objectifs de la semaine. */
+export async function open(page: Page, width: number, tables: Partial<Record<Table, object[]>>, hash = '', now = '2026-12-10T19:00:00+01:00') {
   await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
-  await page.clock.setFixedTime(new Date('2026-12-10T19:00:00+01:00'))
+  await page.clock.setFixedTime(new Date(now))
   await page.goto('./')
   await expect(page.getByRole('navigation').first()).toBeVisible()
   await page.evaluate(async (tables) => {
@@ -51,8 +51,8 @@ export const defects = (page: Page) =>
     const edge = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight)
     const all = [...document.querySelectorAll('main *')].filter((e) => shown(e) && !(e instanceof SVGElement) && !e.matches('[role="dialog"]'))
     const out = all.filter((e) => e.getBoundingClientRect().right > edge + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'))
-    // Le titre d'une tuile s'étire sur tout l'en-tête : c'est lui qu'on touche.
-    const touched = (e: Element) => (e.matches('.tile-toggle') ? (e.closest('.tile-top') ?? e.closest('.tile-head'))! : e)
+    // Le titre d'une tuile s'étire sur tout l'en-tête, une case sur toute sa ligne : c'est cela qu'on touche.
+    const touched = (e: Element) => (e.matches('.tile-toggle') ? (e.closest('.tile-top') ?? e.closest('.tile-head'))! : (e.matches('[type="checkbox"]') && e.closest('label')) || e)
     const small = [...document.querySelectorAll('main button, main a, main input, nav a')].filter((e) => shown(e) && touched(e).getBoundingClientRect().height < 43.5)
     return { scroll: Math.max(0, document.documentElement.scrollWidth - innerWidth), out: out.map((e) => `${e.className || e.tagName} : ${name(e)}`), small: small.map(name) }
   })

@@ -132,7 +132,7 @@ describe('les carrés de l’année', () => {
   test('tenu, à vérifier, pause, à venir', () => {
     const days = heldDays('2027-01-04').filter((d) => d.date !== '2027-01-03')
     const cells = states(yearMonths({ pauses: [pause('2027-01-05', '2027-01-07')], days }, '2027-01-08'))
-    expect(['01', '03', '04', '05', '06', '07', '08', '09'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'check', 'held', 'paused', 'paused', 'check', 'next', 'next'])
+    expect(['01', '03', '04', '05', '06', '07', '08', '09'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'missing', 'held', 'paused', 'paused', 'missing', 'next', 'next'])
   })
 
   test('aujourd’hui tenu est plein', () => {
