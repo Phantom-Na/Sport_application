@@ -288,6 +288,29 @@ export interface Football {
   /** Copie de l'objectif de la semaine au moment où la séance est notée. */
   weeklyGoal: number
 }
+/** Défi 365 pompes : la même pause pour les deux participants. */
+export interface DuelPause {
+  /** Premier jour sans pompes. */
+  from: string
+  /** Jour de la reprise, qui n'est plus en pause ; absent : pause en cours. */
+  to?: string
+}
+/** Le défi : une seule ligne. */
+export interface Duel {
+  id: 'pompes'
+  /** Prénom de l'autre participant. */
+  rival?: string
+  /** De la plus ancienne à la plus récente, sans se chevaucher. */
+  pauses: DuelPause[]
+}
+/** Ce qui est noté un jour du défi ; son numéro se calcule, il dépend des pauses. */
+export interface DuelDay {
+  date: string
+  /** Pompes de chaque série notée. */
+  sets: number[]
+  videoSent?: boolean
+  videoReceived?: boolean
+}
 /** Exercice créé par l'utilisateur (identifiant `perso:<uuid>`). */
 export interface CustomExercise {
   id: string
