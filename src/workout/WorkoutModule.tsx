@@ -5,6 +5,9 @@ import { RideDonePage } from '../cycling/RideDonePage'
 import { RideFormPage } from '../cycling/RideFormPage'
 import { RidingPage } from '../cycling/RidingPage'
 import { SummitsPage } from '../cycling/SummitsPage'
+import { DuelPage } from '../duel/DuelPage'
+import { DuelPausePage } from '../duel/DuelPausePage'
+import { DuelRulesPage } from '../duel/DuelRulesPage'
 import { FootballDonePage } from '../football/FootballDonePage'
 import { FootballFormPage } from '../football/FootballFormPage'
 import { FootballPage } from '../football/FootballPage'
@@ -32,7 +35,7 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Sport, musculation, course à pied, vélo, natation et football. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation, course à pied, vélo, natation, football et défi. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
@@ -58,6 +61,9 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.football) return <FootballPage />
   if (path === ROUTES.footballForm) return <FootballFormPage key={query} params={params} />
   if (path === ROUTES.footballDone) return <FootballDonePage key={query} params={params} />
+  if (path === ROUTES.duel) return <DuelPage params={params} />
+  if (path === ROUTES.duelRules) return <DuelRulesPage />
+  if (path === ROUTES.duelPause) return <DuelPausePage />
   if (path === ROUTES.rank) return <JourneyPage sport={sportOf(params.get('sport'))} />
   if (path === ROUTES.progression) return <ProgressionPage />
   if (path === ROUTES.progressionExercise) return <ExerciseProgressPage id={params.get('id') ?? ''} mode={params.get('mode')} />

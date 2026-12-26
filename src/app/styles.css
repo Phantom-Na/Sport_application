@@ -555,6 +555,67 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .totals { display: flex; justify-content: space-around; text-align: center; }
 .totals > span { display: flex; flex-direction: column; }
 .totals strong { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; }
+/* Défi : le jour dans sa carte rouge, les vidéos, l'année en carrés. */
+.duel-hero { margin: 12px 0; padding: 16px 18px 18px; border-radius: 24px; background: var(--soft); }
+.duel-hero > p { margin: 8px 0 0; line-height: 1.4; }
+.duel-hero > p:first-child { margin-top: 0; }
+.duel-hero .duel-day { color: var(--accent-text); font-size: 15px; font-weight: 600; }
+.duel-hero label { color: var(--accent-text); }
+.duel-hero .day-buttons { background: none; box-shadow: inset 0 0 0 1px var(--accent-text); color: var(--accent-text); }
+.duel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.duel-head .duel-day { margin: 0; }
+.duel-head .duel-day > * { display: block; }
+.duel-head .duel-day span { font-weight: 500; }
+.duel-hero .duel-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 4px 0 2px; font-family: var(--display); font-weight: 700; }
+.duel-count b { font-size: clamp(56px, 18.4vw, 72px); line-height: 1.05; }
+.duel-count span { font-size: clamp(20px, 6.6vw, 26px); color: var(--accent-text); }
+.duel-hero .bar { height: 12px; margin: 8px 0 14px; background: rgba(0, 0, 0, .35); }
+.duel-hero .button-link { margin-top: 14px; }
+.duel-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.duel-add button { min-height: 52px; padding: 0; border: 1.5px solid var(--accent-text); border-radius: 16px; background: none; font-family: var(--display); font-weight: 700; font-size: 19px; }
+button.duel-all { width: 100%; min-height: 54px; border-radius: 16px; font-size: 17px; }
+/* Fini : un constat, plus un bouton ; il reste bien lisible. */
+button.duel-all:disabled { opacity: 1; border-color: var(--accent-text); background: none; color: var(--accent-text); }
+.duel-undo { display: block; width: 100%; margin: 6px 0 -8px; }
+.duel-videos { padding: 6px 16px; }
+.duel-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px; margin: 0; padding: 6px 0; color: var(--text); font-size: 16px; cursor: pointer; }
+.duel-row + .duel-row { border-top: 1px solid var(--border); }
+.duel-row input { width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
+.duel-row .name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.duel-row small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.duel-rival { display: flex; gap: 8px; }
+.duel-rival input { flex: 1; min-width: 0; }
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.versus > div { padding: 14px 16px; border-radius: 20px; background: var(--surface); }
+.versus small { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.versus b { display: block; margin-top: 2px; font-family: var(--display); font-size: clamp(22px, 7.2vw, 28px); }
+.duel-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; }
+.duel-total b { font-family: var(--display); font-size: 26px; }
+.year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 10px; }
+.year p { margin: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.year > div > div { display: grid; grid-template-columns: repeat(7, 1fr); }
+/* Le bord transparent remplace l'écart entre les carrés : aucun toucher ne tombe à côté. */
+.year i { aspect-ratio: 1; border: 1.5px solid transparent; border-radius: 4.5px; background: var(--track) padding-box; }
+.year i[data-date] { cursor: pointer; }
+:is(.year, .year-key) .held { background-color: var(--bar); }
+:is(.year, .year-key) .check { background-color: transparent; box-shadow: inset 0 0 0 2px var(--bar); }
+:is(.year, .year-key) .paused { background: linear-gradient(var(--muted), var(--muted)) center / 60% 2px no-repeat; }
+.year .off { background: none; }
+.year .today { box-shadow: inset 0 0 0 2px var(--text); }
+.year-key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; }
+.year-key span { display: inline-flex; align-items: center; gap: 6px; }
+.year-key i { width: 13px; height: 13px; border-radius: 3px; }
+a.duel-link, button.duel-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 10px 0; padding: 10px 16px;
+  border: 0; border-radius: 18px; background: var(--surface); color: var(--text); font-weight: 400; text-align: left; text-decoration: none;
+}
+.duel-link > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.duel-link small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.duel-rules { padding: 4px 16px; list-style: none; }
+.duel-rules > li { padding: 12px 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.duel-rules > li + li { border-top: 1px solid var(--border); }
+.duel-rules strong { display: block; margin-bottom: 2px; color: var(--text); font-size: 16px; }
+
 /* Progression des charges */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .progress-list, .session-history { list-style: none; padding: 4px 16px; }

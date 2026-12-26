@@ -1,7 +1,8 @@
+import type { DuelPause } from '../db/types'
 import { addDays, daysBetween } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { fmt, longDate, plural } from '../workout/format'
-import { DUEL_DAYS, DUEL_START, countOf, duelDay, duelStats, isHeld, type DuelData } from './duel'
+import { DUEL_DAYS, DUEL_START, countOf, duelDay, duelStats, isHeld, missing, type DuelData } from './duel'
 
 /** Heure limite de la vidéo, dans le contrat. */
 export const LIMIT = `23${NBSP}h${NBSP}59`
@@ -67,4 +68,28 @@ const leftLine = (left: number, videoSent: boolean) =>
 function heldLine({ pauses }: DuelData, today: string): string {
   const next = duelDay(addDays(today, 1), pauses)
   return typeof next === 'number' ? `Journée tenue. Demain${NBSP}: ${pushUps(next)}` : `Journée tenue. C’était la dernière${NBSP}!`
+}
+
+/** « Sam », ou « l’autre » tant que son prénom n'est pas écrit. */
+export const rivalName = (rival: string | undefined) => rival ?? 'l’autre'
+/** « de Sam », « d’Élie » */
+export const ofRival = (rival: string | undefined) => (rival && /^([aeiou]|y(?![aeiou]))/i.test(rival.normalize('NFD')) ? `d’${rival}` : `de ${rivalName(rival)}`)
+
+/** « Samedi 13 février : ta vidéo et la vidéo de Sam » */
+export function missingText({ pauses, days, rival }: DuelData, date: string, today: string): string {
+  const words = { pushUps: 'tes pompes', videoSent: 'ta vidéo', videoReceived: `la vidéo ${ofRival(rival)}` }
+  const what = missing(days.find((d) => d.date === date), duelDay(date, pauses) as number).map((m) => words[m])
+  const list = what.length > 1 ? `${what.slice(0, -1).join(', ')} et ${what.at(-1)}` : what[0]
+  return `${capital(dayName(date, today))}${NBSP}: ${list}`
+}
+
+export const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
+
+/** « Du 2 au 7 février », « Le 10 janvier », « Depuis le 14 février » : la pause sans son jour de reprise. */
+export function pauseText({ from, to }: DuelPause, today: string): string {
+  if (!to) return `Depuis le ${dayMonth(from, today)}`
+  const last = addDays(to, -1)
+  if (last === from) return `Le ${dayMonth(from, today)}`
+  const start = dayMonth(from, today)
+  return `Du ${from.slice(0, 7) === last.slice(0, 7) ? start.split(' ')[0] : start} au ${dayMonth(last, today)}`
 }
