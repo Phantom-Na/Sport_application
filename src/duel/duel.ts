@@ -89,7 +89,7 @@ export interface DuelMonth {
 
 const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.']
 
-/** Un carré par jour, du départ à la fin ; pendant une pause, la suite est dessinée comme si l'on reprenait demain. */
+/** Un carré par jour, du départ à la fin ; un jour passé où il manque quelque chose est à vérifier, même tenu de ton côté. Pendant une pause, la suite est dessinée comme si l'on reprenait demain. */
 export function yearMonths({ pauses, days }: DuelData, today: string): DuelMonth[] {
   const planned = pauses.map((p) => (p.to ? p : { ...p, to: addDays(today, 1) }))
   const noted = byDate(days)
@@ -102,8 +102,12 @@ export function yearMonths({ pauses, days }: DuelData, today: string): DuelMonth
       months.push({ name: DUEL_START.startsWith(year) ? name : `${name} ${year}`, offset: weekdayMondayFirst(date), cells: [] })
     }
     const number = duelDay(date, planned)
-    const state = typeof number !== 'number' ? 'paused' : isHeld(noted.get(date), number) ? 'held' : date < today ? 'missing' : 'next'
-    months.at(-1)!.cells.push({ date, state })
+    const state = (): CellState => {
+      if (typeof number !== 'number') return 'paused'
+      if (date < today) return missing(noted.get(date), number).length ? 'missing' : 'held'
+      return isHeld(noted.get(date), number) ? 'held' : 'next'
+    }
+    months.at(-1)!.cells.push({ date, state: state() })
   }
   return months
 }

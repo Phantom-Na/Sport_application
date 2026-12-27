@@ -3,11 +3,11 @@ import { TAP_GUARD_MS } from './useInFlight'
 /** Un doigt qui touche deux fois ne retombe pas au pixel près. */
 const SLOP_PX = 30
 
-/** Ce qu'un toucher actionne ; toucher le texte d'une case, c'est toucher la case. */
+/** Ce qu'un toucher actionne ; toucher le texte d'une case, c'est toucher la case. `data-date` : un carré de l'année du défi. */
 function controlAt(target: EventTarget | null): Element | null {
   if (!(target instanceof Element)) return null
   const label = target.closest('label')
-  return label?.control ?? target.closest('button, a, input, select, textarea')
+  return label?.control ?? target.closest('button, a, input, select, textarea, [data-date]')
 }
 
 /** Ce que le bouton annonce ; vide pour un champ. */

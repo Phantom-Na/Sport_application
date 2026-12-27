@@ -80,17 +80,19 @@ function DayCard({ data, date, number, today }: DayProps) {
   )
 }
 
-function Videos({ day, rival, date, today }: { day: DuelDay | undefined; rival: string | undefined; date: string; today: string }) {
-  const row = (video: 'videoSent' | 'videoReceived', text: string, when: string) => (
+function Videos({ day, rival, date, number, today }: { day: DuelDay | undefined; rival: string | undefined; date: string; number: number; today: string }) {
+  // La vidéo montre toutes les pompes du jour : après elles. Cochée juste après minuit, elle ne se pose pas sur le nouveau jour.
+  const early = !day?.videoSent && countOf(day) < number
+  const row = (video: 'videoSent' | 'videoReceived', text: string, when: string, disabled = false) => (
     <label className="duel-row">
-      <input type="checkbox" checked={!!day?.[video]} onChange={(e) => setVideo(date, video, e.target.checked)} />
+      <input type="checkbox" checked={!!day?.[video]} disabled={disabled} onChange={(e) => setVideo(date, video, e.target.checked)} />
       <span className="name">{text}</span>
-      {date === today && <small>{when}</small>}
+      {(date === today || disabled) && <> <small>{when}</small></>}
     </label>
   )
   return (
     <section className="card duel-videos" aria-label="Les vidéos">
-      {row('videoSent', 'Ma vidéo est envoyée', `avant ${LIMIT}`)}
+      {row('videoSent', 'Ma vidéo est envoyée', early ? 'après tes pompes' : `avant ${LIMIT}`, early)}
       {row('videoReceived', `Vidéo ${ofRival(rival)} reçue`, 'aujourd’hui')}
     </section>
   )
@@ -117,7 +119,7 @@ function Rival({ rival }: { rival: string | undefined }) {
       <label htmlFor="duel-rival">Prénom de l’autre</label>
       <div className="duel-rival">
         <input id="duel-rival" autoFocus={!!rival} maxLength={20} autoComplete="off" value={name ?? ''} onChange={(e) => setName(e.target.value)} />
-        <button type="submit" disabled={!name?.trim()}>Enregistrer</button>
+        <button type="submit" disabled={!rival && !name?.trim()}>Enregistrer</button>
       </div>
       <p className="muted small">Il reste sur ton téléphone.</p>
     </form>
@@ -191,8 +193,10 @@ function StateCard({ data, now, today, held }: { data: DuelData; now: Exclude<Re
 }
 
 function Duel({ data, today }: { data: DuelData; today: string }) {
-  const { rival, pauses } = data
+  const { rival } = data
   const now = duelNow(data, today)
+  const pauseLine =
+    now.kind === 'paused' ? `En pause depuis le ${dayMonth(now.from, today)}` : now.kind === 'over' ? 'Ajouter ou corriger une pause' : 'Mettre le défi en pause pour vous deux'
   const { mine, theirs, total, toCheck } = duelStats(data, today)
   const last = toCheck.at(-1)
   return (
@@ -200,7 +204,7 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
       {now.kind === 'day' ? (
         <>
           <DayCard data={data} date={today} number={now.number} today={today} />
-          <Videos day={now.day} rival={rival} date={today} today={today} />
+          <Videos day={now.day} rival={rival} date={today} number={now.number} today={today} />
         </>
       ) : (
         <StateCard data={data} now={now} today={today} held={mine} />
@@ -217,9 +221,7 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
         </>
       )}
       <DuelLink href={ROUTES.duelRules} title="Les règles du contrat" text="Vidéo, restaurant, cas particuliers" />
-      {now.kind === 'day' && <DuelLink href={ROUTES.duelPause} title={`Blessé ou malade${NBSP}?`} text="Mettre le défi en pause pour vous deux" />}
-      {now.kind === 'paused' && <DuelLink href={ROUTES.duelPause} title={`Blessé ou malade${NBSP}?`} text={`En pause depuis le ${dayMonth(now.from, today)}`} />}
-      {now.kind === 'over' && pauses.length > 0 && <DuelLink href={ROUTES.duelPause} title="Vos pauses" text="Corriger une date" />}
+      {now.kind !== 'before' && <DuelLink href={ROUTES.duelPause} title={`Blessé ou malade${NBSP}?`} text={pauseLine} />}
       {rival && <Rival rival={rival} />}
     </>
   )
@@ -229,7 +231,7 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
 const PastDay = ({ data, date, number, today }: DayProps) => (
   <>
     <DayCard data={data} date={date} number={number} today={today} />
-    <Videos day={data.days.find((d) => d.date === date)} rival={data.rival} date={date} today={today} />
+    <Videos day={data.days.find((d) => d.date === date)} rival={data.rival} date={date} number={number} today={today} />
     <p className="muted small">Pour un oubli dans l’appli seulement{NBSP}: le contrat ne permet pas de rattraper un jour.</p>
   </>
 )

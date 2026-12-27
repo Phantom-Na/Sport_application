@@ -72,8 +72,8 @@ function heldLine({ pauses }: DuelData, today: string): string {
 
 /** « Sam », ou « l’autre » tant que son prénom n'est pas écrit. */
 export const rivalName = (rival: string | undefined) => rival ?? 'l’autre'
-/** « de Sam », « d’Élie » */
-export const ofRival = (rival: string | undefined) => (rival && /^([aeiou]|y(?![aeiou]))/i.test(rival.normalize('NFD')) ? `d’${rival}` : `de ${rivalName(rival)}`)
+/** « de Sam », « d’Élie », « d’Hugo » ; « Ha… » s'aspire le plus souvent : « de Hassan ». */
+export const ofRival = (rival: string | undefined) => (rival && /^(h?[eiou]|a|y(?![aeiou]))/i.test(rival.normalize('NFD')) ? `d’${rival}` : `de ${rivalName(rival)}`)
 
 /** « Samedi 13 février : ta vidéo et la vidéo de Sam » */
 export function missingText({ pauses, days, rival }: DuelData, date: string, today: string): string {

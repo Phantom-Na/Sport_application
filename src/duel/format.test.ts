@@ -1,5 +1,5 @@
 import type { DuelDay } from '../db/types'
-import { dayName, duelTile } from './format'
+import { dayName, duelTile, ofRival, pauseText } from './format'
 import { heldDay, heldDays } from './testDuel'
 
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
@@ -13,6 +13,15 @@ const feb14 = (more: Partial<DuelDay>) => [...heldDays('2027-02-13'), { date: '2
 test('le nom d’un jour, avec l’année quand ce n’est pas celle d’aujourd’hui', () => {
   expect(dayName('2027-02-14', '2027-02-20')).toBe('dimanche 14 février')
   expect(dayName('2027-01-01', '2026-12-28')).toBe('vendredi 1er janvier 2027')
+})
+
+test.each([
+  ['Sam', 'de Sam'], ['Élie', 'd’Élie'], ['Yann', 'de Yann'], ['Yves', 'd’Yves'], ['Hélène', 'd’Hélène'], ['Hugo', 'd’Hugo'], ['Hassan', 'de Hassan'], [undefined, 'de l’autre'],
+])('la vidéo de l’autre : %s → %s', (rival, text) => expect(ofRival(rival)).toBe(text))
+
+test('une pause sur deux mois dit les deux mois', () => {
+  expect(plain(pauseText({ from: '2027-02-28', to: '2027-03-04' }, '2027-03-10'))).toBe('Du 28 février au 3 mars')
+  expect(plain(pauseText({ from: '2027-02-02', to: '2027-02-08' }, '2027-03-10'))).toBe('Du 2 au 7 février')
 })
 
 describe('la tuile du défi', () => {
@@ -38,6 +47,10 @@ describe('la tuile du défi', () => {
 
   test('en pause : le nombre qui attend', () => {
     expect(tile('2027-02-16', heldDays('2027-02-13'), [{ from: '2027-02-14' }])).toBe('365 pompes · en pause | 45 pompes à la reprise | En pause depuis le 14 février')
+  })
+
+  test('une pause ajoutée après coup baisse le numéro : jamais 45 pompes sur 44', () => {
+    expect(tile('2027-02-14', heldDays('2027-02-14'), [{ from: '2027-02-10', to: '2027-02-11' }])).toContain('| 44 / 44 pompes aujourd’hui |')
   })
 
   test('après la fin', () => {

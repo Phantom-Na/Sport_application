@@ -71,6 +71,23 @@ describe('aujourd’hui', () => {
     await waitFor(() => expect(versus()).toBe('Toi 1 jour Sam 0 jour'))
   })
 
+  test('« Ma vidéo est envoyée » attend toutes les pompes, mais se décoche toujours', async () => {
+    await db.duelDays.add({ date: '2027-02-14', sets: [20] })
+    await seed('Sam')
+    await open()
+    expect(box(/^Ma vidéo est envoyée après tes pompes$/)).toBeDisabled()
+    expect(box(/^Vidéo de Sam reçue/)).toBeEnabled()
+    await userEvent.click(button('Tout est fait'))
+    await waitFor(() => expect(box(/^Ma vidéo est envoyée avant 23.h.59$/)).toBeEnabled())
+    await userEvent.click(box(/^Ma vidéo est envoyée/))
+    await waitFor(() => expect(box(/^Ma vidéo est envoyée/)).toBeChecked())
+    await userEvent.click(button('Annuler la dernière série'))
+    await waitFor(() => expect(plain(screen.getByRole('status'))).toBe('20 / 45 pompes'))
+    await userEvent.click(box(/^Ma vidéo est envoyée/))
+    await waitFor(() => expect(box(/^Ma vidéo est envoyée/)).not.toBeChecked())
+    expect(box(/^Ma vidéo est envoyée/)).toBeDisabled()
+  })
+
   test('le premier jour, au singulier', async () => {
     vi.setSystemTime(new Date(2027, 0, 1, 9))
     await open()
@@ -106,6 +123,16 @@ describe('le prénom de l’autre', () => {
     expect(await screen.findByRole('checkbox', { name: /^Vidéo d’Élie reçue/ })).toBeInTheDocument()
     expect(button(/^Contre Élie/)).toBeInTheDocument()
   })
+
+  test('s’efface en vidant la case', async () => {
+    await seed('Sam')
+    await open()
+    await userEvent.click(button(/^Contre Sam/))
+    await userEvent.clear(screen.getByLabelText('Prénom de l’autre'))
+    await userEvent.click(button('Enregistrer'))
+    expect(await screen.findByRole('checkbox', { name: /^Vidéo de l’autre reçue/ })).toBeInTheDocument()
+    expect((await db.duel.get('pompes'))?.rival).toBeUndefined()
+  })
 })
 
 describe('corriger un jour passé', () => {
@@ -131,7 +158,8 @@ describe('corriger un jour passé', () => {
     await userEvent.click(button('Jour suivant'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Jour 44' })).toBeInTheDocument()
     await userEvent.click(button('Tout est fait'))
-    await userEvent.click(box(/^Ma vidéo est envoyée/))
+    await waitFor(() => expect(box('Ma vidéo est envoyée')).toBeEnabled())
+    await userEvent.click(box('Ma vidéo est envoyée'))
     await waitFor(async () => expect(await db.duelDays.get('2027-02-13')).toEqual({ date: '2027-02-13', sets: [44], videoSent: true }))
     await userEvent.click(button('Jour suivant'))
     expect(await screen.findByRole('heading', { level: 1, name: /^365.pompes$/ })).toBeInTheDocument()
@@ -144,7 +172,7 @@ describe('corriger un jour passé', () => {
     expect(container.querySelector('[data-date="2027-02-15"]')).toBeNull()
   })
 
-  test.each(['2027-02-15', '2026-12-31', '2027-02-02', 'nimporte', '2027-01-32'])('adresse d’un jour qui n’en est pas un (%s) : la page d’aujourd’hui', async (d) => {
+  test.each(['2027-02-14', '2027-02-15', '2026-12-31', '2027-02-02', 'nimporte', '2027-01-32'])('adresse d’un jour qui n’en est pas un (%s) : la page d’aujourd’hui', async (d) => {
     await seed('Sam', [{ from: '2027-02-02', to: '2027-02-03' }])
     await open(`?d=${d}`)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('365 pompes')
@@ -153,11 +181,13 @@ describe('corriger un jour passé', () => {
 })
 
 test('l’année : un carré par jour, plein, à vérifier, en pause ou à venir, et aujourd’hui entouré', async () => {
-  await db.duelDays.bulkAdd(heldDays('2027-02-14').filter((d) => d.date !== '2027-02-03' && d.date !== '2027-02-01'))
+  // Une vidéo reçue le 3 : 43 jours tenus par toi, 44 par Sam.
+  await db.duelDays.bulkAdd(heldDays('2027-02-14').filter((d) => d.date !== '2027-02-01').map((d) => (d.date === '2027-02-03' ? { ...d, sets: [] } : d)))
   await seed('Sam', [{ from: '2027-02-01', to: '2027-02-02' }])
   const { container } = await open()
   const year = screen.getByRole('img', { name: /^43 jours tenus/ })
   expect(year.querySelectorAll('i[class]:not(.off)')).toHaveLength(366)
+  expect(versus()).toBe('Toi 43 jours Sam 44 jours')
   const february = within(year).getByText('Févr.').parentElement!
   expect([...february.querySelectorAll('i')].slice(0, 15).map((i) => i.className)).toEqual(['paused', 'held', 'missing', ...Array(10).fill('held'), 'held today', 'next'])
   expect(container.querySelector('[data-date="2027-02-01"]')).toBeNull()
@@ -197,15 +227,8 @@ test('après la fin : le bilan, et les jours restent corrigeables', async () => 
   expect(hero()).toContain('Défi terminé le vendredi 31 décembre 2027')
   expect(plain(screen.getByRole('status'))).toBe('364 / 365 jours')
   expect(screen.getByRole('link', { name: /^1.jour à vérifier/ })).toHaveAttribute('href', '#/programme/defi?d=2027-12-31')
-  expect(screen.queryByRole('link', { name: /pause/ })).toBeNull()
-})
-
-test('après la fin, les pauses se corrigent encore, mais plus rien à mettre en pause', async () => {
-  vi.setSystemTime(new Date(2028, 0, 9, 12))
-  await seed('Sam', [{ from: '2027-02-14', to: '2027-02-19' }])
-  await open()
-  expect(screen.queryByRole('link', { name: /^Blessé ou malade/ })).toBeNull()
-  expect(screen.getByRole('link', { name: /^Vos pauses/ })).toHaveAttribute('href', '#/programme/defi/pause')
+  const pause = screen.getByRole('link', { name: /^Blessé ou malade.\? Ajouter ou corriger une pause/ })
+  expect(pause).toHaveAttribute('href', '#/programme/defi/pause')
 })
 
 test('la page suit le jour : ouverte la veille, elle passe au lendemain au retour dans l’appli', async () => {

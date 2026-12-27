@@ -5,7 +5,7 @@ let stop: () => void
 
 beforeEach(() => {
   log.length = 0
-  document.body.innerHTML = '<button>A</button><button>B</button><p>texte</p><label for="c">Case</label><input id="c" type="checkbox"><label>Dedans<input type="checkbox"></label>'
+  document.body.innerHTML = '<button>A</button><button>B</button><p>texte</p><label for="c">Case</label><input id="c" type="checkbox"><label>Dedans<input type="checkbox"></label><i data-date="2027-02-13"></i>'
   document.querySelectorAll('button, input').forEach((e) => e.addEventListener('click', () => log.push(e.textContent || e.tagName)))
   stop = ignoreStrayDoubleTaps(document)
 })
@@ -25,6 +25,12 @@ test('second toucher au même endroit, sur un autre bouton arrivé sous le doigt
   tap(a(), 1000)
   expect(tap(b(), 1200, 104, 197).defaultPrevented).toBe(true)
   expect(log).toEqual(['A'])
+})
+
+test('le carré d’un jour ouvre une page : le second toucher n’y touche rien', () => {
+  tap(document.querySelector('[data-date]')!, 1000)
+  expect(tap(a(), 1120).defaultPrevented).toBe(true)
+  expect(log).toEqual([])
 })
 
 test('même bouton touché vite plusieurs fois : tout compte', () => {

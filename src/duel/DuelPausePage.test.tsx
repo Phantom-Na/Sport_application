@@ -27,6 +27,9 @@ const open = async (page: 'pause' | 'regles') => {
 const setDate = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const START = 'Premier jour sans pompes'
 const RESUME = 'Jour de la reprise'
+/** Pas les mots des liens qui mènent ici : un double toucher sur le lien ne valide pas la date. */
+const PAUSE = 'Mettre en pause ce jour-là'
+const BACK = 'Reprendre ce jour-là'
 
 describe('mettre en pause', () => {
   test('aujourd’hui d’office : la page du défi dit « en pause »', async () => {
@@ -37,7 +40,7 @@ describe('mettre en pause', () => {
     expect(main()).toContain('Préviens Sam le jour même')
     expect(screen.getByLabelText(START)).toHaveValue('2027-02-14')
     expect(screen.queryByText(/seront à refaire/)).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Mettre en pause' }))
+    await userEvent.click(screen.getByRole('button', { name: PAUSE }))
     expect(await screen.findByText('En pause depuis le dimanche 14 février')).toBeInTheDocument()
     expect(await pauses()).toEqual([{ from: '2027-02-14' }])
   })
@@ -50,23 +53,77 @@ describe('mettre en pause', () => {
     expect(screen.getByText(/seront à refaire/)).toBeInTheDocument()
     setDate(START, '2027-02-13')
     expect(screen.queryByText(/seront à refaire/)).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Mettre en pause' }))
+    await userEvent.click(screen.getByRole('button', { name: PAUSE }))
     await waitFor(async () => expect(await pauses()).toEqual([{ from: '2027-02-13' }]))
   })
 
-  test('journée déjà tenue : conseille de commencer demain', async () => {
+  test('une vidéo cochée ce jour-là compte aussi comme déjà notée', async () => {
+    await db.duelDays.add({ date: '2027-02-12', sets: [], videoReceived: true })
+    await seed()
+    await open('pause')
+    setDate(START, '2027-02-12')
+    expect(screen.getByText(/seront à refaire/)).toBeInTheDocument()
+  })
+
+  test('journée déjà tenue : demain seulement si l’autre a tenu la sienne, pour repartir au même numéro', async () => {
     await db.duelDays.bulkAdd(heldDays('2027-02-14'))
     await seed()
     await open('pause')
-    expect(screen.getByText(/Ta journée est tenue/)).toHaveTextContent('mets plutôt en pause demain')
+    expect(main()).toContain('Ta journée est tenue. Si Sam a aussi tenu la sienne, mettez tous les deux le défi en pause demain. Sinon, garde ce jour : tes pompes seront à refaire à la reprise.')
   })
 
   test.each([['2027-02-15'], ['2026-12-31'], ['2027-02-05'], ['']])('refuse le %s : futur, avant le départ, avant la dernière reprise ou vide', async (date) => {
     await seed([{ from: '2027-02-02', to: '2027-02-08' }])
     await open('pause')
     setDate(START, date)
-    expect(screen.getByRole('button', { name: 'Mettre en pause' })).toBeDisabled()
-    expect(plain(screen.getByRole('alert'))).toBe('Choisis un jour entre le 8 février et aujourd’hui.')
+    expect(screen.getByRole('button', { name: PAUSE })).toBeDisabled()
+    expect(plain(screen.getByRole('alert'))).toBe('Choisis un jour entre le 8 février et aujourd’hui. Pour une pause plus ancienne, supprime d’abord la dernière.')
+  })
+
+  test('sans pause passée, le message s’arrête aux dates', async () => {
+    await seed()
+    await open('pause')
+    setDate(START, '2026-12-31')
+    expect(plain(screen.getByRole('alert'))).toBe('Choisis un jour entre le 1er janvier et aujourd’hui.')
+  })
+})
+
+describe('après la fin', () => {
+  test('blessé le 31 décembre, noté le lendemain : le défi repart et finit plus tard', async () => {
+    vi.setSystemTime(new Date(2028, 0, 1, 10))
+    await seed()
+    await open('pause')
+    expect(screen.getByLabelText(START)).toHaveValue('2027-12-31')
+    setDate(START, '2028-01-01')
+    expect(screen.getByRole('button', { name: PAUSE })).toBeDisabled()
+    expect(plain(screen.getByRole('alert'))).toBe('Choisis un jour entre le 1er janvier 2027 et le 31 décembre 2027.')
+    setDate(START, '2027-12-31')
+    await userEvent.click(screen.getByRole('button', { name: PAUSE }))
+    expect(await screen.findByText('En pause depuis le vendredi 31 décembre 2027')).toBeInTheDocument()
+    expect(plain(screen.getByRole('status'))).toBe('365 pompes à la reprise')
+  })
+
+  test('une pause supprimée se remet', async () => {
+    vi.setSystemTime(new Date(2028, 0, 9, 10))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await seed([{ from: '2027-02-14', to: '2027-02-19' }])
+    await open('pause')
+    await userEvent.click(screen.getByRole('button', { name: /^Supprimer la pause/ }))
+    await screen.findByText(/vendredi 31 décembre 2027/)
+    setDate(START, '2027-02-14')
+    await userEvent.click(screen.getByRole('button', { name: PAUSE }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Reprendre le défi' }))
+    setDate(await screen.findByLabelText(RESUME).then(() => RESUME), '2027-02-19')
+    await userEvent.click(screen.getByRole('button', { name: BACK }))
+    await waitFor(async () => expect(await pauses()).toEqual([{ from: '2027-02-14', to: '2027-02-19' }]))
+  })
+
+  test('dernière pause au-delà de la fin, une plus ancienne supprimée : dit de la supprimer d’abord', async () => {
+    vi.setSystemTime(new Date(2028, 0, 9, 10))
+    await seed([{ from: '2028-01-02', to: '2028-01-04' }])
+    await open('pause')
+    expect(screen.queryByRole('button', { name: PAUSE })).toBeNull()
+    expect(main()).toContain('Pour ajouter une pause, supprime d’abord la dernière.')
   })
 })
 
@@ -78,7 +135,7 @@ describe('reprendre', () => {
     expect(main()).toContain('Vous repartez au jour 41 : 41 pompes.')
     expect(screen.getByLabelText(RESUME)).toHaveValue('2027-02-14')
     setDate(RESUME, '2027-02-13')
-    await userEvent.click(screen.getByRole('button', { name: 'Reprendre le défi' }))
+    await userEvent.click(screen.getByRole('button', { name: BACK }))
     expect(await screen.findByText('Jour 42 sur 365')).toBeInTheDocument()
     expect(await pauses()).toEqual([{ from: '2027-02-10', to: '2027-02-13' }])
   })
@@ -88,7 +145,7 @@ describe('reprendre', () => {
     await open('pause')
     for (const date of ['2027-02-09', '2027-02-15']) {
       setDate(RESUME, date)
-      expect(screen.getByRole('button', { name: 'Reprendre le défi' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: BACK })).toBeDisabled()
       expect(plain(screen.getByRole('alert'))).toBe('Choisis un jour entre le 10 février et aujourd’hui.')
     }
   })
@@ -114,7 +171,7 @@ test('avant le départ, rien à mettre en pause', async () => {
   vi.setSystemTime(new Date(2026, 11, 28))
   await open('pause')
   expect(main()).toContain('Le défi commence le vendredi 1er janvier 2027.')
-  expect(screen.queryByRole('button', { name: 'Mettre en pause' })).toBeNull()
+  expect(screen.queryByRole('button', { name: PAUSE })).toBeNull()
 })
 
 describe('les règles', () => {
@@ -131,6 +188,13 @@ describe('les règles', () => {
     await seed([{ from: '2027-02-10' }])
     await open('regles')
     expect(await screen.findByRole('link', { name: 'Reprendre le défi' })).toHaveAttribute('href', '#/programme/defi/pause')
+  })
+
+  test('après la fin, une pause se note encore', async () => {
+    vi.setSystemTime(new Date(2028, 0, 1, 10))
+    await seed()
+    await open('regles')
+    expect(await screen.findByRole('link', { name: 'Mettre en pause' })).toHaveAttribute('href', '#/programme/defi/pause')
   })
 
   test('avant le départ, pas de bouton', async () => {

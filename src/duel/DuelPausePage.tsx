@@ -13,19 +13,22 @@ import { deletePause, endPause, readDuel, startPause } from './duelRepo'
 interface DateFormProps {
   label: string
   action: string
-  /** Premier jour possible ; le dernier est aujourd'hui. */
+  /** Premier et dernier jours possibles ; le dernier est choisi d'office. */
   min: string
+  max: string
   today: string
   save: (date: string) => Promise<unknown>
   /** Ce qu'il faut savoir avant de choisir ce jour. */
   note?: (date: string) => string | undefined
+  /** À ajouter quand le jour choisi est refusé. */
+  help?: string
 }
 
-/** Un jour à choisir, aujourd'hui d'office, puis retour à la page du défi. */
-function DateForm({ label, action, min, today, save, note }: DateFormProps) {
-  const [date, setDate] = useState(today)
+/** Un jour à choisir, puis retour à la page du défi. Le bouton ne porte pas les mots du lien qui mène ici : un double toucher ne valide rien. */
+function DateForm({ label, action, min, max, today, save, note, help = '' }: DateFormProps) {
+  const [date, setDate] = useState(max)
   // Le sélecteur de l'iPhone laisse choisir hors de min et max : on vérifie nous-mêmes.
-  const valid = date >= min && date <= today
+  const valid = date >= min && date <= max
   const warning = valid && note?.(date)
   return (
     <form
@@ -37,27 +40,40 @@ function DateForm({ label, action, min, today, save, note }: DateFormProps) {
       }}
     >
       <label htmlFor="duel-date">{label}</label>
-      <input id="duel-date" type="date" min={min} max={today} value={date} onChange={(e) => setDate(e.target.value)} />
-      {!valid && <p className="field-error" role="alert">{`Choisis un jour entre le ${dayMonth(min, today)} et aujourd’hui.`}</p>}
+      <input id="duel-date" type="date" min={min} max={max} value={date} onChange={(e) => setDate(e.target.value)} />
+      {!valid && <p className="field-error" role="alert">{`Choisis un jour entre le ${dayMonth(min, today)} et ${max === today ? 'aujourd’hui' : `le ${dayMonth(max, today)}`}.${help}`}</p>}
       {warning && <p className="small">{warning}</p>}
       <button type="submit" className="primary wide" disabled={!valid}>{action}</button>
     </form>
   )
 }
 
-function StartPause({ data: { rival, pauses, days }, today }: { data: DuelData; today: string }) {
+/** `last` : dernier jour où la pause peut commencer, aujourd'hui ou la fin du défi. */
+function StartPause({ data: { rival, pauses, days }, last, today }: { data: DuelData; last: string; today: string }) {
   const note = (from: string) => {
     const number = duelDay(today, pauses)
     if (from === today && typeof number === 'number' && isHeld(days.find((d) => d.date === today), number))
-      return 'Ta journée est tenue : pour la garder, mets plutôt en pause demain.'
+      return `Ta journée est tenue. Si ${rivalName(rival)} a aussi tenu la sienne, mettez tous les deux le défi en pause demain. Sinon, garde ce jour${NBSP}: tes pompes seront à refaire à la reprise.`
     if (days.some((d) => d.date >= from && d.date <= today && (countOf(d) || d.videoSent || d.videoReceived)))
-      return 'Ce qui est noté depuis ce jour ne comptera plus : ces pompes seront à refaire à la reprise.'
+      return `Ce qui est noté depuis ce jour ne comptera plus${NBSP}: ces pompes seront à refaire à la reprise.`
   }
+  const min = pauseFloor(pauses)
+  // Une pause plus ancienne a été supprimée : la dernière est maintenant après la fin.
+  if (min > last) return <p>Pour ajouter une pause, supprime d’abord la dernière.</p>
   return (
     <section className="duel-hero" aria-label="Mettre en pause">
       <p>{`Préviens ${rivalName(rival)} le jour même. Le défi s’arrête pour vous deux et personne ne perd.`}</p>
       <p>À la reprise, vous repartez au même nombre et la date de fin recule d’autant. Notez les mêmes dates dans vos deux applis.</p>
-      <DateForm label="Premier jour sans pompes" action="Mettre en pause" min={pauseFloor(pauses)} today={today} save={startPause} note={note} />
+      <DateForm
+        label="Premier jour sans pompes"
+        action="Mettre en pause ce jour-là"
+        min={min}
+        max={last}
+        today={today}
+        save={startPause}
+        note={note}
+        help={pauses.length ? ' Pour une pause plus ancienne, supprime d’abord la dernière.' : ''}
+      />
     </section>
   )
 }
@@ -66,7 +82,7 @@ const EndPause = ({ from, number, today }: { from: string; number: number; today
   <section className="duel-hero" aria-label="Reprendre">
     <p className="duel-day">{`En pause depuis le ${dayName(from, today)}`}</p>
     <p>{`Vous repartez au jour ${number}${NBSP}: ${pushUps(number)}.`}</p>
-    <DateForm label="Jour de la reprise" action="Reprendre le défi" min={from} today={today} save={endPause} />
+    <DateForm label="Jour de la reprise" action="Reprendre ce jour-là" min={from} max={today} today={today} save={endPause} />
   </section>
 )
 
@@ -107,7 +123,8 @@ function Pause({ data, today }: { data: DuelData; today: string }) {
   return (
     <>
       {now.kind === 'before' && <p>{`Le défi commence le ${dayName(DUEL_START, today)}. Tu pourras le mettre en pause ici.`}</p>}
-      {now.kind === 'day' && <StartPause data={data} today={today} />}
+      {now.kind === 'day' && <StartPause data={data} last={today} today={today} />}
+      {now.kind === 'over' && <StartPause key={duelEnd(data.pauses)} data={data} last={duelEnd(data.pauses)} today={today} />}
       {now.kind === 'paused' && <EndPause from={now.from} number={now.number} today={today} />}
       <PauseList data={data} today={today} />
     </>

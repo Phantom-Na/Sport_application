@@ -46,6 +46,37 @@ test('toucher deux fois « Tout est fait » n’annule rien', async ({ page }) =
   await expect(page.getByRole('status')).toHaveText('45 / 45 pompes')
 })
 
+test('toucher deux fois un carré de l’année ne change rien au jour qui s’ouvre', async ({ page }) => {
+  await show(page, 390, { duel: duel(), duelDays: held(150) }, at('2027-05-31T18:30:00+02:00'))
+  const day = (n: number) => page.locator(`[data-date="${key(n)}"]`)
+  for (const n of [139, 143, 147]) {
+    const box = (await day(n).evaluate((e) => (e.scrollIntoView({ block: 'center' }), e.getBoundingClientRect().toJSON())))!
+    const touch = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    await touch()
+    await page.waitForTimeout(120) // le temps que la page s'ouvre, comme au doigt
+    await touch()
+    await expect(page.getByRole('heading', { level: 1, name: `Jour ${n}` })).toBeVisible()
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('status')).toHaveText(`${n} / ${n} pompes`)
+    for (const video of await page.getByRole('checkbox').all()) await expect(video).toBeChecked()
+    await page.getByRole('link', { name: '‹ Retour' }).tap()
+    await expect(page.getByRole('heading', { level: 1, name: '365 pompes' })).toBeVisible()
+  }
+})
+
+test('toucher deux fois « Reprendre le défi » ouvre la page sans reprendre', async ({ page }) => {
+  await show(page, 390, { duel: duel({ pauses: [{ from: '2027-02-10' }] }), duelDays: held(40) }, at('2027-02-14T18:30:00+01:00'))
+  const box = (await page.getByRole('link', { name: 'Reprendre le défi' }).boundingBox())!
+  // Le bas du lien : là où arrive le bouton de la page suivante.
+  const touch = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 6)
+  await touch()
+  await page.waitForTimeout(120) // le temps que la page s'ouvre, comme au doigt
+  await touch()
+  await expect(page.getByRole('heading', { level: 1, name: 'Blessé ou malade' })).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.getByLabel('Jour de la reprise')).toBeVisible()
+})
+
 test('écrire le prénom avant le départ, puis mettre en pause et reprendre pendant le défi', async ({ page }) => {
   await show(page, 390, {}, at('2026-12-31T20:00:00+01:00'))
   await expect(page.getByRole('status')).toHaveText('1 jour avant le départ')
@@ -58,13 +89,15 @@ test('écrire le prénom avant le départ, puis mettre en pause et reprendre pen
   await expect(hero(page)).toContainText('Jour 10 sur 365')
   await page.getByRole('link', { name: /^Blessé ou malade/ }).tap()
   await page.getByLabel('Premier jour sans pompes').fill('2027-01-09')
-  await page.getByRole('button', { name: 'Mettre en pause' }).tap()
+  await page.getByRole('button', { name: 'Mettre en pause ce jour-là' }).tap()
   await expect(hero(page)).toContainText('En pause depuis le samedi 9 janvier')
 
   await page.clock.setFixedTime(new Date('2027-01-12T08:00:00+01:00'))
   await page.reload()
   await page.getByRole('link', { name: 'Reprendre le défi' }).tap()
-  await page.getByRole('button', { name: 'Reprendre le défi' }).tap()
+  await expect(page.getByLabel('Jour de la reprise')).toHaveValue('2027-01-12')
+  await page.waitForTimeout(450) // plus tôt, ce serait un double toucher : ignoré
+  await page.getByRole('button', { name: 'Reprendre ce jour-là' }).tap()
   await expect(hero(page)).toContainText('Jour 9 sur 365')
   await expect(page.getByRole('status')).toHaveText('0 / 9 pompes')
   await page.getByRole('link', { name: /^Blessé ou malade/ }).tap()
@@ -97,9 +130,9 @@ for (const width of [320, 390]) {
     await expect(page.getByRole('heading', { level: 1, name: 'Les règles' })).toBeVisible()
     await check('règles')
     await page.goto('./#/programme/defi/pause')
-    await expect(page.getByRole('button', { name: 'Mettre en pause' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Mettre en pause ce jour-là' })).toBeVisible()
     await check('pause')
-    await page.getByRole('button', { name: 'Mettre en pause' }).click()
+    await page.getByRole('button', { name: 'Mettre en pause ce jour-là' }).click()
     await expect(page.getByRole('status')).toHaveText('365 pompes à la reprise')
     await check('en pause')
     await page.goto('./#/programme/defi/pause')

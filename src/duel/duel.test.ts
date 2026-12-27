@@ -135,6 +135,14 @@ describe('les carrés de l’année', () => {
     expect(['01', '03', '04', '05', '06', '07', '08', '09'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'missing', 'held', 'paused', 'paused', 'missing', 'next', 'next'])
   })
 
+  test('contour dès qu’il manque quelque chose, comme les jours à vérifier : ici la vidéo de l’autre', () => {
+    const days = heldDays('2027-01-03')
+    days[1] = { ...days[1], videoReceived: false }
+    days[2] = { ...days[2], videoReceived: false }
+    const cells = states(yearMonths({ pauses: [], days }, '2027-01-03'))
+    expect(['01', '02', '03'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'missing', 'held'])
+  })
+
   test('aujourd’hui tenu est plein', () => {
     expect(states(yearMonths({ pauses: [], days: heldDays('2027-01-02') }, '2027-01-02'))['2027-01-02']).toBe('held')
   })

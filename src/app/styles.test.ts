@@ -24,6 +24,10 @@ function contrast(a: string, b: string): number {
 const TEXTS = ['--text', '--muted', '--accent-text', '--danger']
 const GROUNDS = ['--bg', '--surface', '--surface-2', '--field']
 
+test('toucher vite plusieurs fois ne zoome pas', () => {
+  expect(css).toMatch(/html \{ touch-action: manipulation; \}/)
+})
+
 describe('lisibilité : 4,5 pour 1 au moins', () => {
   test.each(TEXTS.flatMap((t) => GROUNDS.map((g) => [t, g])))('%s sur %s', (text, ground) => {
     expect(contrast(token(text), token(ground))).toBeGreaterThanOrEqual(4.5)

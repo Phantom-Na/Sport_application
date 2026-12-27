@@ -60,6 +60,8 @@
   font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
+/* Toucher vite plusieurs fois (+5, +25 cl) ne zoome pas ; écarter deux doigts zoome toujours. */
+html { touch-action: manipulation; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 .app { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -585,6 +587,8 @@ button.duel-all:disabled { opacity: 1; border-color: var(--accent-text); backgro
 /* La coche est dessinée en --on-duel. */
 .duel-row input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e0a0a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
 .duel-row .name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.duel-row:has(:disabled), .duel-row :disabled { cursor: default; }
+.duel-row:has(:disabled) .name { color: var(--muted); }
 .duel-row small { color: var(--muted); font-size: 13px; white-space: nowrap; }
 /* Un long prénom se lit en entier : à 320 px, le bouton passe dessous. */
 .duel-rival { display: flex; flex-wrap: wrap; gap: 8px; }

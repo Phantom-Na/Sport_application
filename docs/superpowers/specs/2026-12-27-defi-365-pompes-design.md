@@ -29,6 +29,7 @@ Le contrat et les prénoms ne vont pas dans ce dépôt public : ici et dans les 
 - Une journée est **tenue** quand toutes ses pompes sont notées et que « Ma vidéo est envoyée » est coché.
 - Celle de l'autre est comptée quand « Vidéo de Sam reçue » est coché.
 - Un jour passé où il manque quelque chose est **à vérifier** : l'appli le dit, sans jamais annoncer un perdant.
+- « Ma vidéo est envoyée » attend que toutes les pompes du jour soient notées (la vidéo les montre toutes) ; elle se décoche toujours.
 - Les pompes notées s'arrêtent au nombre du jour : le contrat interdit d'en faire d'avance.
 
 ## 4. Écrans (rouge)
@@ -44,18 +45,20 @@ Le contrat et les prénoms ne vont pas dans ce dépôt public : ici et dans les 
 **Le jour** : « Jour 45 sur 365 · dimanche 14 février », « 20 / 45 pompes », barre, +5, +10, +20, « Tout est fait »,
 « Annuler la dernière série ». Une série de trop s'annule ; +20 quand il en reste 5 en note 5.
 
-**L'année** : « 1 010 pompes sur 66 795 » et un carré par jour (plein : tenu ; contour : à vérifier ; blanc : aujourd'hui ; trait :
+**L'année** : « 1 010 pompes sur 66 795 » et un carré par jour (plein : tenu ; contour : à vérifier, même s'il ne manque que la vidéo de l'autre ; blanc : aujourd'hui ; trait :
 pause). Toucher un carré passé ouvre ce jour. S'il y a des jours à vérifier, une ligne « 2 jours à vérifier » ouvre le dernier.
 Quand la fin recule en 2028, les mois de plus s'ajoutent.
 
 **Avant le 1er janvier** : « 5 jours avant le départ », le prénom de l'autre à écrire, les règles. **En pause** : « En pause depuis
-le dimanche 14 février », « 45 pompes à la reprise ». **Après la fin** : « Défi terminé », les jours tenus ; les jours restent
-corrigeables.
+le dimanche 14 février », « 45 pompes à la reprise ». **Après la fin** : « Défi terminé », les jours tenus ; les jours et
+les pauses restent corrigeables, et une blessure du dernier jour se note encore.
 
 **Le prénom** s'écrit dans l'appli et reste sur le téléphone. Sans prénom : « l'autre ».
 
 **Une pause** : premier jour sans pompes (aujourd'hui au plus, pas avant la dernière reprise). La date se choisit, car les deux
 téléphones doivent noter la même. Si des pompes sont déjà notées depuis cette date, l'écran prévient : ces jours seront à refaire.
+Si la journée est déjà tenue, il conseille de commencer demain seulement si l'autre a aussi tenu la sienne : les deux téléphones
+doivent repartir au même numéro.
 La reprise se choisit de même. Une pause se supprime ; les pompes notées reviennent.
 
 **Les règles** : chaque jour ; en plusieurs fois ; ce qui compte ; la vidéo avant 23 h 59, contestable jusqu'au lendemain 23 h 59 ;

@@ -36,7 +36,7 @@ export function DuelRulesPage() {
       <section className="duel-hero" aria-label="Blessé ou malade">
         <p className="duel-day">Blessé ou malade</p>
         <p>{`Préviens ${rivalName(data?.rival)} le jour même. Le défi s’arrête pour vous deux. À la reprise, vous repartez au même nombre et la date de fin recule d’autant.`}</p>
-        {now !== undefined && now !== 'before' && now !== 'over' && (
+        {now !== undefined && now !== 'before' && (
           <a className="button-link primary" href={`#${ROUTES.duelPause}`}>{now === 'paused' ? 'Reprendre le défi' : 'Mettre en pause'}</a>
         )}
       </section>
