@@ -462,17 +462,16 @@ a.run-rank { margin: 12px 0; }
 .run-list a > span:last-child { text-align: right; }
 .run-list b { font-family: var(--display); font-size: 17px; }
 /* Sport : une tuile par sport, à sa couleur. */
-.sport-card { display: flex; flex-direction: column; gap: 7px; padding: 11px 16px 13px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
+.sport-card { display: flex; flex-direction: column; gap: 5px; padding: 9px 16px 10px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
 .sport-top { display: flex; align-items: center; gap: 10px; }
 .sport-top .planet { flex: none; }
-.sport-card .hub-text { gap: 3px; }
-.sport-card .hub-text span { line-height: 1.3; }
-.sport-card .bar { height: 8px; }
-.sport-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--accent); color: var(--accent-contrast); }
+.sport-card .hub-text { gap: 2px; }
+.sport-card .bar { height: 7px; }
+.sport-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-contrast); }
 .sport-card .bar-fill { display: block; }
-.sport-week { font-size: 15px; line-height: 1.2; font-weight: 600; color: var(--muted); }
-.sport-week b { font-family: var(--display); font-size: 24px; line-height: 1; color: var(--text); }
-.sport-detail { font-size: 14px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+.sport-week { font-size: 15px; font-weight: 600; color: var(--muted); }
+.sport-week b { font-family: var(--display); font-size: 22px; line-height: 1; color: var(--text); }
+.sport-detail { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .group-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: var(--surface); border: 0; color: var(--text); text-decoration: none; min-height: 72px; }
 .group-tile strong { font-size: 16px; font-weight: 700; }
 .group-tile span { font-size: 13px; color: var(--accent-text); }
