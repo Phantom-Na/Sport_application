@@ -518,6 +518,21 @@ a.run-rank { margin: 12px 0; }
 .variant-name { font-family: var(--display); font-size: 17px; font-weight: 700; margin: 0 0 10px; }
 .tips-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; }
 .tips { margin: 0; padding: 10px 12px 10px 30px; border-radius: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14px; }
+.advice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.4; }
+.advice-list li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+.advice-list svg { margin-top: 2px; }
+.advice-list svg path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.advice-ok circle { fill: var(--run-bg); }
+.advice-ok path { stroke: var(--run-text); }
+.advice-no circle { fill: var(--duel-bg); }
+.advice-no path { stroke: var(--duel-text); }
+.advice-list b, .advice-fix { display: block; }
+.advice-fix, .advice-note small { color: var(--muted); }
+.advice-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: 14px; line-height: 1.45; }
+.advice-note.safety b { color: var(--duel-text); }
+.advice-note.tip b { color: var(--gold-text); }
+.advice-note.study b { color: var(--accent-text); }
+.advice-note small { display: block; font-size: 12.5px; margin-top: 3px; }
 
 /* Mon programme : échelon, semaine, cycle, parcours */
 .label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0; }

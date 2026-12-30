@@ -42,3 +42,13 @@ test('programme : sur un petit iPhone, chaque pastille montre le nom complet de 
     expect(s.height, `${s.text} trop petit pour le doigt`).toBeGreaterThanOrEqual(44)
   }
 })
+
+test('programme : la fiche de conseils du squat tient sur un écran de 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./#/programme/exercices?exercice=squat')
+  await expect(page.getByRole('list', { name: 'Conseils' }).getByRole('listitem')).toHaveCount(4)
+  await expect(page.getByRole('list', { name: 'Erreurs à éviter' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  const cut = await page.locator('.advice-list li, .advice-note').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))
+  expect(cut).toEqual([])
+})

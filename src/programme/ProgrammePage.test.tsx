@@ -117,10 +117,39 @@ test('le nom de la variante est rappelé au-dessus des étapes', () => {
   expect(section('Exécution').getByRole('heading', { level: 3, name: 'Développé incliné aux haltères' })).toBeInTheDocument()
 })
 
-test('étapes numérotées, puis les conseils dans une liste à part', () => {
-  at('groupe=pectoraux&exo=bench-press')
+test('étapes numérotées, puis la fiche de conseils du mouvement dans sa propre carte', () => {
+  at('groupe=quadriceps&exo=squat&v=squat')
   expect(within(screen.getByRole('list', { name: 'Étapes' })).getAllByRole('listitem')).toHaveLength(5)
-  expect(within(screen.getByRole('list', { name: 'Conseils' })).getAllByRole('listitem')).toHaveLength(3)
+  expect(section('Exécution').queryByRole('list', { name: 'Conseils' })).toBeNull()
+  const card = section('Conseils')
+  const cues = within(card.getByRole('list', { name: 'Conseils' })).getAllByRole('listitem')
+  expect(cues).toHaveLength(4)
+  expect(cues[1]).toHaveTextContent("Garde le poids sur tout le pied, et les genoux dans l'axe des orteils.")
+  expect(card.getByRole('heading', { level: 3, name: 'Erreurs à éviter' })).toBeInTheDocument()
+  const mistakes = within(card.getByRole('list', { name: 'Erreurs à éviter' })).getAllByRole('listitem')
+  expect(mistakes).toHaveLength(3)
+  expect(mistakes[0]).toHaveTextContent("Genoux qui rentrent vers l'intérieur : Écarte-les, et allège s'ils rentrent encore.")
+  expect(card.getByText('Sécurité').closest('p')).toHaveTextContent(/barres ou butées de sécurité/)
+  expect(card.getByText('La recherche').closest('p')).toHaveTextContent(/Ils peuvent dépasser un peu les orteils.*Étude sur le squat, 2003/)
+  expect(card.queryByText('Astuce')).toBeNull()
+})
+
+test('la fiche suit la variante : incliné, haltères…', () => {
+  at('groupe=pectoraux&exo=bench-press&v=incline-db-press')
+  expect(section('Conseils').getByText(/^Incline le banc d'environ 30°/)).toBeInTheDocument()
+})
+
+test('astuce affichée quand il y en a une ; pas de titre « Erreurs à éviter » vide', () => {
+  at('exercice=seated-calf-raise')
+  expect(section('Conseils').getByText('Astuce').closest('p')).toHaveTextContent(/À lui seul/)
+  expect(screen.queryByRole('heading', { name: 'Erreurs à éviter' })).toBeNull()
+})
+
+test('exercice sans fiche (étirement) : ses conseils restent sous les étapes', () => {
+  at('groupe=pectoraux&exo=banded-chest-stretch')
+  expect(section('Exécution').getByRole('list', { name: 'Conseils' })).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { name: 'Conseils' })).toHaveLength(1)
+  expect(screen.queryByRole('heading', { name: 'Erreurs à éviter' })).toBeNull()
 })
 
 test('prise serrée, depuis les triceps : triceps en principal, pectoraux en secondaire, biceps non surligné', () => {

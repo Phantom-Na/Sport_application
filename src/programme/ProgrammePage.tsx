@@ -5,6 +5,8 @@ import { ROUTES } from '../app/router'
 import type { CustomExercise } from '../db/types'
 import { listCustomExercises } from '../workout/customExercisesRepo'
 import { MODE_NAMES } from '../workout/modeNames'
+import { adviceFor } from './advice'
+import { AdviceCard } from './AdviceCard'
 import { CATEGORY_NAMES, GROUPS, exerciseImages, exercisesOf, familiesOf, type Exercise, type Family, type MuscleGroup } from './exercises'
 import { MuscleMap } from './MuscleMap'
 import { RepdbCredit } from './RepdbCredit'
@@ -71,6 +73,7 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
   if (group && family && variant) {
     const several = family.variants.length > 1
     const [first, second] = exerciseImages(variant)
+    const sheet = adviceFor(variant.id)
     return (
       <main className="page">
         <BackLink to={back ?? `${ROUTES.exercises}?groupe=${group.id}`} />
@@ -132,6 +135,7 @@ export function ProgrammePage({ params = new URLSearchParams() }: { params?: URL
             </>
           )}
         </section>
+        {sheet && <AdviceCard sheet={sheet} />}
         <RepdbCredit />
       </main>
     )
