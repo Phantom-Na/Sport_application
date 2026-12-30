@@ -61,8 +61,23 @@ test('les étapes ne demandent plus ce que les fiches déconseillent', () => {
   expect(steps('banded-good-morning')).toMatch(/pas sur la nuque/)
 })
 
+test.each([
+  ['banded-push-up', /sur les omoplates/], ['behind-the-neck-press', /hauteur des oreilles/], ['behind-the-neck-pull-ups', /hauteur des oreilles/],
+  ['calf-raise-hold', /poids sur l'avant des pieds/], ['dumbbell-face-pull', /^Penche-toi dos plat/], ['dumbbell-side-bend', /recommence du même côté/],
+  ['good-morning', /sans dépasser l'horizontale/], ['smith-machine-good-morning', /avant que le dos s'arrondisse/], ['handstand-push-ups', /contre un mur/],
+  ['kettlebell-single-leg-deadlift', /tant que le dos reste plat/], ['lying-leg-raise', /sous les fessiers/], ['machine-back-extension', /buste soit droit/],
+  ['step-ups', /d'abord l'autre pied/], ['straight-bar-dips', /à peu près parallèle/], ['lying-leg-raise', /jusqu'où le bas du dos reste collé/],
+  ['dead-hang', /un peu de tension dans les épaules/], ['close-grip-incline-bench', /mains à largeur d'épaules\./], ['banded-romanian-deadlift', /élastique long/],
+  ['seated-dip-machine', /coudes soient pliés à environ 90 degrés quand/], ['plate-loaded-seated-dip-machine', /coudes soient pliés à environ 90 degrés quand/],
+])('étape corrigée : %s', (id, expected) => expect(steps(id)).toMatch(expected))
+
+test.each([
+  ['barbell-box-squat', /ne glisse pas/], ['barbell-bulgarian-split-squat', /barres de sécurité/], ['band-assisted-pull-ups', /élastique/], ['incline-bench-press', /barres de sécurité/],
+  ['close-grip-bench-press', /barres de sécurité/], ['zercher-squat', /barres de sécurité/], ['squat', /sécurité/], ['medicine-ball-slam', /ne rebondit pas/],
+])('ligne de sécurité : %s', (id, expected) => expect(adviceFor(id)?.safety).toMatch(expected))
+
 test('squats, fentes, presse et montées sur banc : on pousse avec tout le pied', () => {
-  const whole = ['squat', 'box-squat', 'front-squat', 'goblet', 'squat-libre', 'squat-tenu', 'squat-large', 'bulgare', 'fentes', 'fentes-arriere', 'presse', 'hack', 'step-up', 'pistol']
+  const whole = ['squat', 'box-squat', 'front-squat', 'goblet', 'squat-libre', 'squat-tenu', 'squat-large', 'bulgare', 'fentes', 'fentes-arriere', 'presse', 'hack', 'step-up', 'pistol', 'overhead-squat']
   const ids = SHEETS.filter((s) => whole.includes(s.id)).flatMap((s) => s.exercises)
   expect(ids.length).toBeGreaterThan(60)
   expect(ids.filter((id) => /pouss\w* dans (les|le|ce) talons?/i.test(steps(id)))).toEqual([])

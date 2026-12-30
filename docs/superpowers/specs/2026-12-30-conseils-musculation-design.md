@@ -38,9 +38,10 @@ Un exercice sans fiche garde ses conseils dans la carte « Exécution », comme 
 
 ## 5. Étapes corrigées
 
-27 étapes qui allaient trop loin pour l'épaule ou le dos, ou contredisaient les fiches (derrière la nuque, tirage menton, dips,
-good morning, extension lombaire à la machine, slam…). Dans les squats, fentes, presse et montées sur banc, « Pousse dans les
-talons » devient « Pousse avec tout le pied ».
+70 étapes, sur 66 exercices. 33 allaient trop loin pour l'épaule ou le dos, ou contredisaient les fiches (derrière la nuque,
+tirage menton, dips, good morning, extension lombaire à la machine, relevé de jambes, slam…). Dans les squats, fentes, presse et
+montées sur banc, « Pousse dans les talons » devient « Pousse avec tout le pied » (37 étapes). Deux dessins ne montrent pas
+exactement ce que la fiche conseille (flexion latérale avec deux haltères, extension lombaire à la machine) : l'astuce le dit.
 
 ## 6. Données
 

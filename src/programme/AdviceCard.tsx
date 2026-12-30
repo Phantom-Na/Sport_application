@@ -9,13 +9,13 @@ function Mark({ ok }: { ok: boolean }) {
   )
 }
 
-/** Conseils d'un mouvement : points clés, erreurs à éviter, puis sécurité, astuce et recherche s'il y en a. */
+/** Conseils d'un mouvement : points clés, erreurs à éviter, puis sécurité, astuce et recherche s'il y en a. `role="list"` : Safari oublie sinon qu'une liste sans puces en est une. */
 export function AdviceCard({ sheet }: { sheet: AdviceSheet }) {
   const study = sheet.study ? STUDIES[sheet.study] : undefined
   return (
     <section className="card">
       <h2 className="section-title">Conseils</h2>
-      <ul className="advice-list" aria-label="Conseils">
+      <ul className="advice-list" role="list" aria-label="Conseils">
         {sheet.cues.map((c) => (
           <li key={c}>
             <Mark ok />
@@ -26,7 +26,7 @@ export function AdviceCard({ sheet }: { sheet: AdviceSheet }) {
       {sheet.mistakes.length > 0 && (
         <>
           <h3 className="tips-title">Erreurs à éviter</h3>
-          <ul className="advice-list" aria-label="Erreurs à éviter">
+          <ul className="advice-list" role="list" aria-label="Erreurs à éviter">
             {sheet.mistakes.map((m) => (
               <li key={m.what}>
                 <Mark ok={false} />

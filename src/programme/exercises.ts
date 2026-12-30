@@ -1,7 +1,8 @@
 // Bibliothèque d'exercices : groupe musculaire → famille d'exercices → variantes.
 // Données et illustrations : RepDB, version gratuite, avec la mention obligatoire « Exercise data by RepDB (repdb.co) »
 // (https://github.com/RepDB/exercise-dataset, LICENSE-DATA.md). data/exercises.json reprend, pour la version figée
-// indiquée dans son champ « source », les 708 exercices avec leurs textes traduits en français.
+// indiquée dans son champ « source », les 708 exercices avec leurs textes traduits en français. Quelques étapes ont été
+// corrigées, et les conseils de 563 exercices sont remplacés par nos fiches (advice.ts).
 // Les images ne sont pas dans le dépôt : scripts/repdb/fetch-images.ts les télécharge avant la construction.
 import data from './data/exercises.json'
 import { type MuscleGroup, type RepdbMuscle } from './groups'

@@ -129,6 +129,8 @@ test('étapes numérotées, puis la fiche de conseils du mouvement dans sa propr
   const mistakes = within(card.getByRole('list', { name: 'Erreurs à éviter' })).getAllByRole('listitem')
   expect(mistakes).toHaveLength(3)
   expect(mistakes[0]).toHaveTextContent("Genoux qui rentrent vers l'intérieur : Écarte-les, et allège s'ils rentrent encore.")
+  expect(cues[0].querySelector('.advice-ok')).not.toBeNull()
+  expect(mistakes[0].querySelector('.advice-no')).not.toBeNull()
   expect(card.getByText('Sécurité').closest('p')).toHaveTextContent(/barres ou butées de sécurité/)
   expect(card.getByText('La recherche').closest('p')).toHaveTextContent(/Ils peuvent dépasser un peu les orteils.*Étude sur le squat, 2003/)
   expect(card.queryByText('Astuce')).toBeNull()
