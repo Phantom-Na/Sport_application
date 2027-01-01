@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { RideTile } from '../cycling/RideTile'
 import type { Meal } from '../db/types'
@@ -56,6 +56,10 @@ const TODO = `À${NBSP}faire`
 
 export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
   const { params } = useHashRoute()
+  // Sans ça, le Journal garde parfois le défilement de la page d'avant, et le défi reste hors de l'écran.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   const now = useNow()
   const today = toLocalDateKey(now)
   const date = dateParam(params)

@@ -179,16 +179,17 @@ a.back {
 .advice { font-weight: 600; margin: 8px 0 0; }
 
 /* Le défi de l'année, tout en haut du Journal : rouge, avec l'année entière en barre. */
-.duel-year { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; padding: 14px 16px 12px; border-radius: 24px; background: var(--soft); color: var(--text); font-size: 15px; line-height: 1.35; text-decoration: none; }
-.duel-year .hub-text { gap: 2px; }
+.duel-year { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; padding: 14px min(16px, 4vw) 12px; border-radius: 24px; background: var(--soft); color: var(--text); font-size: 15px; line-height: 1.35; text-decoration: none; }
 .duel-year .hub-text strong { font-family: var(--display); font-size: clamp(17px, 5.5vw, 20px); line-height: 1.2; }
 .duel-year .hub-text span, .duel-year-day, .duel-year-ends { color: var(--accent-text); }
 .duel-year .hub-text span { font-size: 15px; font-weight: 600; }
-.duel-year-day { font-size: 17px; font-weight: 600; }
-.duel-year-day b { font-family: var(--display); font-size: 40px; line-height: 1; color: var(--text); }
-.duel-year .bar { margin-top: 2px; background: rgba(0, 0, 0, .35); }
+.duel-year-day { font-size: clamp(15px, 4.7vw, 17px); font-weight: 600; }
+.duel-year-day b { font-family: var(--display); font-size: clamp(33px, 10.4vw, 40px); line-height: 40px; color: var(--text); }
+/* Une seule ligne, même à « Encore 365 pompes » sur 320 px : la carte garde sa hauteur d'un jour à l'autre et à l'ouverture. */
+.duel-year-left { font-size: min(15px, 4vw); line-height: 20px; }
+.duel-year .bar { margin-top: 2px; }
 /* Au premier jour, 1 / 365 se voit quand même. */
-.duel-year .bar-fill { display: block; min-width: 10px; }
+.duel-year .bar-fill { min-width: 10px; }
 .duel-year-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: -3px; font-size: 13px; font-weight: 600; }
 
 /* Journal : en-tête = la date */
@@ -478,10 +479,10 @@ a.run-rank { margin: 12px 0; }
 .sport-card { display: flex; flex-direction: column; gap: 5px; padding: 9px 16px 10px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
 .sport-top { display: flex; align-items: center; gap: 10px; }
 .sport-top .planet { flex: none; }
-.sport-card .hub-text { gap: 2px; }
+:is(.sport-card, .duel-year) .hub-text { gap: 2px; }
 .sport-card .bar { height: 7px; }
 .sport-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-contrast); }
-.sport-card .bar-fill { display: block; }
+:is(.sport-card, .duel-year) .bar-fill { display: block; }
 .sport-week { font-size: 15px; font-weight: 600; color: var(--muted); }
 .sport-week b { font-family: var(--display); font-size: 22px; line-height: 1; color: var(--text); }
 .sport-detail { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
@@ -602,7 +603,8 @@ button.cycle-item { display: flex; align-items: center; gap: 12px; width: 100%; 
 .duel-count b { font-size: clamp(56px, 18.4vw, 72px); line-height: 1.05; }
 .duel-count span { font-size: clamp(20px, 6.6vw, 26px); color: var(--accent-text); }
 .duel-count.long span { font-size: clamp(18px, 5.6vw, 22px); }
-.duel-hero .bar { height: 12px; margin: 8px 0 14px; background: rgba(0, 0, 0, .35); }
+:is(.duel-hero, .duel-year) .bar { background: rgba(0, 0, 0, .35); }
+.duel-hero .bar { height: 12px; margin: 8px 0 14px; }
 .duel-hero .button-link { margin-top: 14px; }
 .duel-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
 .duel-add button { min-height: 52px; padding: 0; border: 1.5px solid var(--accent-text); border-radius: 16px; background: none; font-family: var(--display); font-weight: 700; font-size: 19px; }

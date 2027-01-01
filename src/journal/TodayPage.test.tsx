@@ -397,6 +397,15 @@ describe('le défi en tête', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('20 novembre')
   })
 
+  test('la page s’ouvre en haut, même en venant d’une page défilée', () => {
+    // Les navigateurs récents rendent une promesse : elle ne doit pas servir de nettoyage d'effet, sinon quitter la page plante.
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue(Promise.resolve() as never)
+    const { unmount } = render(<TodayPage />)
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0)
+    expect(unmount).not.toThrow()
+    scrollTo.mockRestore()
+  })
+
   test('absent tant que le défi n’a pas commencé', async () => {
     render(<TodayPage />)
     await screen.findByRole('button', { name: 'Détails de la journée' })

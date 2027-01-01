@@ -21,6 +21,7 @@ cette demande la remplace sur ce point.
 - La carte parle toujours d'aujourd'hui, même quand le Journal montre un autre jour : les flèches ne bougent pas sous le doigt.
 - Elle n'apparaît que pendant le défi : ni avant le 1er janvier 2027, ni après le dernier jour.
 - Pas de saut à l'ouverture : sa place est gardée le temps que les données arrivent, sans afficher de faux chiffre.
+- Le Journal s'ouvre toujours tout en haut, sur le défi, même en venant d'une page défilée. La carte garde la même hauteur d'un jour à l'autre, dès 320 px.
 - La tuile Défi reste aussi dans Sport, où elle a été demandée.
 - 320 px sans débordement, contraste 4,5:1, rien de nouveau dans la base.
 

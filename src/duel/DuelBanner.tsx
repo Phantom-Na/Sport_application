@@ -31,7 +31,7 @@ export function DuelBanner({ data, today }: { data: DuelData | undefined; today:
         <b>{done}</b>
         {rest}
       </span>{' '}
-      <span>{detail}</span>{' '}
+      <span className="duel-year-left">{detail}</span>{' '}
       <span className="bar" aria-hidden="true">
         <span className="bar-fill" style={{ width: `${share * 100}%` }} />
       </span>

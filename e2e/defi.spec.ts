@@ -190,19 +190,43 @@ test('la place du défi est gardée à l’ouverture : la date ne bouge pas', as
   expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
 })
 
-test('du Journal au défi et retour au même jour, sans rien compter en touchant deux fois', async ({ page }) => {
-  await show(page, 390, { duel: duel() }, at('2027-02-14T18:30:00+01:00', '#/aujourdhui?d=2027-02-12'))
-  const box = (await banner(page).boundingBox())!
-  for (const [x, y] of [0.15, 0.5, 0.85].flatMap((x) => [0.1, 0.3, 0.5, 0.7, 0.9].map((y) => [x, y]))) {
-    const touch = () => page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y)
-    await touch()
-    await page.waitForTimeout(120)
-    await touch()
-    await page.waitForTimeout(400)
-    await expect(page.getByRole('heading', { level: 1, name: /^365/ }), `${x} ${y}`).toBeVisible()
-    await expect(page.getByRole('status'), `${x} ${y}`).toHaveText('0 / 45 pompes')
-    await page.getByRole('link', { name: '‹ Retour' }).tap()
-    await expect(page).toHaveURL(/#\/aujourdhui\?d=2027-02-12$/)
+for (const [name, width, more] of [
+  ['390 px', 390, {}],
+  // Avec le rappel de sauvegarde, la carte descend au-dessus des « + » du défi.
+  ['320 px, sous le rappel de sauvegarde', 320, { meta: [{ key: 'firstUseAt', value: '2026-01-01T08:00:00.000Z' }] }],
+] as const)
+  test(`du Journal au défi et retour au même jour, sans rien compter en touchant deux fois (${name})`, async ({ page }) => {
+    await show(page, width, { duel: duel(), ...more } as never, at('2027-02-14T18:30:00+01:00', '#/aujourdhui?d=2027-02-12'))
+    if (width === 320) await expect(page.locator('.top-banners')).toContainText('sauvegarde')
+    const box = (await banner(page).boundingBox())!
+    for (const [x, y] of [0.15, 0.5, 0.85].flatMap((x) => [0.1, 0.3, 0.5, 0.7, 0.9].map((y) => [x, y]))) {
+      const touch = () => page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y)
+      await touch()
+      await page.waitForTimeout(120)
+      await touch()
+      await page.waitForTimeout(400)
+      await expect(page.getByRole('heading', { level: 1, name: /^365/ }), `${x} ${y}`).toBeVisible()
+      await expect(page.getByRole('status'), `${x} ${y}`).toHaveText('0 / 45 pompes')
+      await page.getByRole('link', { name: '‹ Retour' }).tap()
+      await expect(page).toHaveURL(/#\/aujourdhui\?d=2027-02-12$/)
+      await expect(banner(page)).toBeVisible()
+    }
+  })
+
+test('à 320 px, la carte garde la même hauteur toute l’année', async ({ page }) => {
+  const heights: number[] = []
+  for (const [now, tables] of [
+    ['2027-01-01T10:00:00+01:00', { duel: duel() }],
+    ['2027-12-31T10:00:00+01:00', { duelDays: [{ date: '2027-12-31', sets: [100] }] }],
+    ['2027-12-31T20:00:00+01:00', { duelDays: [{ date: '2027-12-31', sets: [365], videoSent: true }] }],
+    ['2027-12-30T20:00:00+01:00', { duelDays: [{ date: '2027-12-30', sets: [364] }] }],
+    ['2027-07-02T20:00:00+02:00', { duelDays: held(183) }],
+    ['2027-09-20T10:00:00+02:00', { duel: duel({ pauses: [{ from: '2027-09-14' }] }) }],
+  ] as const) {
+    await show(page, 320, tables as never, at(now, '#/aujourdhui'))
     await expect(banner(page)).toBeVisible()
+    await page.waitForTimeout(200)
+    heights.push(Math.round((await banner(page).boundingBox())!.height))
   }
+  expect(new Set(heights), String(heights)).toEqual(new Set([heights[0]]))
 })
