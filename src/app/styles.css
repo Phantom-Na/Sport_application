@@ -178,6 +178,19 @@ a.back {
 .legend-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; background: var(--text); }
 .advice { font-weight: 600; margin: 8px 0 0; }
 
+/* Le défi de l'année, tout en haut du Journal : rouge, avec l'année entière en barre. */
+.duel-year { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; padding: 14px 16px 12px; border-radius: 24px; background: var(--soft); color: var(--text); font-size: 15px; line-height: 1.35; text-decoration: none; }
+.duel-year .hub-text { gap: 2px; }
+.duel-year .hub-text strong { font-family: var(--display); font-size: clamp(17px, 5.5vw, 20px); line-height: 1.2; }
+.duel-year .hub-text span, .duel-year-day, .duel-year-ends { color: var(--accent-text); }
+.duel-year .hub-text span { font-size: 15px; font-weight: 600; }
+.duel-year-day { font-size: 17px; font-weight: 600; }
+.duel-year-day b { font-family: var(--display); font-size: 40px; line-height: 1; color: var(--text); }
+.duel-year .bar { margin-top: 2px; background: rgba(0, 0, 0, .35); }
+/* Au premier jour, 1 / 365 se voit quand même. */
+.duel-year .bar-fill { display: block; min-width: 10px; }
+.duel-year-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: -3px; font-size: 13px; font-weight: 600; }
+
 /* Journal : en-tête = la date */
 .day-head { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }
 .day-date { position: relative; flex: 1; min-width: 0; min-height: 44px; }

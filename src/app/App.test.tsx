@@ -207,3 +207,30 @@ test("Réglages se souvient de l'écran d'origine même après une de ses pages"
   await screen.findByRole('heading', { name: 'Réglages' })
   expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/aujourdhui?d=2026-11-20')
 })
+
+describe('retour du défi', () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date(2027, 0, 10, 10), toFake: ['Date'] }))
+  afterEach(() => vi.useRealTimers())
+  const back = () => screen.findByRole('link', { name: '‹ Retour' })
+
+  test("ouvert depuis l'accueil, il y ramène, au jour qu'on regardait, même après une de ses pages", async () => {
+    location.hash = '#/aujourdhui?d=2027-01-08'
+    render(<App />)
+    await userEvent.click(await screen.findByRole('link', { name: /^Défi de l’année/ }))
+    await screen.findByRole('heading', { level: 1, name: /^365/ })
+    expect(await back()).toHaveAttribute('href', '#/aujourdhui?d=2027-01-08')
+    await userEvent.click(screen.getByRole('link', { name: /^Les règles/ }))
+    await screen.findByRole('heading', { level: 1, name: /règles/i })
+    await userEvent.click(await back())
+    await screen.findByRole('heading', { level: 1, name: /^365/ })
+    expect(await back()).toHaveAttribute('href', '#/aujourdhui?d=2027-01-08')
+  })
+
+  test('ouvert depuis Sport, il ramène à Sport', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Sport' }))
+    await userEvent.click(await screen.findByRole('link', { name: /^Défi/ }))
+    await screen.findByRole('heading', { level: 1, name: /^365/ })
+    expect(await back()).toHaveAttribute('href', '#/programme')
+  })
+})

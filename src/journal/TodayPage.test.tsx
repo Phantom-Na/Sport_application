@@ -377,3 +377,29 @@ test('revenir sur le jour d’un repas créé plus tôt ne fait plus défiler la
     delete (Element.prototype as Partial<Element>).scrollIntoView
   }
 })
+
+describe('le défi en tête', () => {
+  const duelCard = () => screen.findByRole('link', { name: /^Défi de l’année 2027/ })
+
+  test('tout en haut, au-dessus de la date', async () => {
+    location.hash = '#/aujourdhui'
+    setNow(new Date(2027, 0, 1, 10))
+    render(<TodayPage />)
+    expect(screen.getByRole('main').firstElementChild).toBe(await duelCard())
+  })
+
+  test("parle toujours d'aujourd'hui, même sur un autre jour", async () => {
+    setNow(new Date(2027, 1, 3, 10))
+    await db.duelDays.add({ date: '2027-02-03', sets: [20] })
+    render(<TodayPage />)
+    expect(await duelCard()).toHaveTextContent('Jour 34 sur 365')
+    expect(await duelCard()).toHaveTextContent('20 / 34 pompes aujourd’hui')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('20 novembre')
+  })
+
+  test('absent tant que le défi n’a pas commencé', async () => {
+    render(<TodayPage />)
+    await screen.findByRole('button', { name: 'Détails de la journée' })
+    expect(screen.queryByRole('link', { name: /^Défi de/ })).toBeNull()
+  })
+})

@@ -4,6 +4,7 @@ import { RideTile } from '../cycling/RideTile'
 import type { Meal } from '../db/types'
 import { Chevron, SettingsButton } from '../app/nav'
 import { ROUTES, dateParam, navigate, useHashRoute } from '../app/router'
+import { DuelBanner } from '../duel/DuelBanner'
 import { addDays, nowTimeHHMM, toLocalDateKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
 import { TAP_GUARD_MS, useInFlight } from '../lib/useInFlight'
@@ -203,6 +204,7 @@ export function TodayPage({ ext = {} }: { ext?: TodayExtensions }) {
 
   return (
     <main className="page">
+      <DuelBanner data={program?.duel} today={today} />
       <header className="day-head">
         <div className="day-date">
           <h1>

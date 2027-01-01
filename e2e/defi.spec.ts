@@ -153,3 +153,56 @@ for (const width of [320, 390]) {
     expect(await defects(page), 'après').toEqual(NONE)
   })
 }
+
+const banner = (page: Page) => page.getByRole('link', { name: /^Défi de l’année 2027/ })
+const paused = { pauses: [{ from: '2027-02-15' }] }
+
+for (const [name, now, tables] of [
+  ['premier jour', '2027-01-01T10:00:00+01:00', { duel: duel() }],
+  ['grand jour', '2027-12-31T10:00:00+01:00', { duel: duel(), duelDays: [{ date: '2027-12-31', sets: [100, 100] }] }],
+  ['en pause', '2027-02-20T10:00:00+01:00', { duel: duel(paused) }],
+] as const)
+  test(`tout en haut du Journal à 320 px, sans débordement (${name})`, async ({ page }) => {
+    await show(page, 320, tables as never, at(now, '#/aujourdhui'))
+    await expect(banner(page)).toBeVisible()
+    const [card, date] = [(await banner(page).boundingBox())!, (await page.getByRole('heading', { level: 1 }).boundingBox())!]
+    expect(card.y + card.height).toBeLessThan(date.y)
+    expect(await defects(page)).toEqual(NONE)
+  })
+
+test('la place du défi est gardée à l’ouverture : la date ne bouge pas', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = ((window as never as { tops: number[] }).tops = [])
+    const look = () => {
+      const top = document.querySelector('.day-head')?.getBoundingClientRect().top
+      if (top !== undefined) (seen as number[]).push(Math.round(top))
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await show(page, 390, { duel: duel(), duelDays: held(43) }, at('2027-02-14T18:30:00+01:00', '#/aujourdhui'))
+  await page.reload()
+  await expect(banner(page)).toBeVisible()
+  await page.waitForTimeout(300)
+  const tops = await page.evaluate(() => (window as never as { tops: number[] }).tops)
+  expect(tops.length).toBeGreaterThan(3)
+  // À un pixel près, pour l'arrondi des polices.
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
+})
+
+test('du Journal au défi et retour au même jour, sans rien compter en touchant deux fois', async ({ page }) => {
+  await show(page, 390, { duel: duel() }, at('2027-02-14T18:30:00+01:00', '#/aujourdhui?d=2027-02-12'))
+  const box = (await banner(page).boundingBox())!
+  for (const [x, y] of [0.15, 0.5, 0.85].flatMap((x) => [0.1, 0.3, 0.5, 0.7, 0.9].map((y) => [x, y]))) {
+    const touch = () => page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y)
+    await touch()
+    await page.waitForTimeout(120)
+    await touch()
+    await page.waitForTimeout(400)
+    await expect(page.getByRole('heading', { level: 1, name: /^365/ }), `${x} ${y}`).toBeVisible()
+    await expect(page.getByRole('status'), `${x} ${y}`).toHaveText('0 / 45 pompes')
+    await page.getByRole('link', { name: '‹ Retour' }).tap()
+    await expect(page).toHaveURL(/#\/aujourdhui\?d=2027-02-12$/)
+    await expect(banner(page)).toBeVisible()
+  }
+})

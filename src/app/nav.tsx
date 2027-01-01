@@ -15,9 +15,18 @@ export function safeReturn(retour: string | null, fallback: string = ROUTES.toda
 
 // Dernier écran principal affiché : Réglages y revient même après être passé par une de ses pages.
 let lastMain: string = ROUTES.today
+// Dernier accueil affiché, Journal (et son jour) ou Sport : le défi s'ouvre depuis les deux et y ramène.
+let lastHome: string = ROUTES.sport
 
 export function noteMainScreen(route: string): void {
-  if (isReturnable(route)) lastMain = route
+  if (!isReturnable(route)) return
+  lastMain = route
+  const path = route.split('?')[0]
+  if (path === ROUTES.today || path === ROUTES.sport) lastHome = route
+}
+
+export function lastHomeScreen(): string {
+  return lastHome
 }
 
 export function lastMainScreen(): string {
