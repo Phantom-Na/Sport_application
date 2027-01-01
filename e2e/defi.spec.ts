@@ -260,25 +260,33 @@ for (const [name, now, tables] of [
     expect(await defects(page)).toEqual(NONE)
   })
 
-test('la place du défi est gardée à l’ouverture : la date ne bouge pas', async ({ page }) => {
-  await page.addInitScript(() => {
-    const seen = ((window as never as { tops: number[] }).tops = [])
-    const look = () => {
-      const top = document.querySelector('.day-head')?.getBoundingClientRect().top
-      if (top !== undefined) (seen as number[]).push(Math.round(top))
-      requestAnimationFrame(look)
-    }
-    look()
+for (const [width, now, days] of [
+  [390, '2027-02-14T18:30:00+01:00', 43],
+  // La phrase la plus longue sur un petit écran : elle tient sur une ligne même avant l'arrivée des polices.
+  [320, '2027-06-01T18:30:00+02:00', 151],
+  [375, '2027-06-01T18:30:00+02:00', 151],
+  // Après la fin, le bilan.
+  [320, '2028-01-02T10:00:00+01:00', 365],
+] as const)
+  test(`la place du défi est gardée à l’ouverture : la date ne bouge pas (${width} px, ${now.slice(0, 10)})`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = ((window as never as { tops: number[] }).tops = [])
+      const look = () => {
+        const top = document.querySelector('.day-head')?.getBoundingClientRect().top
+        if (top !== undefined) (seen as number[]).push(Math.round(top))
+        requestAnimationFrame(look)
+      }
+      look()
+    })
+    await show(page, width, { duel: duel(), duelDays: held(days) }, at(now, '#/aujourdhui'))
+    await page.reload()
+    await expect(banner(page)).toBeVisible()
+    await page.waitForTimeout(300)
+    const tops = await page.evaluate(() => (window as never as { tops: number[] }).tops)
+    expect(tops.length).toBeGreaterThan(3)
+    // À un pixel près, pour l'arrondi des polices.
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
   })
-  await show(page, 390, { duel: duel(), duelDays: held(43) }, at('2027-02-14T18:30:00+01:00', '#/aujourdhui'))
-  await page.reload()
-  await expect(banner(page)).toBeVisible()
-  await page.waitForTimeout(300)
-  const tops = await page.evaluate(() => (window as never as { tops: number[] }).tops)
-  expect(tops.length).toBeGreaterThan(3)
-  // À un pixel près, pour l'arrondi des polices.
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
-})
 
 for (const [name, width, more] of [
   ['390 px', 390, {}],

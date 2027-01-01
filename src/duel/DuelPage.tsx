@@ -290,11 +290,12 @@ export function DuelPage({ params }: { params: URLSearchParams }) {
   const today = toLocalDateKey(useNow())
   const date = params.get('d')
   const past = data && pastNumber(date, data, today)
+  const month = params.get('m')
   return (
     <main className="page duel-theme" aria-busy={data ? undefined : true}>
       <BackLink to={past ? monthHref(date!, today) : lastJournal()} />
-      <PageHeader title={past ? `Jour ${past}` : `365${NBSP}pompes`} from={past ? dayHref(date!, today) : ROUTES.duel} />
-      {data && (past ? <PastDay data={data} date={date!} number={past} today={today} /> : <Duel data={data} today={today} month={params.get('m')} />)}
+      <PageHeader title={past ? `Jour ${past}` : `365${NBSP}pompes`} from={past ? dayHref(date!, today) : month ? monthHref(month, today) : ROUTES.duel} />
+      {data && (past ? <PastDay data={data} date={date!} number={past} today={today} /> : <Duel data={data} today={today} month={month} />)}
     </main>
   )
 }

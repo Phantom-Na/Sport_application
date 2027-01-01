@@ -49,8 +49,12 @@ test('après la fin, le bilan reste : c’est la seule porte du défi', () => {
   expect(year(container)).toBe(100)
 })
 
-test('garde sa place, sans rien montrer, tant que les données ne sont pas lues', () => {
-  const container = show('2027-01-10')
+test('après la fin, rien pour qui n’a jamais fait le défi', () => {
+  expect(show('2028-01-02', {})).toBeEmptyDOMElement()
+})
+
+test.each(['2027-01-10', '2028-01-02'])('garde sa place, sans rien montrer, tant que les données ne sont pas lues (%s)', (today) => {
+  const container = show(today)
   expect(container.querySelector('a')).not.toBeVisible()
   expect(screen.queryByRole('link')).toBeNull()
 })

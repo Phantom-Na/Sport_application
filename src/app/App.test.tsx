@@ -238,6 +238,17 @@ describe('retour du défi', () => {
     expect(await back()).toHaveAttribute('href', '#/aujourdhui?d=2027-01-08')
   })
 
+  test.each(['regles', 'pause', 'reglages'])('le mois choisi au calendrier reste au retour (%s)', async (page) => {
+    vi.setSystemTime(new Date(2027, 1, 14, 10))
+    location.hash = '#/programme/defi?m=2027-01'
+    render(<App />)
+    await screen.findByRole('region', { name: 'Janvier' })
+    await userEvent.click(screen.getByRole('link', { name: page === 'regles' ? /^Les règles/ : page === 'pause' ? /^Blessé ou malade/ : 'Réglages' }))
+    await screen.findByRole('heading', { level: 1, name: page === 'regles' ? /règles/i : page === 'pause' ? /pause|malade/i : 'Réglages' })
+    await userEvent.click(await back())
+    expect(await screen.findByRole('region', { name: 'Janvier' })).toBeInTheDocument()
+  })
+
   test.each(['', '/regles', '/pause'])('dans le défi (%s), l’onglet allumé est le Journal, d’où il s’ouvre', async (page) => {
     location.hash = `#/programme/defi${page}`
     render(<App />)

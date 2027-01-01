@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BackLink } from '../app/nav'
+import { BackLink, lastDuelPage } from '../app/nav'
 import { ROUTES, replaceWith } from '../app/router'
 import { daysBetween, toLocalDateKey } from '../lib/dates'
 import { NBSP, spoken } from '../lib/text'
@@ -137,7 +137,7 @@ export function DuelPausePage() {
   const today = toLocalDateKey(useNow())
   return (
     <main className="page duel-theme" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.duel} />
+      <BackLink to={lastDuelPage()} />
       <h1>Blessé ou malade</h1>
       {data && <Pause data={data} today={today} />}
     </main>

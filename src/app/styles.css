@@ -190,7 +190,8 @@ a.back {
 .duel-year-day { font-size: clamp(15px, 4.7vw, 17px); font-weight: 600; }
 .duel-year-day b { font-family: var(--display); font-size: clamp(33px, 10.4vw, 40px); line-height: 40px; color: var(--text); }
 /* Une seule ligne, même à « Encore 365 pompes » sur 320 px : la carte garde sa hauteur d'un jour à l'autre et à l'ouverture. */
-.duel-year-left { font-size: min(15px, 4vw); line-height: 20px; }
+/* Une seule ligne, même avant l'arrivée des polices : la date, dessous, ne saute pas. */
+.duel-year-left { font-size: min(15px, 4vw); line-height: 20px; white-space: nowrap; }
 .duel-year .bar { margin-top: 2px; }
 /* Au premier jour, 1 / 365 se voit quand même. */
 .duel-year .bar-fill { min-width: 10px; }

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BackLink } from '../app/nav'
+import { BackLink, lastDuelPage } from '../app/nav'
 import { ROUTES } from '../app/router'
 import { toLocalDateKey } from '../lib/dates'
 import { NBSP } from '../lib/text'
@@ -26,7 +26,7 @@ export function DuelRulesPage() {
   const now = data && duelDay(today, data.pauses)
   return (
     <main className="page duel-theme" aria-busy={data ? undefined : true}>
-      <BackLink to={ROUTES.duel} />
+      <BackLink to={lastDuelPage()} />
       <h1>Les règles</h1>
       <ul className="card duel-rules">
         {RULES.map(([title, text]) => (

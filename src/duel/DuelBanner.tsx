@@ -13,7 +13,8 @@ const EMPTY: DuelData = { pauses: [], days: [] }
 export function DuelBanner({ data, today }: { data: DuelData | undefined; today: string }) {
   const duel = data ?? EMPTY
   const now = duelNow(duel, today)
-  if (now.kind === 'before') return null
+  // Rien à revoir pour qui n'a jamais compté une pompe.
+  if (now.kind === 'before' || (now.kind === 'over' && data && !data.days.length)) return null
   const paused = now.kind === 'paused'
   const { done, rest, detail } = duelTile(duel, now, today)
   const state = paused ? 'En pause' : now.kind === 'over' ? 'Terminé' : `Jour ${now.number} sur ${DUEL_DAYS}`

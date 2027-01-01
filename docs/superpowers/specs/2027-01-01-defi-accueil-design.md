@@ -18,6 +18,8 @@ cette demande la remplace sur ce point.
 
 ## Règles
 
+> La place dans Sport et la disparition après le dernier jour sont remplacées par `2027-01-01-defi-hors-de-sport-design.md`.
+
 - La carte parle toujours d'aujourd'hui, même quand le Journal montre un autre jour : les flèches ne bougent pas sous le doigt.
 - Elle n'apparaît que pendant le défi : ni avant le 1er janvier 2027, ni après le dernier jour.
 - Pas de saut à l'ouverture : sa place est gardée le temps que les données arrivent, sans afficher de faux chiffre.

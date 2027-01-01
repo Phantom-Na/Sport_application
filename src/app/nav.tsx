@@ -17,15 +17,23 @@ export function safeReturn(retour: string | null, fallback: string = ROUTES.toda
 let lastMain: string = ROUTES.today
 // Dernier Journal affiché, avec son jour : le défi s'ouvre de là et y ramène.
 let lastDay: string = ROUTES.today
+// Dernière page du défi affichée, avec son mois : ses règles et sa pause y ramènent.
+let lastDuel: string = ROUTES.duel
 
 export function noteMainScreen(route: string): void {
   if (!isReturnable(route)) return
   lastMain = route
-  if (route.split('?')[0] === ROUTES.today) lastDay = route
+  const path = route.split('?')[0]
+  if (path === ROUTES.today) lastDay = route
+  if (path === ROUTES.duel) lastDuel = route
 }
 
 export function lastJournal(): string {
   return lastDay
+}
+
+export function lastDuelPage(): string {
+  return lastDuel
 }
 
 export function lastMainScreen(): string {
