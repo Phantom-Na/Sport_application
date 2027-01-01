@@ -81,6 +81,21 @@ test('la séance notée remplit la case prévue, s’ouvre et ramène au même j
   await expect(page.getByRole('heading', { level: 2, name: '7 – 13 décembre' })).toBeVisible()
 })
 
+test('aujourd’hui reste cerné de blanc quand un autre jour est choisi ; le détail du jour touché est à l’écran', async ({ page }) => {
+  await open(page, 390, FULL, '#/programme')
+  const ring = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e, '::after').border)
+  await expect.poll(() => ring('.cal-strip [aria-current] .cal-marks')).toMatch(/^2[.0-9]*px solid rgb\(255, 255, 255\)$/)
+  await page.goto('./#/programme/calendrier?d=2026-12-03')
+  await expect.poll(() => ring('.cal-month [aria-current] .cal-marks')).toMatch(/^2[.0-9]*px solid rgb\(255, 255, 255\)$/)
+  await page.getByRole('button', { name: 'Semaine', exact: true }).click()
+  await day(page, /^Mardi 1er? décembre/).click()
+  const nav = (await page.getByRole('navigation').last().boundingBox())!
+  await expect.poll(async () => { const row = (await page.locator('.cal-row').first().boundingBox())!; return row.y + row.height <= nav.y }).toBe(true)
+  // Le choix en cours se voit aussi en musculation, la couleur de départ de l'appli.
+  await page.goto('./#/programme/calendrier/prevoir?d=2026-12-11&id=p3')
+  await expect(page.getByRole('button', { name: 'Ce jour-là', exact: true })).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+})
+
 for (const width of [320, 390]) {
   test(`à ${width} px, rien ne dépasse et tout se touche dans le calendrier`, async ({ page }) => {
     await open(page, width, FULL, '#/programme')

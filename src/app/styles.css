@@ -1,7 +1,7 @@
 /* Thème « Fil en tuiles » : fond nuit, tuiles arrondies, une couleur par sens. */
 /* Bleu : musculation et boutons. --accent se pose en fond, --accent-text s'écrit, --bar se trace. */
 :root, .strength-theme {
-  --accent: #2463ff; --accent-contrast: #ffffff; --accent-text: #8db4ff; --bar: #5b93ff;
+  --accent: #2463ff; --accent-contrast: #ffffff; --accent-text: #8db4ff; --bar: #5b93ff; --soft: #16264f;
 }
 :root {
   --bg: #0b0c12;
@@ -977,13 +977,15 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cal-head h2 { margin: 0; font-size: 20px; line-height: 1.15; }
 .cal-head .day-buttons { background: none; }
+.cal-head [aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .cal-total { margin: 4px 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .cal-total b { font-family: var(--display); font-size: 16px; color: var(--text); }
 .cal-total span { white-space: nowrap; }
 .cal-letters, .cal-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .cal-letters { margin-bottom: 6px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; }
 .cal-month > button { display: block; min-height: 0; padding: 0; border: 0; border-radius: 13px; background: none; }
-.cal-month > [aria-current] { outline: 2.5px solid #fff; outline-offset: -2.5px; border-radius: 13px; }
+/* Aujourd'hui : cerné par-dessus la couleur ou les pointillés. Le jour choisi : cerné autour. */
+.cal-month > [aria-current] > .cal-marks::after { content: ''; position: absolute; inset: 0; border: 2.5px solid #fff; border-radius: 13px; }
 .cal-month > [aria-pressed='true'] { outline: 3px solid #fff; outline-offset: 1px; }
 /* Le numéro se pose sur la couleur du sport ; sur deux couleurs, il a sa pastille. */
 .cal-marks { position: relative; display: flex; height: 54px; border-radius: 13px; overflow: hidden; background: var(--field); color: var(--muted); }
@@ -1013,7 +1015,7 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .cal-block { position: absolute; display: grid; place-items: center; border: 1px solid var(--field); border-radius: 8px; background: var(--accent); color: var(--accent-contrast); overflow: hidden; }
 .cal-block svg { width: min(17px, 100%); }
 .cal-block.planned { border: 2px dashed var(--accent-text); background: var(--field); color: var(--accent-text); }
-.cal-day { margin-top: 18px; }
+.cal-day { margin-top: 18px; scroll-margin: 12px 0 112px; }
 .cal-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 9px; }
 .cal-day-head h2 { margin: 0; font-size: 18px; }
 .cal-day-head span { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }

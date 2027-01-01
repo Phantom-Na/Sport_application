@@ -21,18 +21,20 @@ après la relecture mais ne publie pas » sur les images du mélange.
 ## Règles
 
 - Rien à ressaisir : les séances viennent des données déjà notées, anciennes comprises. Musculation : du début à la fin réels, au jour où
-  elle se termine (comme l'XP). Autres sports : départ noté + durée notée ; au football, le temps de jeu, sans la mi-temps.
+  elle commence (l'XP, elle, compte à la fin). Autres sports : départ noté + durée notée ; au football, le temps de jeu, sans la mi-temps.
 - Une séance faite remplace la séance prévue du même sport ce jour-là ; s'il y en a deux, celle dont l'heure est la plus proche.
 - Un jour passé sans la séance prévue : la case redevient vide, le détail du jour dit « Prévu, pas fait ».
 - Une répétition n'a pas de fin. La liste montre ce qui se répète 4 semaines à l'avance, et tout ce qui est prévu une seule fois.
 - Modifier ou supprimer une séance qui se répète : « Ce jour-là » ou « Et les suivants ». Les jours d'avant ne changent jamais.
+  « Et les suivants » vaut pour toute la suite, même changée depuis en plusieurs fois ; les semaines retirées le restent. Un jour changé
+  seul garde son changement quand la suite change, et part avec elle quand elle est supprimée.
 - On ne prévoit pas dans le passé.
 - Hors du calendrier : pas de rappel (en pause), pas les pompes du défi (leur calendrier existe).
 
 ## Données
 
-Table `plans` (base v13, dans la sauvegarde) : `{ id, sport, date, time, minutes, weekly?, until?, skipped? }`. Une répétition est une
-seule ligne ; `skipped` : les jours retirés ; `until` : le dernier jour possible quand la suite a été changée ou supprimée.
+Table `plans` (base v13, dans la sauvegarde) : `{ id, sport, date, time, minutes, weekly?, until?, skipped?, series? }`. Une répétition est une
+seule ligne, ou plusieurs qui portent la même `series` une fois changée en route ; `skipped` : les jours retirés ; `until` : le dernier jour possible quand la suite a été changée ou supprimée.
 
 ## Plan
 

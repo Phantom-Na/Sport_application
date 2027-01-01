@@ -87,7 +87,9 @@ describe('le mois', () => {
   test('les flèches changent de mois, ouvrent le 1er, et reviennent à aujourd’hui ; pas plus haut que la première séance', async () => {
     await seed()
     await open()
-    expect(day(/^Mois précédent/)).toBeDisabled()
+    // Au bout, la flèche garde le focus : désactivée pour de bon, elle le perdrait.
+    expect(day(/^Mois précédent/)).toHaveAttribute('aria-disabled', 'true')
+    await press('Mois précédent')
     await press('Mois suivant')
     expect(await screen.findByRole('heading', { level: 2, name: 'Janvier 2027' })).toBeInTheDocument()
     expect(panel()).toHaveAccessibleName('Vendredi 1er janvier 2027')
@@ -107,6 +109,35 @@ describe('le mois', () => {
     act(() => void document.dispatchEvent(new Event('visibilitychange')))
     expect(panel()).toHaveAccessibleName('Vendredi 11 décembre')
   })
+})
+
+test('toucher un jour amène son détail à l’écran ; les flèches, non', async () => {
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  try {
+    await seed()
+    await open('?vue=semaine')
+    await press('Semaine suivante')
+    await press('Semaine précédente')
+    await waitFor(() => expect(panel()).toHaveAccessibleName('Jeudi 10 décembre'))
+    expect(scroll).not.toHaveBeenCalled()
+    await userEvent.click(day(/^Mardi 8/))
+    await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1))
+    expect(panel()).toHaveAccessibleName('Mardi 8 décembre')
+    await userEvent.click(day(/^Mardi 8/))
+    expect(scroll).toHaveBeenCalledTimes(2)
+    await press('Semaine suivante')
+    await waitFor(() => expect(panel()).toHaveAccessibleName('Lundi 14 décembre'))
+    expect(scroll).toHaveBeenCalledTimes(2)
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  }
+})
+
+test('ce qui est prévu aujourd’hui garde sa date dans l’adresse : rouvert le lendemain, c’est toujours lui', async () => {
+  await db.plans.add(plan(10, 'velo', '18:00', { id: 'velo' }))
+  await open()
+  expect(screen.getByRole('link', { name: /Vélo/ })).toHaveAttribute('href', `#${ROUTES.planForm}?d=2026-12-10&id=velo`)
 })
 
 describe('la semaine', () => {
@@ -135,7 +166,8 @@ describe('la semaine', () => {
     expect(panel()).toHaveAccessibleName('Lundi 28 décembre')
     for (let i = 0; i < 4; i++) await press('Semaine précédente')
     expect(await screen.findByRole('heading', { level: 2, name: '30 nov. – 6 déc.' })).toBeInTheDocument()
-    expect(day(/^Semaine précédente/)).toBeDisabled()
+    expect(day(/^Semaine précédente/)).toHaveAttribute('aria-disabled', 'true')
+    expect(day(/^Semaine précédente/)).toHaveFocus()
   })
 })
 
@@ -169,6 +201,13 @@ describe('la liste', () => {
     await press('Voir les semaines d’avant')
     expect(screen.getAllByRole('region')).toHaveLength(1 + 6)
     expect(screen.queryByRole('button', { name: 'Voir les semaines d’avant' })).toBeNull()
+  })
+
+  test('montrer les suivantes garde le fil : le focus va à la première qui apparaît', async () => {
+    await seed()
+    await open('?vue=liste')
+    await press(/^Voir la suivante$|^Voir les \d+ suivantes$/)
+    expect(within(book('À venir')).getAllByRole('link')[3]).toHaveFocus()
   })
 
   test('sans rien : le dit, et propose de prévoir', async () => {

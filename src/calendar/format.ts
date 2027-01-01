@@ -25,17 +25,17 @@ export const viewOf = (params: URLSearchParams): View => {
 }
 
 const address = (path: string, view: View, day: string, today: string, id?: string) => {
-  const query = new URLSearchParams({ ...(view !== 'mois' ? { vue: view } : {}), ...(day !== today ? { d: day } : {}), ...(id ? { id } : {}) }).toString()
+  const query = new URLSearchParams({ ...(view !== 'mois' ? { vue: view } : {}), ...(day !== today || id ? { d: day } : {}), ...(id ? { id } : {}) }).toString()
   return query ? `${path}?${query}` : path
 }
 /** Le calendrier sur cette vue et ce jour ; sans `?d=`, il suit aujourd'hui. */
 export const calendarRoute = (view: View, day: string, today: string) => address(ROUTES.calendar, view, day, today)
-/** Le formulaire : prévoir ce jour-là, ou changer l'entraînement `id` prévu ce jour-là. */
+/** Le formulaire : prévoir ce jour-là, ou changer l'entraînement `id` prévu ce jour-là (toujours écrit : demain, ce sera un autre jour). */
 export const planRoute = (view: View, day: string, today: string, id?: string) => address(ROUTES.planForm, view, day, today, id)
 
-/** « 18:05 » ; avant minuit ou après, l'heure de la veille ou du lendemain. */
+/** « 18:05 » ; après minuit, l'heure du lendemain. */
 export function clock(minutes: number): string {
-  const m = ((minutes % 1440) + 1440) % 1440
+  const m = minutes % 1440
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
 /** « 12:10 → 13:15 » */

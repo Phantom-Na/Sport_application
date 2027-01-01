@@ -48,7 +48,9 @@ function PlanForm({ old, params }: { old: Plan | null; params: URLSearchParams }
   const [busy, runSave] = useInFlight(TAP_GUARD_MS)
   const alone = !!old?.weekly && scope === 'day'
 
-  const past = !!date && date < today && !(old && date === from)
+  // Un entraînement pas fait garde son jour ; répété depuis ce jour-là, il en laisserait d'autres pas faits derrière lui.
+  const stays = !!old && (!!old.weekly || !weekly)
+  const past = !!date && date < today && !(stays && date === from)
   const input: PlanInput | null = sport && date && time && !past ? { sport, date, time, minutes, ...(weekly && !alone ? { weekly } : {}) } : null
   const save = () =>
     runSave(async () => {
@@ -82,7 +84,7 @@ function PlanForm({ old, params }: { old: Plan | null; params: URLSearchParams }
         })}
       </div>
       <div className="card plan-fields">
-        <label>Jour<input type="date" min={old && from < today ? from : today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label>Jour<input type="date" min={stays && from < today ? from : today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label>Début<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         <label>
           Durée
@@ -101,7 +103,7 @@ function PlanForm({ old, params }: { old: Plan | null; params: URLSearchParams }
       </div>
       {past && <p className="field-error" role="alert">Choisis un jour à partir d’aujourd’hui.</p>}
       <button type="button" className="primary wide" disabled={!input || busy} onClick={save}>
-        {old ? 'Enregistrer' : !sport ? 'Choisis un sport' : time ? `Prévoir jusqu’à ${clock(minutesOf(time) + minutes)}` : 'Prévoir'}
+        {!sport ? 'Choisis un sport' : !date ? 'Choisis un jour' : !time ? 'Choisis l’heure du début' : old ? 'Enregistrer' : `Prévoir jusqu’à ${clock(minutesOf(time) + minutes)}`}
       </button>
       {old && (
         <button type="button" className="danger wide" disabled={busy} onClick={drop}>

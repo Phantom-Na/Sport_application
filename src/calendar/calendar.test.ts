@@ -33,10 +33,10 @@ describe('les séances faites', () => {
     ])
   })
 
-  test('une séance de musculation compte au jour où elle se termine, même commencée la veille', () => {
-    const d = data({ workouts: [strength(8, at(8, 23, 30), at(9, 0, 20))] })
-    expect(on(d, '2026-12-08')).toEqual([])
-    expect(on(d, '2026-12-09')).toMatchObject([{ from: -30, minutes: 50 }])
+  test('une séance de musculation est au jour où elle commence, même terminée après minuit : elle remplit ce qui était prévu', () => {
+    const d = data({ workouts: [strength(8, at(8, 23, 30), at(9, 0, 20))], plans: [plan(8, 'musculation', '23:00')] })
+    expect(on(d, '2026-12-08')).toMatchObject([{ state: 'done', from: 1410, minutes: 50 }])
+    expect(on(d, '2026-12-09')).toEqual([])
   })
 
   test('une séance en cours n’est pas encore faite ; une séance arrêtée en route l’est', () => {
@@ -103,7 +103,7 @@ describe('la semaine heure par heure', () => {
     expect(hoursOf([])).toEqual([8, 21])
     expect(hoursOf([item(600, 60)])).toEqual([8, 21])
     expect(hoursOf([item(390, 60), item(1230, 45)])).toEqual([6, 22])
-    expect(hoursOf([item(-30, 50), item(1420, 90)])).toEqual([0, 24])
+    expect(hoursOf([item(10, 50), item(1420, 90)])).toEqual([0, 24])
   })
 
   test('un bloc est à son heure et à la hauteur de sa durée, assez haut pour son dessin, sans sortir du jour', () => {
@@ -111,7 +111,7 @@ describe('la semaine heure par heure', () => {
     const [short] = blocksOf([item(1435, 5)], [8, 24])
     expect(short.height).toBeGreaterThanOrEqual(20)
     expect(short.top + short.height).toBe(16 * HOUR_PX)
-    expect(blocksOf([item(-30, 90)], [0, 21])).toMatchObject([{ top: 0, height: HOUR_PX }])
+    expect(blocksOf([item(1380, 120)], [8, 24])).toMatchObject([{ top: 15 * HOUR_PX, height: HOUR_PX }])
   })
 
   test('deux séances en même temps sont côte à côte, la suivante reprend toute la largeur', () => {

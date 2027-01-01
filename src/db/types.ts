@@ -303,6 +303,8 @@ export interface Plan {
   until?: string
   /** Jours retirés de la répétition. */
   skipped?: string[]
+  /** La répétition dont cette ligne a été détachée : « et les suivants » les change ensemble. */
+  series?: string
 }
 /** Défi 365 pompes : la même pause pour les deux participants. */
 export interface DuelPause {

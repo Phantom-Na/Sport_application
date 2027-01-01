@@ -74,11 +74,11 @@ describe('prévoir', () => {
     await open()
     await press('Course à pied')
     put('Début', '')
-    expect(screen.getByRole('button', { name: /^Prévoir/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Choisis l’heure du début' })).toBeDisabled()
     put('Début', '07:00')
     put('Jour', '')
     expect(screen.getByRole('switch', { name: /Chaque semaine/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Prévoir/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Choisis un jour' })).toBeDisabled()
   })
 
   test('toucher deux fois ne prévoit qu’une fois', async () => {
@@ -162,6 +162,18 @@ describe('modifier', () => {
     await press('Enregistrer')
     await landed(`${ROUTES.calendar}?d=2026-12-12`)
     expect(await kept()).toMatchObject([{ date: '2026-12-12' }])
+  })
+
+  test('répéter un entraînement prévu et pas fait ne remplit pas le passé : il faut un jour à partir d’aujourd’hui', async () => {
+    await db.plans.add(plan(1, 'course', '08:00', { id: 'missed' }))
+    await open('?d=2026-12-01&id=missed')
+    await userEvent.click(screen.getByRole('switch', { name: /Chaque mardi/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisis un jour à partir d’aujourd’hui.')
+    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
+    put('Jour', '2026-12-15')
+    await press('Enregistrer')
+    await landed(`${ROUTES.calendar}?d=2026-12-15`)
+    expect(await kept()).toMatchObject([{ date: '2026-12-15', weekly: true }])
   })
 
   test.each(['?d=2026-12-24&id=parti', '?d=2026-12-25&id=foot', '?d=2026-12-17&id=foot'])('introuvable : %s', async (query) => {

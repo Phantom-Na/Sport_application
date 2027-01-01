@@ -14,7 +14,7 @@ export interface Item {
   id: string
   sport: Plan['sport']
   date: string
-  /** Début en minutes depuis minuit ; négatif : commencée la veille. */
+  /** Début en minutes depuis minuit. */
   from: number
   minutes: number
   state: 'done' | 'planned' | 'missed'
@@ -29,7 +29,7 @@ const AHEAD = 28
 /** « 19:00 » → 1140 */
 export const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
-/** Les séances faites. Musculation : au jour où elle se termine, comme l'XP ; les autres sports : au jour du départ. */
+/** Les séances faites, au jour où elles commencent. */
 export function doneItems({ workouts, runs, rides, swims, football }: CalendarData): Item[] {
   const outing = (sport: Plan['sport'], o: { id: string; date: string; time: string }, minutes: number, detail: string): Item => ({
     id: o.id, sport, date: o.date, from: minutesOf(o.time), minutes: Math.round(minutes), state: 'done', detail,
@@ -37,10 +37,9 @@ export function doneItems({ workouts, runs, rides, swims, football }: CalendarDa
   return [
     ...finishedInOrder(workouts).map(({ id, name, startedAt, endedAt }): Item => {
       const start = new Date(startedAt)
-      const date = toLocalDateKey(new Date(endedAt))
       return {
-        id, sport: 'musculation', date, state: 'done', detail: name,
-        from: start.getHours() * 60 + start.getMinutes() - daysBetween(toLocalDateKey(start), date) * DAY,
+        id, sport: 'musculation', date: toLocalDateKey(start), state: 'done', detail: name,
+        from: start.getHours() * 60 + start.getMinutes(),
         minutes: Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60_000)),
       }
     }),
@@ -106,7 +105,7 @@ const MIN_PX = 20
 
 /** De quelle heure à quelle heure montrer la semaine : de 8 h à 21 h, plus si une séance déborde. */
 export const hoursOf = (items: Item[]): [open: number, close: number] => [
-  Math.max(0, Math.min(8, ...items.map((i) => Math.floor(i.from / 60)))),
+  Math.min(8, ...items.map((i) => Math.floor(i.from / 60))),
   Math.min(24, Math.max(21, ...items.map((i) => Math.ceil((i.from + i.minutes) / 60)))),
 ]
 
@@ -121,7 +120,7 @@ export interface Block {
 
 /** La place des séances d'un jour, dans l'ordre de leur début ; celles qui se chevauchent se partagent la largeur. */
 export function blocksOf(items: Item[], [open, close]: [number, number]): Block[] {
-  const y = (minutes: number) => (Math.min(DAY, Math.max(0, minutes)) / 60 - open) * HOUR_PX
+  const y = (minutes: number) => (Math.min(DAY, minutes) / 60 - open) * HOUR_PX
   const end = (b: Block) => b.top + b.height
   let group: Block[] = []
   return items.map((item) => {

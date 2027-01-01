@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BackLink, Chevron, PageHeader } from '../app/nav'
 import { ROUTES, dateParam, replaceWith } from '../app/router'
 import { capital, dayName } from '../duel/format'
@@ -16,6 +16,9 @@ interface ViewProps {
   view: View
   day: string
   today: string
+}
+interface GridProps extends ViewProps {
+  onPick: (date: string) => void
 }
 
 const byDate = (items: Item[]) => {
@@ -57,7 +60,7 @@ function PeriodHead({ title, unit, items, previous, next, view, today }: { title
       <div className="cal-head">
         <h2>{title}</h2>
         <div className="day-buttons">
-          <button type="button" aria-label={`${unit} précédent${unit === 'Semaine' ? 'e' : ''}`} disabled={!previous} onClick={() => previous && go(previous)}><Chevron dir="left" /></button>
+          <button type="button" aria-label={`${unit} précédent${unit === 'Semaine' ? 'e' : ''}`} aria-disabled={!previous} onClick={() => previous && go(previous)}><Chevron dir="left" /></button>
           <button type="button" aria-label={`${unit} suivant${unit === 'Semaine' ? 'e' : ''}`} onClick={() => go(next)}><Chevron dir="right" /></button>
         </div>
       </div>
@@ -66,15 +69,15 @@ function PeriodHead({ title, unit, items, previous, next, view, today }: { title
   )
 }
 
-const dayButton = (date: string, items: Item[], { view, day, today }: ViewProps) => ({
+const dayButton = (date: string, items: Item[], { day, today, onPick }: GridProps) => ({
   type: 'button' as const,
   'aria-label': spoken(dayLabel(date, items, today)),
   'aria-pressed': date === day,
   'aria-current': date === today ? ('date' as const) : undefined,
-  onClick: () => replaceWith(calendarRoute(view, date, today)),
+  onClick: () => onPick(date),
 })
 
-function Month(props: ViewProps) {
+function Month(props: GridProps) {
   const { data, view, day, today } = props
   const first = `${day.slice(0, 7)}-01`
   const next = `${addDays(first, 31).slice(0, 7)}-01`
@@ -98,7 +101,7 @@ function Month(props: ViewProps) {
   )
 }
 
-function Week(props: ViewProps) {
+function Week(props: GridProps) {
   const { data, view, day, today } = props
   const monday = weekStartKey(day)
   const open = (to: string) => (to === weekStartKey(today) ? today : to)
@@ -159,12 +162,12 @@ function Row({ item, view, day, today }: { item: Item } & Omit<ViewProps, 'data'
 const AddLink = ({ view, day, today }: Omit<ViewProps, 'data'>) => <a className="cal-add" href={`#${planRoute(view, day, today)}`}>+ Prévoir un entraînement</a>
 
 /** Les séances du jour choisi, sous le mois ou la semaine. */
-function Day({ data, ...where }: ViewProps) {
+function Day({ data, panel, ...where }: ViewProps & { panel: React.Ref<HTMLElement> }) {
   const { day, today } = where
   const items = itemsBetween(data, day, day, today)
   const { done, minutes } = totals(items)
   return (
-    <section className="cal-day" aria-labelledby="cal-day">
+    <section ref={panel} className="cal-day" aria-labelledby="cal-day">
       <div className="cal-day-head">
         <h2 id="cal-day">{capital(dayName(day, today))}</h2>
         {day === today ? <span>aujourd’hui</span> : done > 0 && <span>{`${formatMinutes(minutes)} en tout`}</span>}
@@ -177,9 +180,9 @@ function Day({ data, ...where }: ViewProps) {
 }
 
 /** Des séances rangées par jour, la date à gauche ; le mois aussi quand ce n'est pas celui d'aujourd'hui. */
-function Book({ title, side, items, note, ...where }: { title: string; side: string; items: Item[]; note?: React.ReactNode } & Omit<ViewProps, 'data'>) {
+function Book({ title, side, items, note, box, ...where }: { title: string; side: string; items: Item[]; note?: React.ReactNode; box?: React.Ref<HTMLElement> } & Omit<ViewProps, 'data'>) {
   return (
-    <section className="cal-book" aria-label={title}>
+    <section ref={box} className="cal-book" aria-label={title}>
       <div className="cal-day-head"><h2>{title}</h2><span>{side}</span></div>
       {[...byDate(items)].map(([date, list]) => {
         const at = new Date(`${date}T12:00:00`)
@@ -205,6 +208,11 @@ function List({ data, ...where }: ViewProps) {
   const { today } = where
   const [allSoon, setAllSoon] = useState(false)
   const [weeks, setWeeks] = useState(WEEKS)
+  const book = useRef<HTMLElement>(null)
+  // Le bouton touché disparaît : le focus passe à la première séance qu'il a montrée.
+  useEffect(() => {
+    if (allSoon) book.current?.querySelectorAll('a')[SOON]?.focus({ preventScroll: true })
+  }, [allSoon])
   const soon = upcoming(data, today)
   const rest = soon.length - SOON
   const past = new Map<string, Item[]>()
@@ -217,6 +225,7 @@ function List({ data, ...where }: ViewProps) {
     <>
       <AddLink {...where} />
       <Book
+        box={book}
         title="À venir"
         side={soon.length ? plural(soon.length, 'prévue') : ''}
         items={allSoon ? soon : soon.slice(0, SOON)}
@@ -246,6 +255,19 @@ export function CalendarPage({ params }: { params: URLSearchParams }) {
   // Un jour qui n'existe pas (31 février) ouvre aujourd'hui.
   const day = addDays(asked, 0) === asked ? asked : today
   const shown = data && { data, view, day, today }
+  const panel = useRef<HTMLElement>(null)
+  const picked = useRef(false)
+  // Le détail est sous la grille, souvent hors de l'écran : toucher un jour l'y amène.
+  const reveal = () => panel.current?.scrollIntoView?.({ block: 'nearest' })
+  const pick = (date: string) => {
+    if (date === day) return reveal()
+    picked.current = true
+    replaceWith(calendarRoute(view, date, today))
+  }
+  useEffect(() => {
+    if (picked.current) reveal()
+    picked.current = false
+  }, [day])
   return (
     <main className="page" aria-busy={data ? undefined : true}>
       <BackLink to={ROUTES.sport} />
@@ -255,7 +277,7 @@ export function CalendarPage({ params }: { params: URLSearchParams }) {
           <button key={v} type="button" aria-pressed={v === view} onClick={() => replaceWith(calendarRoute(v, day, today))}>{VIEWS[v]}</button>
         ))}
       </div>
-      {shown && (view === 'liste' ? <List {...shown} /> : <>{view === 'mois' ? <Month {...shown} /> : <Week {...shown} />}<Day {...shown} /></>)}
+      {shown && (view === 'liste' ? <List {...shown} /> : <>{view === 'mois' ? <Month {...shown} onPick={pick} /> : <Week {...shown} onPick={pick} />}<Day {...shown} panel={panel} /></>)}
     </main>
   )
 }
