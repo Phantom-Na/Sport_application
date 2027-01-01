@@ -14,9 +14,9 @@ const mine = (page: Page) => page.getByRole('checkbox', { name: 'Moi : vidéo en
 const theirs = (page: Page) => page.getByRole('checkbox', { name: 'Sam : vidéo reçue' })
 const hero = (page: Page) => page.getByRole('region', { name: 'Le jour' })
 
-test('de la tuile à une journée tenue, puis corriger la veille en touchant son carré', async ({ page }) => {
-  await show(page, 390, { duel: duel(), duelDays: held(43) }, at('2027-02-14T18:30:00+01:00', '#/programme'))
-  const tile = page.getByRole('link', { name: /^Défi/ })
+test('de la carte à une journée tenue, puis corriger la veille en touchant son carré', async ({ page }) => {
+  await show(page, 390, { duel: duel(), duelDays: held(43) }, at('2027-02-14T18:30:00+01:00', '#/aujourdhui'))
+  const tile = banner(page)
   await expect(tile).toContainText('Encore 45 pompes et ta vidéo avant 23 h 59')
   await tile.tap()
   await expect(page.getByRole('status')).toHaveText('0 / 45 pompes')
@@ -38,7 +38,7 @@ test('de la tuile à une journée tenue, puis corriger la veille en touchant son
   await expect(page.getByRole('group', { name: 'Jours tenus' })).toContainText('Moi 45 jours')
   await expect(page.getByText('à vérifier')).toHaveCount(0)
   await page.getByRole('link', { name: '‹ Retour' }).tap()
-  await expect(page.getByRole('link', { name: /^Défi/ })).toContainText('Journée tenue. Demain : 46 pompes')
+  await expect(tile).toContainText('Journée tenue. Demain : 46 pompes')
 })
 
 test('toucher deux fois « Tout est fait » n’annule rien', async ({ page }) => {
@@ -202,9 +202,9 @@ for (const width of [320, 390]) {
     const check = async (what: string) => expect(await defects(page), what).toEqual(NONE)
     // Le dernier jour, une journée presque pleine et deux jours à vérifier : les plus grands nombres.
     const days = [...held(364).filter((d) => !['2027-12-28', '2027-12-30'].includes(d.date)), { date: '2027-12-31', sets: [340, 20] }]
-    await show(page, width, { duel: duel(long), duelDays: days }, at('2027-12-31T21:00:00+01:00', '#/programme'))
-    await expect(page.getByRole('link', { name: /^Défi/ })).toContainText('360 / 365 pompes')
-    await check('tuile')
+    await show(page, width, { duel: duel(long), duelDays: days }, at('2027-12-31T21:00:00+01:00', '#/aujourdhui'))
+    await expect(banner(page)).toContainText('360 / 365 pompes')
+    await check('carte')
     await page.goto('./#/programme/defi')
     await expect(page.getByRole('status')).toHaveText('360 / 365 pompes')
     await check('jour')
@@ -232,10 +232,8 @@ for (const width of [320, 390]) {
   })
 
   test(`à ${width} px, avant le départ et après une fin repoussée en 2028`, async ({ page }) => {
-    await show(page, width, {}, at('2026-12-27T21:00:00+01:00', '#/programme'))
-    await expect(page.getByRole('link', { name: /^Défi/ })).toContainText('5 jours avant le départ')
-    expect(await defects(page), 'tuile avant').toEqual(NONE)
-    await page.goto('./#/programme/defi')
+    await show(page, width, {}, at('2026-12-27T21:00:00+01:00'))
+    await expect(page.getByRole('status')).toHaveText('5 jours avant le départ')
     await expect(page.getByLabel('Prénom de l’autre')).toBeVisible()
     expect(await defects(page), 'avant').toEqual(NONE)
     await show(page, width, { duel: duel({ pauses: [{ from: '2027-03-01', to: '2027-04-20' }] }), duelDays: held(59) }, at('2028-03-01T09:00:00+01:00'))
@@ -252,6 +250,7 @@ for (const [name, now, tables] of [
   ['premier jour', '2027-01-01T10:00:00+01:00', { duel: duel() }],
   ['grand jour', '2027-12-31T10:00:00+01:00', { duel: duel(), duelDays: [{ date: '2027-12-31', sets: [100, 100] }] }],
   ['en pause', '2027-02-20T10:00:00+01:00', { duel: duel(paused) }],
+  ['terminé', '2028-01-02T10:00:00+01:00', { duel: duel(), duelDays: held(365) }],
 ] as const)
   test(`tout en haut du Journal à 320 px, sans débordement (${name})`, async ({ page }) => {
     await show(page, 320, tables as never, at(now, '#/aujourdhui'))
@@ -313,6 +312,7 @@ test('à 320 px, la carte garde la même hauteur toute l’année', async ({ pag
     ['2027-12-30T20:00:00+01:00', { duelDays: [{ date: '2027-12-30', sets: [364] }] }],
     ['2027-07-02T20:00:00+02:00', { duelDays: held(183) }],
     ['2027-09-20T10:00:00+02:00', { duel: duel({ pauses: [{ from: '2027-09-14' }] }) }],
+    ['2028-01-01T10:00:00+01:00', { duelDays: held(365) }],
   ] as const) {
     await show(page, 320, tables as never, at(now, '#/aujourdhui'))
     await expect(banner(page)).toBeVisible()

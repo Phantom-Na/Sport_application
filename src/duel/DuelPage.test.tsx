@@ -35,7 +35,7 @@ describe('aujourd’hui', () => {
     await seed('Sam')
     await open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('365 pompes')
-    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/programme')
+    expect(screen.getByRole('link', { name: '‹ Retour' })).toHaveAttribute('href', '#/aujourdhui')
     expect(hero()).toContain('Jour 45 sur 365 dimanche 14 février')
     expect(plain(screen.getByRole('status'))).toBe('20 / 45 pompes')
     expect(versus()).toBe('Moi 44 jours Sam 45 jours')

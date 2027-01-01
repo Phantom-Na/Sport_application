@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { useLayoutEffect } from 'react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
+import { navigate } from './router'
 
 beforeEach(() => {
   location.hash = ''
@@ -226,11 +227,22 @@ describe('retour du défi', () => {
     expect(await back()).toHaveAttribute('href', '#/aujourdhui?d=2027-01-08')
   })
 
-  test('ouvert depuis Sport, il ramène à Sport', async () => {
+  test('passer par Sport ne change pas ce retour', async () => {
+    location.hash = '#/aujourdhui?d=2027-01-08'
     render(<App />)
+    await screen.findByRole('link', { name: /^Défi de l’année/ })
     await userEvent.click(screen.getByRole('link', { name: 'Sport' }))
-    await userEvent.click(await screen.findByRole('link', { name: /^Défi/ }))
+    await screen.findByRole('heading', { level: 1, name: 'Sport' })
+    act(() => navigate('/programme/defi'))
     await screen.findByRole('heading', { level: 1, name: /^365/ })
-    expect(await back()).toHaveAttribute('href', '#/programme')
+    expect(await back()).toHaveAttribute('href', '#/aujourdhui?d=2027-01-08')
+  })
+
+  test.each(['', '/regles', '/pause'])('dans le défi (%s), l’onglet allumé est le Journal, d’où il s’ouvre', async (page) => {
+    location.hash = `#/programme/defi${page}`
+    render(<App />)
+    await back()
+    const lit = within(screen.getByRole('navigation')).getAllByRole('link').filter((a) => a.hasAttribute('aria-current'))
+    expect(lit.map((a) => a.textContent)).toEqual(['Journal'])
   })
 })

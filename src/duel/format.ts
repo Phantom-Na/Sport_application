@@ -30,37 +30,19 @@ export function duelNow({ pauses, days }: DuelData, today: string) {
   return { kind: 'day' as const, number, day: days.find((d) => d.date === today) }
 }
 
-/** Ce que dit la tuile du défi dans Sport. */
-export function duelTile(data: DuelData, today: string): { level: string; done: string; rest: string; share: number; detail: string } {
-  const now = duelNow(data, today)
-  const level = (text: string) => `365${NBSP}pompes · ${text}`
-  if (now.kind === 'before')
-    return {
-      level: level(`dès le ${dayMonth(DUEL_START, DUEL_START)}`),
-      done: String(now.left),
-      rest: `${NBSP}jour${now.left > 1 ? 's' : ''} avant le départ`,
-      share: 0,
-      detail: `Première pompe le ${dayName(DUEL_START, DUEL_START)}`,
-    }
+/** Ce que dit la carte du défi, en tête du Journal, une fois le défi commencé. */
+export function duelTile(data: DuelData, now: Exclude<ReturnType<typeof duelNow>, { kind: 'before' }>, today: string): { done: string; rest: string; detail: string } {
   if (now.kind === 'paused')
-    return {
-      level: level('en pause'),
-      done: String(now.number),
-      rest: ` ${now.number > 1 ? 'pompes' : 'pompe'} à la reprise`,
-      share: 0,
-      detail: `En pause depuis le ${dayMonth(now.from, today)}`,
-    }
+    return { done: String(now.number), rest: ` ${now.number > 1 ? 'pompes' : 'pompe'} à la reprise`, detail: `En pause depuis le ${dayMonth(now.from, today)}` }
   if (now.kind === 'over') {
     const { mine, total } = duelStats(data, today)
-    return { level: level('terminé'), done: String(mine), rest: ` / ${plural(DUEL_DAYS, 'jour')} tenus`, share: mine / DUEL_DAYS, detail: `${pushUps(total)} en tout` }
+    return { done: String(mine), rest: ` / ${plural(DUEL_DAYS, 'jour')} tenus`, detail: `${pushUps(total)} en tout` }
   }
   const { number, day } = now
   const done = Math.min(countOf(day), number)
   return {
-    level: level(`jour ${number} sur ${DUEL_DAYS}`),
     done: String(done),
     rest: ` / ${pushUps(number)} aujourd’hui`,
-    share: done / number,
     detail: isHeld(day, number) ? heldLine(data, today) : leftLine(number - done, !!day?.videoSent),
   }
 }

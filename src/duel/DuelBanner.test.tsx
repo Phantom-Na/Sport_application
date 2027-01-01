@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { NBSP } from '../lib/text'
 import { DuelBanner } from './DuelBanner'
 import type { DuelData } from './duel'
+import { heldDays } from './testDuel'
 
 const plain = (el: Element) => el.textContent!.replaceAll(NBSP, ' ')
 const show = (today: string, data?: Partial<DuelData>) => {
@@ -36,9 +37,16 @@ test('après une pause, le dernier jour est repoussé d’autant', () => {
   expect(plain(card())).toMatch(/1er janvier 5 janvier 2028$/)
 })
 
-test.each(['2026-12-31', '2028-01-01'])('rien en dehors du défi (%s)', (today) => {
-  expect(show(today, {})).toBeEmptyDOMElement()
-  expect(show(today)).toBeEmptyDOMElement()
+test('rien avant le départ', () => {
+  expect(show('2026-12-31', {})).toBeEmptyDOMElement()
+  expect(show('2026-12-31')).toBeEmptyDOMElement()
+})
+
+test('après la fin, le bilan reste : c’est la seule porte du défi', () => {
+  const container = show('2028-01-02', { days: heldDays('2027-12-30') })
+  expect(card()).toHaveAttribute('href', '#/programme/defi')
+  expect(plain(card())).toBe('Défi de l’année 2027 Terminé› 364 / 365 jours tenus 66 430 pompes en tout 1er janvier 31 décembre')
+  expect(year(container)).toBe(100)
 })
 
 test('garde sa place, sans rien montrer, tant que les données ne sont pas lues', () => {

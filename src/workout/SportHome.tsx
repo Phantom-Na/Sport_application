@@ -7,7 +7,6 @@ import { toLocalDateKey } from '../lib/dates'
 import { summitLine } from '../cycling/format'
 import { PeakIcon } from '../cycling/Peak'
 import { climbing, currentSummit } from '../cycling/rides'
-import { duelTile } from '../duel/format'
 import { daysPlayed, footballProgress } from '../football/football'
 import { playedText, resultText } from '../football/format'
 import { formatKm, formatPace, kmNumber } from '../running/format'
@@ -18,7 +17,7 @@ import { nextSession } from './cycle'
 import { fmt, formatMeters, plural } from './format'
 import { computeProgress, weekSessions, type Climb } from './progress'
 import { RANK_NAMES, RankIcon, type Sport } from './ranks'
-import { BallIcon, BikeIcon, DumbbellIcon, PushUpIcon, RunnerIcon, SwimmerIcon } from './sportIcons'
+import { BallIcon, BikeIcon, DumbbellIcon, RunnerIcon, SwimmerIcon } from './sportIcons'
 import { useProgramData, type ProgramData } from './useProgramData'
 
 interface SportCardProps {
@@ -36,7 +35,7 @@ interface SportCardProps {
   className?: string
 }
 
-/** Un sport : son échelon ou son sommet, sa semaine et ce qui vient ; ou le défi et sa journée. */
+/** Un sport : son échelon ou son sommet, sa semaine et ce qui vient. */
 function SportCard({ href, name, icon, level, picture, done, rest, share, detail, className = '' }: SportCardProps) {
   return (
     <a className={`sport-card ${className}`.trim()} href={`#${href}`}>
@@ -157,13 +156,12 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           share={played / footballGoal}
           detail={footballDetail(data)}
         />
-        <SportCard className="duel-theme" href={ROUTES.duel} name="Défi" icon={<PushUpIcon size={27} />} {...duelTile(data.duel, toLocalDateKey(now))} />
       </div>
     </>
   )
 }
 
-/** Accueil de l'onglet Sport : un sport par tuile puis le défi, aucun ne s'ouvre d'office. */
+/** Accueil de l'onglet Sport : un sport par tuile, aucun ne s'ouvre d'office. */
 export function SportHome() {
   const data = useProgramData()
   const now = useNow()

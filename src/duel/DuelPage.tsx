@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BackLink, Chevron, PageHeader, lastHomeScreen } from '../app/nav'
+import { BackLink, Chevron, PageHeader, lastJournal } from '../app/nav'
 import { ROUTES, navigate, replaceWith } from '../app/router'
 import type { DuelDay } from '../db/types'
 import { addDays, toLocalDateKey } from '../lib/dates'
@@ -292,7 +292,7 @@ export function DuelPage({ params }: { params: URLSearchParams }) {
   const past = data && pastNumber(date, data, today)
   return (
     <main className="page duel-theme" aria-busy={data ? undefined : true}>
-      <BackLink to={past ? monthHref(date!, today) : lastHomeScreen()} />
+      <BackLink to={past ? monthHref(date!, today) : lastJournal()} />
       <PageHeader title={past ? `Jour ${past}` : `365${NBSP}pompes`} from={past ? dayHref(date!, today) : ROUTES.duel} />
       {data && (past ? <PastDay data={data} date={date!} number={past} today={today} /> : <Duel data={data} today={today} month={params.get('m')} />)}
     </main>

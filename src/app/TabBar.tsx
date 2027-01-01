@@ -40,11 +40,14 @@ const TABS = [
 ]
 
 export function TabBar({ path }: { path: string }) {
+  // Le défi s'ouvre du Journal et y ramène, même si son adresse est dans Sport.
+  const inDuel = path === ROUTES.duel || path.startsWith(ROUTES.duel + '/')
+  const here = inDuel ? ROUTES.today : path
   return (
     <nav className="tabbar" aria-label="Navigation principale">
       <div className="tabbar-pill">
         {TABS.map((t) => {
-          const active = path === t.path || path.startsWith(t.path + '/')
+          const active = here === t.path || here.startsWith(t.path + '/')
           return (
             <a key={t.path} href={`#${t.path}`} className={active ? 'tab active' : 'tab'} aria-current={active ? 'page' : undefined}>
               {t.icon}
