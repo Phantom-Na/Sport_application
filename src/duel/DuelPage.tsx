@@ -7,8 +7,8 @@ import { addDays, toLocalDateKey } from '../lib/dates'
 import { NBSP, spoken } from '../lib/text'
 import { useNow } from '../lib/useNow'
 import { fmt, plural } from '../workout/format'
-import { DUEL_DAYS, DUEL_START, DUEL_TOTAL, countOf, duelDay, duelEnd, duelStats, neighbour, yearMonths, type DuelData } from './duel'
-import { LIMIT, capital, dayMonth, dayName, duelNow, missingText, ofRival, pushUps, rivalName } from './format'
+import { DUEL_DAYS, DUEL_START, DUEL_TOTAL, countOf, duelDay, duelEnd, duelStats, neighbour, yearMonths, type CellState, type DuelData, type DuelMonth } from './duel'
+import { LIMIT, capital, dayMonth, dayName, duelNow, missingText, monthName, pushUps, rivalName } from './format'
 import { addPushUps, readDuel, setRival, setVideo, undoPushUps } from './duelRepo'
 
 const dayHref = (date: string, today: string) => (date === today ? ROUTES.duel : `${ROUTES.duel}?d=${date}`)
@@ -80,20 +80,29 @@ function DayCard({ data, date, number, today }: DayProps) {
   )
 }
 
+/** Deux moitiés à toucher : la mienne devient blanche, celle de l'autre rouge. */
 function Videos({ day, rival, date, number, today }: { day: DuelDay | undefined; rival: string | undefined; date: string; number: number; today: string }) {
   // La vidéo montre toutes les pompes du jour : après elles. Cochée juste après minuit, elle ne se pose pas sur le nouveau jour.
   const early = !day?.videoSent && countOf(day) < number
-  const row = (video: 'videoSent' | 'videoReceived', text: string, when: string, disabled = false) => (
-    <label className="duel-row">
-      <input type="checkbox" checked={!!day?.[video]} disabled={disabled} onChange={(e) => setVideo(date, video, e.target.checked)} />
-      <span className="name">{text}</span>
-      {(date === today || disabled) && <> <small>{when}</small></>}
+  const half = (video: 'videoSent' | 'videoReceived', who: string, done: string, todo: string, disabled = false) => (
+    <label className={`duel-video ${video}`}>
+      <input
+        type="checkbox" aria-label={`${who}${NBSP}: vidéo ${done.toLowerCase()}`} aria-describedby={video}
+        checked={!!day?.[video]} disabled={disabled} onChange={(e) => setVideo(date, video, e.target.checked)}
+      />
+      <strong>{who}</strong> <small id={video}>{day?.[video] ? done : todo}</small>
     </label>
   )
   return (
-    <section className="card duel-videos" aria-label="Les vidéos">
-      {row('videoSent', 'Ma vidéo est envoyée', early ? 'après tes pompes' : `avant ${LIMIT}`, early)}
-      {row('videoReceived', `Vidéo ${ofRival(rival)} reçue`, 'aujourd’hui')}
+    <section aria-labelledby="duel-videos">
+      <div className="duel-videos-head">
+        <h2 id="duel-videos">Les vidéos</h2>
+        {date === today && <> <small>{`avant ${LIMIT}`}</small></>}
+      </div>{' '}
+      <div className="duel-videos">
+        {half('videoSent', 'Moi', 'Envoyée', early ? 'Après mes pompes' : date === today ? 'À envoyer' : 'Pas envoyée', early)}{' '}
+        {half('videoReceived', capital(rivalName(rival)), 'Reçue', date === today ? 'Pas encore reçue' : 'Pas reçue')}
+      </div>
     </section>
   )
 }
@@ -126,10 +135,44 @@ function Rival({ rival }: { rival: string | undefined }) {
   )
 }
 
-/** Un carré par jour ; toucher un jour passé l'ouvre. Les flèches du jour et « à vérifier » mènent aux mêmes pages sans viser. */
-function Year({ data, today, held, total }: { data: DuelData; today: string; held: number; total: number }) {
-  const months = yearMonths(data, today)
-  const states = new Set(months.flatMap((m) => m.cells.map((c) => c.state)))
+/** Un mois en grand, celui d'aujourd'hui ou le dernier du défi ; les flèches remontent jusqu'au départ. */
+function Month({ months, rival, today }: { months: DuelMonth[]; rival: string | undefined; today: string }) {
+  const [back, setBack] = useState(0)
+  const last = months.filter((m) => m.cells[0].date <= today).length - 1
+  const shown = Math.max(0, last - back)
+  const { offset, cells } = months[shown]
+  const words: Record<Exclude<CellState, 'next'>, string> = {
+    both: 'les deux vidéos sont là', sent: `la mienne est envoyée, j’attends ${rivalName(rival)}`, missing: 'il manque mes pompes ou ma vidéo', paused: 'pause',
+  }
+  const anyPause = months.some((m) => m.cells.some((c) => c.state === 'paused'))
+  return (
+    <section className="card duel-month" aria-labelledby="duel-month">
+      <div className="duel-month-head">
+        <h2 id="duel-month">{monthName(cells[0].date)}</h2>
+        <div className="day-buttons">
+          <button type="button" aria-label="Mois précédent" disabled={shown === 0} onClick={() => setBack(back + 1)}><Chevron dir="left" /></button>
+          <button type="button" aria-label="Mois suivant" disabled={shown === last} onClick={() => setBack(back - 1)}><Chevron dir="right" /></button>
+        </div>
+      </div>
+      <div className="month-days" aria-hidden="true">{[...'LMMJVSD'].map((day, i) => <span key={i}>{day}</span>)}</div>
+      <div className="month">
+        {Array.from({ length: offset }, (_, i) => <i key={i} className="off" />)}
+        {cells.map(({ date, state }) => {
+          const inside = <><b>{Number(date.slice(8))}</b>{state !== 'next' && <> <span className="sr-only">{words[state]}</span></>}</>
+          return date < today && state !== 'paused'
+            ? <a key={date} className={state} href={`#${dayHref(date, today)}`}>{inside}</a>
+            : <span key={date} className={state} aria-current={date === today ? 'date' : undefined}>{inside}</span>
+        })}
+      </div>
+      <ul className="month-key">
+        {(['both', 'sent', 'missing', 'paused'] as const).map((state) => (state !== 'paused' || anyPause) && <li key={state}><i className={state} />{capital(words[state])}</li>)}
+      </ul>
+    </section>
+  )
+}
+
+/** Un carré par jour ; toucher un jour passé l'ouvre. Le mois, les flèches du jour et « à vérifier » mènent aux mêmes pages sans viser. */
+function Year({ months, today, held, total }: { months: DuelMonth[]; today: string; held: number; total: number }) {
   const open = (target: EventTarget) => {
     const date = target instanceof HTMLElement && target.dataset.date
     if (date) navigate(dayHref(date, today))
@@ -147,19 +190,12 @@ function Year({ data, today, held, total }: { data: DuelData; today: string; hel
               <p>{name}</p>
               <div>
                 {Array.from({ length: offset }, (_, i) => <i key={i} className="off" />)}
-                {cells.map(({ date, state }) => (
-                  <i key={date} className={date === today ? `${state} today` : state} data-date={date < today && state !== 'paused' ? date : undefined} />
-                ))}
+                {cells.map(({ date, state }) => <i key={date} className={state} data-date={date < today && state !== 'paused' ? date : undefined} />)}
               </div>
             </div>
           ))}
         </div>
-        <p className="year-key muted small">
-          <span><i className="held" />tenu</span>
-          {states.has('missing') && <span><i className="missing" />à vérifier</span>}
-          {states.has('paused') && <span><i className="paused" />pause</span>}
-        </p>
-        {DUEL_START < today && <p className="muted small">Touche un jour passé pour le corriger.</p>}
+        <p className="muted small">{`Mêmes couleurs que le mois.${DUEL_START < today ? ' Touche un jour passé pour le corriger.' : ''}`}</p>
       </section>
     </>
   )
@@ -199,6 +235,7 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
     now.kind === 'paused' ? `En pause depuis le ${dayMonth(now.from, today)}` : now.kind === 'over' ? 'Ajouter ou corriger une pause' : 'Mettre le défi en pause pour vous deux'
   const { mine, theirs, total, toCheck } = duelStats(data, today)
   const last = toCheck.at(-1)
+  const months = yearMonths(data, today)
   return (
     <>
       {now.kind === 'day' ? (
@@ -213,11 +250,12 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
       {now.kind !== 'before' && (
         <>
           <div className="versus" role="group" aria-label="Jours tenus">
-            <div><small>Toi</small> <b>{plural(mine, 'jour')}</b></div>{' '}
+            <div><small>Moi</small> <b>{plural(mine, 'jour')}</b></div>{' '}
             <div><small>{capital(rivalName(rival))}</small> <b>{plural(theirs, 'jour')}</b></div>
           </div>
           {last && <DuelLink href={dayHref(last, today)} title={`${plural(toCheck.length, 'jour')} à vérifier`} text={missingText(data, last, today)} />}
-          <Year data={data} today={today} held={mine} total={total} />
+          <Month months={months} rival={rival} today={today} />
+          <Year months={months} today={today} held={mine} total={total} />
         </>
       )}
       <DuelLink href={ROUTES.duelRules} title="Les règles du contrat" text="Vidéo, restaurant, cas particuliers" />

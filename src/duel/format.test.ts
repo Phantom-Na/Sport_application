@@ -1,5 +1,5 @@
 import type { DuelDay } from '../db/types'
-import { dayName, duelTile, ofRival, pauseText } from './format'
+import { dayName, duelTile, monthName, ofRival, pauseText } from './format'
 import { heldDay, heldDays } from './testDuel'
 
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
@@ -18,6 +18,12 @@ test('le nom d’un jour, avec l’année quand ce n’est pas celle d’aujourd
 test.each([
   ['Sam', 'de Sam'], ['Élie', 'd’Élie'], ['Yann', 'de Yann'], ['Yves', 'd’Yves'], ['Hélène', 'd’Hélène'], ['Hugo', 'd’Hugo'], ['Hassan', 'de Hassan'], [undefined, 'de l’autre'],
 ])('la vidéo de l’autre : %s → %s', (rival, text) => expect(ofRival(rival)).toBe(text))
+
+test('le nom d’un mois, avec l’année seulement après 2027', () => {
+  expect(monthName('2027-01-01')).toBe('Janvier')
+  expect(monthName('2027-08-31')).toBe('Août')
+  expect(plain(monthName('2028-01-01'))).toBe('Janvier 2028')
+})
 
 test('une pause sur deux mois dit les deux mois', () => {
   expect(plain(pauseText({ from: '2027-02-28', to: '2027-03-04' }, '2027-03-10'))).toBe('Du 28 février au 3 mars')

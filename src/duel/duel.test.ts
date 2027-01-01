@@ -1,3 +1,4 @@
+import type { DuelDay } from '../db/types'
 import { addDays } from '../lib/dates'
 import { DUEL_DAYS, DUEL_START, DUEL_TOTAL, countOf, duelDay, duelEnd, duelStats, isHeld, missing, neighbour, yearMonths } from './duel'
 import { heldDay, heldDays } from './testDuel'
@@ -129,22 +130,25 @@ describe('les carrés de l’année', () => {
     expect(months.slice(0, 3).map((m) => m.offset)).toEqual([4, 0, 0])
   })
 
-  test('tenu, à vérifier, pause, à venir', () => {
+  test('les deux vidéos, il manque les miennes, pause, à venir', () => {
     const days = heldDays('2027-01-04').filter((d) => d.date !== '2027-01-03')
     const cells = states(yearMonths({ pauses: [pause('2027-01-05', '2027-01-07')], days }, '2027-01-08'))
-    expect(['01', '03', '04', '05', '06', '07', '08', '09'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'missing', 'held', 'paused', 'paused', 'missing', 'next', 'next'])
+    expect(['01', '03', '04', '05', '06', '07', '08', '09'].map((d) => cells[`2027-01-${d}`])).toEqual(['both', 'missing', 'both', 'paused', 'paused', 'missing', 'next', 'next'])
   })
 
-  test('contour dès qu’il manque quelque chose, comme les jours à vérifier : ici la vidéo de l’autre', () => {
-    const days = heldDays('2027-01-03')
-    days[1] = { ...days[1], videoReceived: false }
-    days[2] = { ...days[2], videoReceived: false }
-    const cells = states(yearMonths({ pauses: [], days }, '2027-01-03'))
-    expect(['01', '02', '03'].map((d) => cells[`2027-01-${d}`])).toEqual(['held', 'missing', 'held'])
+  test('ma journée est complète et la vidéo de l’autre se fait attendre : « sent », hier comme aujourd’hui', () => {
+    const days = heldDays('2027-01-04').map((d) => (d.date === '2027-01-01' ? d : { ...d, videoReceived: false }))
+    days[2] = { ...days[2], videoSent: false, videoReceived: true }
+    const cells = states(yearMonths({ pauses: [], days }, '2027-01-04'))
+    expect(['01', '02', '03', '04'].map((d) => cells[`2027-01-${d}`])).toEqual(['both', 'sent', 'missing', 'sent'])
   })
 
-  test('aujourd’hui tenu est plein', () => {
-    expect(states(yearMonths({ pauses: [], days: heldDays('2027-01-02') }, '2027-01-02'))['2027-01-02']).toBe('held')
+  test('aujourd’hui n’est jamais « il manque » : à venir, puis envoyé, puis les deux', () => {
+    const today = (day: Partial<DuelDay>) => states(yearMonths({ pauses: [], days: [{ date: '2027-01-02', sets: [], ...day }] }, '2027-01-02'))['2027-01-02']
+    expect(today({ videoReceived: true })).toBe('next')
+    expect(today({ sets: [2] })).toBe('next')
+    expect(today({ sets: [2], videoSent: true })).toBe('sent')
+    expect(today({ sets: [2], videoSent: true, videoReceived: true })).toBe('both')
   })
 
   test('la fin repoussée ajoute les jours et les mois de 2028', () => {

@@ -13,6 +13,9 @@ export const dayMonth = (date: string, today: string) => longDate(`${date}T12:00
 /** « dimanche 14 février » */
 export const dayName = (date: string, today: string) => `${noon(date).toLocaleDateString('fr-FR', { weekday: 'long' })} ${dayMonth(date, today)}`
 
+/** « Janvier », « Janvier 2028 » */
+export const monthName = (date: string) => capital(noon(date).toLocaleDateString('fr-FR', { month: 'long', year: date.slice(0, 4) === DUEL_START.slice(0, 4) ? undefined : 'numeric' }))
+
 export const pushUps = (n: number) => `${fmt(n)}${NBSP}${n > 1 ? 'pompes' : 'pompe'}`
 
 /** Où en est le défi aujourd'hui. */

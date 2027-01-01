@@ -10,6 +10,8 @@ const duel = (more = {}) => [{ id: 'pompes', rival: 'Sam', pauses: [], ...more }
 const at = (iso: string, hash = '#/programme/defi') => ({ now: iso, hash })
 
 const show = (page: Page, width: number, tables: Parameters<typeof open>[2], { now, hash }: ReturnType<typeof at>) => open(page, width, tables, hash, now)
+const mine = (page: Page) => page.getByRole('checkbox', { name: 'Moi : vidéo envoyée' })
+const theirs = (page: Page) => page.getByRole('checkbox', { name: 'Sam : vidéo reçue' })
 const hero = (page: Page) => page.getByRole('region', { name: 'Le jour' })
 
 test('de la tuile à une journée tenue, puis corriger la veille en touchant son carré', async ({ page }) => {
@@ -23,17 +25,17 @@ test('de la tuile à une journée tenue, puis corriger la veille en touchant son
   await expect(page.getByRole('status')).toHaveText('40 / 45 pompes')
   await page.getByRole('button', { name: 'Tout est fait' }).tap()
   await expect(page.getByRole('status')).toHaveText('45 / 45 pompes')
-  await page.getByText('Ma vidéo est envoyée').tap()
-  await expect(page.getByRole('group', { name: 'Jours tenus' })).toContainText('Toi 44 jours')
+  await mine(page).tap()
+  await expect(page.getByRole('group', { name: 'Jours tenus' })).toContainText('Moi 44 jours')
 
   await expect(page.getByRole('link', { name: /^1 jour à vérifier/ })).toContainText('Samedi 13 février')
   await page.locator('[data-date="2027-02-13"]').tap()
   await expect(page.getByRole('heading', { level: 1, name: 'Jour 44' })).toBeVisible()
   await page.getByRole('button', { name: 'Tout est fait' }).tap()
-  await page.getByText('Ma vidéo est envoyée').tap()
-  await page.getByText('Vidéo de Sam reçue').tap()
+  await mine(page).tap()
+  await theirs(page).tap()
   await page.getByRole('link', { name: '‹ Retour' }).tap()
-  await expect(page.getByRole('group', { name: 'Jours tenus' })).toContainText('Toi 45 jours')
+  await expect(page.getByRole('group', { name: 'Jours tenus' })).toContainText('Moi 45 jours')
   await expect(page.getByText('à vérifier')).toHaveCount(0)
   await page.getByRole('link', { name: '‹ Retour' }).tap()
   await expect(page.getByRole('link', { name: /^Défi/ })).toContainText('Journée tenue. Demain : 46 pompes')
@@ -63,6 +65,60 @@ test('toucher deux fois un carré de l’année ne change rien au jour qui s’o
     await expect(page.getByRole('heading', { level: 1, name: '365 pompes' })).toBeVisible()
   }
 })
+
+test('toucher deux fois un jour du mois ne change rien au jour qui s’ouvre', async ({ page }) => {
+  await show(page, 390, { duel: duel(), duelDays: held(58) }, at('2027-02-28T18:30:00+01:00'))
+  for (const n of [32, 40, 48, 55]) {
+    const day = page.getByRole('region', { name: 'Février' }).getByRole('link', { name: `${n - 31} les deux vidéos sont là`, exact: true })
+    for (const height of [844, 560]) {
+      await page.setViewportSize({ width: 390, height })
+      const box = await day.evaluate((e) => (e.scrollIntoView({ block: 'center' }), e.getBoundingClientRect().toJSON()))
+      const touch = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+      await touch()
+      await page.waitForTimeout(120) // le temps que la page s'ouvre, comme au doigt
+      await touch()
+      await expect(page.getByRole('heading', { level: 1, name: `Jour ${n}` })).toBeVisible()
+      await page.waitForTimeout(500)
+      await expect(page.getByRole('status')).toHaveText(`${n} / ${n} pompes`)
+      for (const video of await page.getByRole('checkbox').all()) await expect(video).toBeChecked()
+      await page.getByRole('link', { name: '‹ Retour' }).tap()
+      await expect(page.getByRole('heading', { level: 1, name: '365 pompes' })).toBeVisible()
+    }
+  }
+})
+
+for (const width of [320, 390]) {
+  test(`à ${width} px, « Moi » devient blanc et « Sam » rouge en touchant leur moitié, sans que rien ne bouge`, async ({ page }) => {
+    await show(page, width, { duel: duel(), duelDays: held(44) }, at('2027-02-14T18:30:00+01:00'))
+    const half = (box: ReturnType<typeof mine>) => box.locator('xpath=..')
+    const look = () => Promise.all([mine, theirs].map((box) => half(box(page)).evaluate((e) => getComputedStyle(e).backgroundColor)))
+    // Les ronds alignés d'une moitié à l'autre, et tout ce qui suit à sa place.
+    const places = async () => {
+      const middle = (e: Element) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 + scrollY)
+      const [a, b, after] = await Promise.all([mine(page), theirs(page), page.getByRole('group', { name: 'Jours tenus' })].map((x) => x.evaluate(middle)))
+      return { level: a === b, after }
+    }
+    const grey = 'rgb(38, 41, 55)', white = 'rgb(255, 255, 255)', red = 'rgb(224, 40, 30)'
+    await expect(mine(page)).toBeDisabled()
+    const start = await places()
+    expect(start.level).toBe(true)
+    await page.getByRole('button', { name: 'Tout est fait' }).tap()
+    await expect(mine(page)).toBeEnabled()
+    expect(await look()).toEqual([grey, grey])
+    // Dans le coin de la moitié, loin du rond.
+    await half(mine(page)).tap({ position: { x: 24, y: 100 } })
+    await expect(mine(page)).toBeChecked()
+    expect(await look()).toEqual([white, grey])
+    expect(await places()).toEqual(start)
+    const today = page.locator('.month [aria-current="date"]')
+    await expect(today).toHaveClass('sent')
+    await half(theirs(page)).tap({ position: { x: 100, y: 20 } })
+    await expect(theirs(page)).toBeChecked()
+    expect(await look()).toEqual([white, red])
+    expect(await places()).toEqual(start)
+    await expect(today).toHaveClass('both')
+  })
+}
 
 test('toucher deux fois « Reprendre le défi » ouvre la page sans reprendre', async ({ page }) => {
   await show(page, 390, { duel: duel({ pauses: [{ from: '2027-02-10' }] }), duelDays: held(40) }, at('2027-02-14T18:30:00+01:00'))
