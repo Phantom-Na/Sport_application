@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { LoadErrorBoundary } from '../app/LoadErrorBoundary'
 import { ROUTES } from '../app/router'
+import { CalendarPage } from '../calendar/CalendarPage'
+import { PlanFormPage } from '../calendar/PlanFormPage'
 import { RideDonePage } from '../cycling/RideDonePage'
 import { RideFormPage } from '../cycling/RideFormPage'
 import { RidingPage } from '../cycling/RidingPage'
@@ -35,14 +37,15 @@ import { WorkoutSummary } from './WorkoutSummary'
 const ExercisePicker = lazy(() => import('./ExercisePicker'))
 
 /**
- * Accueil de Sport, musculation, course à pied, vélo, natation, football et défi. Chargé à part, sans les 708 exercices :
+ * Accueil de Sport, musculation, course à pied, vélo, natation, football, calendrier et défi. Chargé à part, sans les 708 exercices :
  * l'usage quotidien ne télécharge pas la bibliothèque.
  */
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
   const query = params.toString()
   const sessionId = params.get('seance')
   // Dans le défi, seul le jour (`?d=`) ouvre une autre page : changer de mois (`?m=`) ne bouge rien.
-  const screen = path === ROUTES.duel ? params.get('d') : query
+  // Dans le calendrier, changer de jour ou de vue non plus.
+  const screen = path === ROUTES.duel ? params.get('d') : path === ROUTES.calendar ? '' : query
   useEffect(() => {
     // Chaque page s'ouvre en haut : le navigateur garderait sinon la position de la page précédente.
     window.scrollTo(0, 0)
@@ -63,6 +66,8 @@ export function WorkoutModule({ path, params }: { path: string; params: URLSearc
   if (path === ROUTES.football) return <FootballPage />
   if (path === ROUTES.footballForm) return <FootballFormPage key={query} params={params} />
   if (path === ROUTES.footballDone) return <FootballDonePage key={query} params={params} />
+  if (path === ROUTES.calendar) return <CalendarPage params={params} />
+  if (path === ROUTES.planForm) return <PlanFormPage key={query} params={params} />
   if (path === ROUTES.duel) return <DuelPage params={params} />
   if (path === ROUTES.duelRules) return <DuelRulesPage />
   if (path === ROUTES.duelPause) return <DuelPausePage />

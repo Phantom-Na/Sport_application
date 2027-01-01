@@ -1,4 +1,8 @@
 /* Thème « Fil en tuiles » : fond nuit, tuiles arrondies, une couleur par sens. */
+/* Bleu : musculation et boutons. --accent se pose en fond, --accent-text s'écrit, --bar se trace. */
+:root, .strength-theme {
+  --accent: #2463ff; --accent-contrast: #ffffff; --accent-text: #8db4ff; --bar: #5b93ff;
+}
 :root {
   --bg: #0b0c12;
   --surface: #181a23;
@@ -9,11 +13,6 @@
   --border: #2b2e3c;
   --border-strong: #343849;
   --track: #262937;
-  /* Bleu : séance et boutons. --accent se pose en fond, --accent-text s'écrit, --bar se trace. */
-  --accent: #2463ff;
-  --accent-contrast: #ffffff;
-  --accent-text: #8db4ff;
-  --bar: #5b93ff;
   --on-hero: #1546c9;
   --danger: #ff7b7b;
   /* Rose : protéines. Orange : glucides. Violet : lipides. Vert : eau. Jaune : compléments et récompenses. */
@@ -970,3 +969,108 @@ table.evolution th[scope='row'], table.evolution thead th:first-child { text-ali
 .measure-fiches .choice-text { flex: 1 1 180px; min-width: 0; }
 .measure-fiches .row-actions { margin-left: auto; }
 .compare-grid figcaption span { white-space: nowrap; }
+/* Calendrier. Couleur pleine : fait ; pointillés : prévu. */
+.cal-views { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 18px; background: var(--surface); }
+.cal-views button { flex: 1; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 16px; font-weight: 700; }
+.cal-views button[aria-pressed='true'] { background: #fff; color: var(--bg); }
+.cal-card { padding: 12px; border-radius: 24px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head h2 { margin: 0; font-size: 20px; line-height: 1.15; }
+.cal-head .day-buttons { background: none; }
+.cal-total { margin: 4px 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.cal-total b { font-family: var(--display); font-size: 16px; color: var(--text); }
+.cal-total span { white-space: nowrap; }
+.cal-letters, .cal-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal-letters { margin-bottom: 6px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+.cal-month > button { display: block; min-height: 0; padding: 0; border: 0; border-radius: 13px; background: none; }
+.cal-month > [aria-current] { outline: 2.5px solid #fff; outline-offset: -2.5px; border-radius: 13px; }
+.cal-month > [aria-pressed='true'] { outline: 3px solid #fff; outline-offset: 1px; }
+/* Le numéro se pose sur la couleur du sport ; sur deux couleurs, il a sa pastille. */
+.cal-marks { position: relative; display: flex; height: 54px; border-radius: 13px; overflow: hidden; background: var(--field); color: var(--muted); }
+.later > .cal-marks { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+.cal-marks > b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; line-height: 16px; }
+.cal-marks:has(.cal-mark) > b { inset: 5px 0 auto; font-size: 13px; }
+.cal-marks.done > b { color: var(--accent-contrast); }
+.cal-marks.planned { box-shadow: none; }
+.cal-marks.planned > b { color: var(--text); }
+.cal-marks.shared { box-shadow: none; }
+.cal-marks.shared > b { inset: 4px auto auto calc(50% - 12px); width: 24px; height: 18px; border-radius: 8px; background: var(--surface); color: #fff; }
+.cal-mark { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px; background: var(--accent); color: var(--accent-contrast); }
+.cal-mark svg { width: min(21px, 92%); }
+.shared .cal-mark svg { width: min(17px, 92%); }
+.cal-mark + .cal-mark { margin-left: 2px; }
+.cal-mark.planned { padding-bottom: 5px; border: 2px dashed var(--accent-text); border-radius: 13px; background: none; color: var(--accent-text); }
+.cal-week { display: grid; grid-template-columns: 30px repeat(7, minmax(0, 1fr)); gap: 0 4px; }
+.cal-hours { position: relative; margin-top: 52px; }
+.cal-hours span { position: absolute; transform: translateY(-50%); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cal-week button { display: block; min-width: 0; padding: 0; border: 0; border-radius: 11px; background: none; }
+.cal-weekday { display: flex; flex-direction: column; align-items: center; height: 46px; margin-bottom: 6px; padding-top: 4px; border-radius: 11px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.3; }
+.cal-weekday b { color: var(--text); font-size: 16px; }
+.cal-week [aria-current] .cal-weekday { box-shadow: inset 0 0 0 2px #fff; }
+.cal-week [aria-pressed='true'] .cal-weekday, .cal-week [aria-pressed='true'] .cal-weekday b { background-color: #fff; color: var(--bg); }
+.cal-column { position: relative; display: block; border-radius: 8px; background: var(--field) linear-gradient(var(--border-strong) 1px, transparent 1px); }
+.cal-week [aria-pressed='true'] .cal-column { box-shadow: 0 0 0 2px #fff; }
+.cal-block { position: absolute; display: grid; place-items: center; border: 1px solid var(--field); border-radius: 8px; background: var(--accent); color: var(--accent-contrast); overflow: hidden; }
+.cal-block svg { width: min(17px, 100%); }
+.cal-block.planned { border: 2px dashed var(--accent-text); background: var(--field); color: var(--accent-text); }
+.cal-day { margin-top: 18px; }
+.cal-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 9px; }
+.cal-day-head h2 { margin: 0; font-size: 18px; }
+.cal-day-head span { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cal-row { display: flex; align-items: center; gap: 11px; min-height: 62px; margin-bottom: 8px; padding: 9px 13px 9px 10px; border: 2px solid var(--surface); border-radius: 18px; background: var(--surface); color: var(--text); text-decoration: none; }
+.cal-row .sport-icon { width: 42px; height: 42px; }
+.cal-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cal-what strong { font-size: 16px; line-height: 1.2; }
+.cal-what span, .cal-when span { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.cal-when { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.cal-when strong { font-family: var(--display); font-size: 15px; }
+.cal-when span { color: var(--accent-text); font-weight: 700; }
+.cal-row.planned { border: 2px dashed var(--accent-text); background: none; }
+.cal-row.missed { border-color: var(--border-strong); background: none; }
+.cal-row.missed .sport-icon { background: var(--surface-2); color: var(--muted); }
+.cal-row.missed .cal-when span { color: var(--muted); }
+.cal-add { display: flex; align-items: center; justify-content: center; min-height: 50px; margin: 10px 0 18px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-weight: 700; text-decoration: none; }
+.cal-book { margin-bottom: 18px; }
+.cal-dated { display: flex; gap: 8px; }
+.cal-dated > p { flex: none; width: 40px; margin: 0; padding-top: 9px; text-align: center; }
+.cal-dated > p > * { display: block; }
+.cal-dated > p small { color: var(--muted); font-size: 13px; font-weight: 600; }
+.cal-dated > p b { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.cal-dated > div { flex: 1; min-width: 0; }
+.cal-book .cal-row { gap: 9px; padding: 8px 10px 8px 8px; }
+.cal-book .cal-row .sport-icon { width: 36px; height: 36px; border-radius: 11px; }
+.cal-book .cal-what strong { font-size: 15px; }
+.cal-book .cal-when strong { font-size: 14px; }
+button.cal-more { display: block; margin: 0 auto; }
+/* La semaine, en tête de Sport. */
+.cal-strip { display: block; margin-bottom: 12px; padding: 12px 14px 14px; border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; }
+.cal-strip-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.cal-strip .hub-text { gap: 2px; }
+.cal-strip .cal-marks { height: 50px; }
+/* Prévoir un entraînement. */
+.plan-sports { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.plan-sports button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 82px; padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--accent-text); font-size: 13px; font-weight: 700; }
+.plan-sports button[aria-pressed='true'] { background: var(--accent); color: var(--accent-contrast); }
+.plan-fields { padding: 2px 16px; }
+.plan-fields label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; margin: 0; color: var(--text); font-size: 17px; font-weight: 600; }
+.plan-fields label + label { border-top: 1px solid var(--border); }
+.plan-fields small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
+.plan-fields input, .plan-fields select { width: auto; min-width: 0; }
+.plan-fields input[role='switch'] { appearance: none; flex: none; position: relative; width: 54px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; background: var(--border-strong); cursor: pointer; }
+.plan-fields input[role='switch']::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.plan-fields input[role='switch']:checked { background: #fff; }
+.plan-fields input[role='switch']:checked::after { transform: translateX(22px); background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .plan-fields input[role='switch']::after { transition: none; } }
+@media (max-width: 350px) {
+  .cal-letters, .cal-month { gap: 4px; }
+  .plan-sports { gap: 5px; }
+  .plan-sports button { font-size: 12px; }
+  .cal-row { gap: 8px; }
+  .cal-strip { padding: 12px; }
+  .cal-dated { gap: 6px; }
+  .cal-dated > p { width: 34px; }
+  .cal-book .cal-row { gap: 7px; padding: 8px 7px; }
+  .cal-book .cal-row .sport-icon { width: 28px; height: 28px; border-radius: 9px; }
+  .cal-book .sport-icon svg { width: 20px; }
+  .cal-book .cal-when strong { font-size: 13px; }
+}

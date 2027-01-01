@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-type Table = 'runs' | 'rides' | 'swims' | 'football' | 'duel' | 'duelDays'
+type Table = 'workouts' | 'runs' | 'rides' | 'swims' | 'football' | 'duel' | 'duelDays' | 'plans'
 
 /** Ouvre l'appli le jeudi 10 décembre 2026 à 19 h (ou à `now`), avec ces sorties et ces objectifs de la semaine. */
 export async function open(page: Page, width: number, tables: Partial<Record<Table, object[]>>, hash = '', now = '2026-12-10T19:00:00+01:00') {

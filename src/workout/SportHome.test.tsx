@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { resetDb } from '../test/resetDb'
 import { ROUTES } from '../app/router'
 import { WorkoutModule } from './WorkoutModule'
+import { plan } from '../calendar/testPlans'
 import { match, training } from '../football/testFootball'
 import { ride } from '../cycling/testRides'
 import { run } from '../running/testRuns'
@@ -130,4 +131,24 @@ test('sans séance en cours : pas de « Reprendre »', async () => {
   home()
   await screen.findByText('Crée ton programme')
   expect(screen.queryByRole('link', { name: /Reprendre/ })).toBeNull()
+})
+
+describe('la carte du calendrier', () => {
+  const card = async () => (await screen.findByRole('link', { name: /Calendrier/ })) as HTMLAnchorElement
+
+  test('en tête, la semaine et ce qu’elle compte ; elle ouvre le calendrier', async () => {
+    await db.football.add(training(8))
+    await db.plans.add(plan(13, 'velo'))
+    home()
+    const link = await card()
+    expect(link).toHaveAttribute('href', `#${ROUTES.calendar}`)
+    expect(link).toHaveTextContent('1 séance faite, 1 prévue cette semaine')
+    expect(link.querySelectorAll('.cal-marks')).toHaveLength(7)
+    expect(link.compareDocumentPosition(document.querySelector('.sport-card')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  test('sans rien cette semaine, elle le dit', async () => {
+    home()
+    expect(await card()).toHaveTextContent('Rien cette semaine')
+  })
 })

@@ -21,6 +21,8 @@ export const ROUTES = {
   football: '/programme/football',
   footballForm: '/programme/football/noter',
   footballDone: '/programme/football/fin',
+  calendar: '/programme/calendrier',
+  planForm: '/programme/calendrier/prevoir',
   duel: '/programme/defi',
   duelRules: '/programme/defi/regles',
   duelPause: '/programme/defi/pause',

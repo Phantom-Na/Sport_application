@@ -288,6 +288,22 @@ export interface Football {
   /** Copie de l'objectif de la semaine au moment où la séance est notée. */
   weeklyGoal: number
 }
+/** Entraînement prévu, une fois ou chaque semaine. */
+export interface Plan {
+  id: string
+  sport: 'musculation' | 'course' | 'velo' | 'natation' | 'football'
+  /** Son jour, ou le premier de la répétition, et l'heure locale du début. */
+  date: string
+  time: string
+  /** Durée prévue. */
+  minutes: number
+  /** Chaque semaine, le même jour. */
+  weekly?: true
+  /** Dernier jour possible d'une répétition arrêtée ; absent : sans fin. */
+  until?: string
+  /** Jours retirés de la répétition. */
+  skipped?: string[]
+}
 /** Défi 365 pompes : la même pause pour les deux participants. */
 export interface DuelPause {
   /** Premier jour sans pompes. */

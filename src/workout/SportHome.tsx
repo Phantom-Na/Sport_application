@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { PageHeader } from '../app/nav'
 import { ROUTES } from '../app/router'
+import { CalendarCard } from '../calendar/CalendarCard'
 import { NBSP } from '../lib/text'
 import { useNow } from '../lib/useNow'
 import { toLocalDateKey } from '../lib/dates'
@@ -100,6 +101,7 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
           Reprendre la séance <span className="resume-name">{running.name}</span>
         </a>
       )}
+      <CalendarCard data={data} today={toLocalDateKey(now)} />
       <div className="hub">
         <SportCard
           href={ROUTES.strength}
@@ -161,7 +163,7 @@ function Sports({ data, now }: { data: ProgramData; now: Date }) {
   )
 }
 
-/** Accueil de l'onglet Sport : un sport par tuile, aucun ne s'ouvre d'office. */
+/** Accueil de l'onglet Sport : le calendrier de la semaine, puis un sport par tuile ; aucun ne s'ouvre d'office. */
 export function SportHome() {
   const data = useProgramData()
   const now = useNow()

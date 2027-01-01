@@ -49,9 +49,10 @@ export function formatSets(mode: LogMode, sets: Omit<WorkoutSet, 'at'>[]): strin
   return sets.map((s) => formatSet(mode, s)).join(' · ')
 }
 
+/** « 52 min », « 1 h 05 » */
+export const formatMinutes = (minutes: number): string =>
+  minutes < 60 ? `${minutes}${NBSP}min` : `${Math.floor(minutes / 60)}${NBSP}h${NBSP}${String(minutes % 60).padStart(2, '0')}`
+
 /** Durée d'une séance : « 52 min », « 1 h 05 » */
-export function formatElapsed(startIso: string, endIso: string): string {
-  const minutes = Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000))
-  if (minutes < 60) return `${minutes} min`
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
-}
+export const formatElapsed = (startIso: string, endIso: string): string =>
+  formatMinutes(Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000)))
