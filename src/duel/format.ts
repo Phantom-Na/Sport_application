@@ -78,9 +78,9 @@ export const rivalName = (rival: string | undefined) => rival ?? 'l’autre'
 /** « de Sam », « d’Élie », « d’Hugo » ; « Ha… » s'aspire le plus souvent : « de Hassan ». */
 export const ofRival = (rival: string | undefined) => (rival && /^(h?[eiou]|a|y(?![aeiou]))/i.test(rival.normalize('NFD')) ? `d’${rival}` : `de ${rivalName(rival)}`)
 
-/** « Samedi 13 février : ta vidéo et la vidéo de Sam » */
+/** « Samedi 13 février : ma vidéo et la vidéo de Sam » : la voix des cases et du mois, sur la même page. */
 export function missingText({ pauses, days, rival }: DuelData, date: string, today: string): string {
-  const words = { pushUps: 'tes pompes', videoSent: 'ta vidéo', videoReceived: `la vidéo ${ofRival(rival)}` }
+  const words = { pushUps: 'mes pompes', videoSent: 'ma vidéo', videoReceived: `la vidéo ${ofRival(rival)}` }
   const what = missing(days.find((d) => d.date === date), duelDay(date, pauses) as number).map((m) => words[m])
   const list = what.length > 1 ? `${what.slice(0, -1).join(', ')} et ${what.at(-1)}` : what[0]
   return `${capital(dayName(date, today))}${NBSP}: ${list}`

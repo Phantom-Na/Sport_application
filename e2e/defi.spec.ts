@@ -120,6 +120,41 @@ for (const width of [320, 390]) {
   })
 }
 
+test('les flèches du mois ne font pas bouger la page, et le mois choisi est encore là au retour d’un jour corrigé', async ({ page }) => {
+  await show(page, 390, { duel: duel(), duelDays: held(44) }, at('2027-02-14T18:30:00+01:00'))
+  const place = () => page.evaluate(() => ({ scroll: scrollY, steps: history.length }))
+  const back = page.getByRole('button', { name: 'Mois précédent' })
+  await expect(back).toBeVisible()
+  await page.evaluate(() => scrollTo(0, 300))
+  const before = await place()
+  expect(before.scroll).toBe(300)
+  await back.tap()
+  const january = page.getByRole('region', { name: 'Janvier' })
+  await expect(january).toBeVisible()
+  expect(await place()).toEqual(before)
+  await january.getByRole('link', { name: /^20 / }).tap()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Jour\s20$/)
+  await page.goBack()
+  await expect(january).toBeVisible()
+})
+
+test('le mois se lit sans la légende, même pendant une pause, et un prénom sans espace n’y déborde pas', async ({ page }) => {
+  const days = held(44).map((d, i) => (i === 35 ? { ...d, videoReceived: false } : i === 36 ? { ...d, videoSent: false } : d))
+  await show(page, 320, { duel: duel({ rival: 'W'.repeat(20), pauses: [{ from: '2027-02-12' }] }), duelDays: days }, at('2027-02-14T18:30:00+01:00'))
+  const month = page.getByRole('region', { name: 'Février' })
+  const look = (n: number) => month.locator('.month b').nth(n - 1).evaluate((e) => {
+    const { backgroundColor, borderTopStyle, borderTopColor, textDecorationLine } = getComputedStyle(e)
+    return `${backgroundColor} ${borderTopStyle === 'none' ? '' : `${borderTopStyle} ${borderTopColor}`} ${textDecorationLine}`.replace(/\s+/g, ' ')
+  })
+  const empty = 'rgba(0, 0, 0, 0)'
+  expect(await look(4)).toBe('rgb(224, 40, 30) none')
+  expect(await look(5)).toBe(`${empty} solid rgb(255, 255, 255) none`)
+  expect(await look(6)).toBe(`${empty} dashed rgb(255, 98, 87) none`)
+  expect(await look(13)).toBe(`${empty} line-through`)
+  expect(await look(14)).toBe(`${empty} underline line-through`)
+  expect(await defects(page)).toEqual(NONE)
+})
+
 test('toucher deux fois « Reprendre le défi » ouvre la page sans reprendre', async ({ page }) => {
   await show(page, 390, { duel: duel({ pauses: [{ from: '2027-02-10' }] }), duelDays: held(40) }, at('2027-02-14T18:30:00+01:00'))
   const box = (await page.getByRole('link', { name: 'Reprendre le défi' }).boundingBox())!

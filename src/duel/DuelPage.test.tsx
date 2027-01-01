@@ -69,6 +69,8 @@ describe('aujourd’hui', () => {
     expect(videos()).toBe('Les vidéos avant 23 h 59 Moi À envoyer Sam Pas encore reçue')
     await userEvent.click(box('Moi : vidéo envoyée'))
     await waitFor(() => expect(videos()).toContain('Moi Envoyée Sam Pas encore reçue'))
+    expect(box('Moi : vidéo envoyée').closest('label')).toHaveClass('done')
+    expect(box('Sam : vidéo reçue').closest('label')).not.toHaveClass('done')
     await userEvent.click(box('Sam : vidéo reçue'))
     await waitFor(() => expect(videos()).toContain('Moi Envoyée Sam Reçue'))
     expect(versus()).toBe('Moi 1 jour Sam 1 jour')
@@ -152,7 +154,7 @@ describe('corriger un jour passé', () => {
     await seed('Sam')
     await open()
     const line = screen.getByRole('link', { name: /à vérifier/ })
-    expect(plain(line)).toContain('2 jours à vérifier Samedi 13 février : ta vidéo et la vidéo de Sam')
+    expect(plain(line)).toContain('2 jours à vérifier Samedi 13 février : ma vidéo et la vidéo de Sam')
     expect(line).toHaveAttribute('href', '#/programme/defi?d=2027-02-13')
   })
 
@@ -245,6 +247,38 @@ describe('le mois et l’année', () => {
     vi.setSystemTime(new Date(2027, 2, 1, 7))
     fireEvent(document, new Event('visibilitychange'))
     await waitFor(() => expect(month('Mars')).toBeInTheDocument())
+    expect(button('Mois suivant')).toBeDisabled()
+  })
+
+  test('un mois choisi reste affiché quand la date change, et l’horloge peut reculer', async () => {
+    const turn = (date: Date) => {
+      vi.setSystemTime(date)
+      fireEvent(document, new Event('visibilitychange'))
+    }
+    vi.setSystemTime(new Date(2027, 2, 31, 23))
+    await open()
+    await userEvent.click(button('Mois précédent'))
+    turn(new Date(2027, 3, 1, 7))
+    await waitFor(() => expect(hero()).toContain('1er avril'))
+    expect(month('Février')).toBeInTheDocument()
+    turn(new Date(2027, 0, 10, 7))
+    await waitFor(() => expect(month('Janvier')).toBeInTheDocument())
+    expect(button('Mois suivant')).toBeDisabled()
+  })
+
+  test('au retour d’un jour d’un autre mois, le calendrier montre ce mois-là', async () => {
+    await db.duelDays.bulkAdd(heldDays('2027-02-13'))
+    await open('?d=2027-01-20')
+    await userEvent.click(screen.getByRole('link', { name: '‹ Retour' }))
+    expect(await screen.findByRole('region', { name: 'Janvier' })).toBeInTheDocument()
+    expect(hero()).toContain('dimanche 14 février')
+    await userEvent.click(button('Mois suivant'))
+    expect(month('Février')).toBeInTheDocument()
+  })
+
+  test.each(['2027-03', '2026-12', 'nimporte', ''])('un mois qui n’est pas encore là ou n’existe pas (%s) : celui d’aujourd’hui', async (m) => {
+    await open(`?m=${m}`)
+    expect(month('Février')).toBeInTheDocument()
     expect(button('Mois suivant')).toBeDisabled()
   })
 

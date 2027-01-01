@@ -41,10 +41,12 @@ const ExercisePicker = lazy(() => import('./ExercisePicker'))
 export function WorkoutModule({ path, params }: { path: string; params: URLSearchParams }) {
   const query = params.toString()
   const sessionId = params.get('seance')
+  // Dans le défi, seul le jour (`?d=`) ouvre une autre page : changer de mois (`?m=`) ne bouge rien.
+  const screen = path === ROUTES.duel ? params.get('d') : query
   useEffect(() => {
     // Chaque page s'ouvre en haut : le navigateur garderait sinon la position de la page précédente.
     window.scrollTo(0, 0)
-  }, [path, query])
+  }, [path, screen])
   if (path === ROUTES.myProgramme) return <MyProgrammePage />
   if (path === ROUTES.customExercise) return <CustomExercisePage params={params} />
   if (path === ROUTES.strength) return <StrengthPage />

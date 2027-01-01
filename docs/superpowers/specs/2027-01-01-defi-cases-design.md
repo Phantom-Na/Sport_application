@@ -30,6 +30,9 @@ du mois ».
 - Pour un lecteur d'écran : de vraies cases à cocher, « Moi : vidéo envoyée » et « Sam : vidéo reçue » ; chaque jour noté du mois dit
   ce que sa couleur montre. La couleur n'est jamais seule : coche, contour, pointillés.
 - 320 px sans débordement, 44 px de haut à toucher, contraste 4,5:1 pour le texte et 3:1 pour les contours. Rien de nouveau dans la base.
+- Le mois choisi est dans l'adresse (`?m=2027-01`) : il reste affiché au retour d'un jour corrigé et quand la date change, sans faire
+  bouger la page ni ajouter d'étape au retour en arrière. Sans choix, le calendrier suit le mois d'aujourd'hui.
+- Pendant une pause, aujourd'hui est barré et souligné. La ligne « à vérifier » dit « mes pompes » et « ma vidéo », comme le mois.
 - Après la fin, le calendrier s'ouvre sur le dernier mois du défi ; avant le départ, il n'y est pas.
 
 ## Non-objectifs

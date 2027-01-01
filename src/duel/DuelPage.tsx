@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BackLink, Chevron, PageHeader, lastHomeScreen } from '../app/nav'
-import { ROUTES, navigate } from '../app/router'
+import { ROUTES, navigate, replaceWith } from '../app/router'
 import type { DuelDay } from '../db/types'
 import { addDays, toLocalDateKey } from '../lib/dates'
 import { NBSP, spoken } from '../lib/text'
@@ -12,6 +12,8 @@ import { LIMIT, capital, dayMonth, dayName, duelNow, missingText, monthName, pus
 import { addPushUps, readDuel, setRival, setVideo, undoPushUps } from './duelRepo'
 
 const dayHref = (date: string, today: string) => (date === today ? ROUTES.duel : `${ROUTES.duel}?d=${date}`)
+/** La page du défi, son calendrier ouvert sur le mois de ce jour ; sans `?m=`, il suit le mois d'aujourd'hui. */
+const monthHref = (date: string, today: string) => (date.slice(0, 7) === today.slice(0, 7) ? ROUTES.duel : `${ROUTES.duel}?m=${date.slice(0, 7)}`)
 
 /** Un grand nombre et la suite : « 20 / 45 pompes ». */
 const Count = ({ big, rest, long = false }: { big: number; rest: string; long?: boolean }) => (
@@ -85,7 +87,7 @@ function Videos({ day, rival, date, number, today }: { day: DuelDay | undefined;
   // La vidéo montre toutes les pompes du jour : après elles. Cochée juste après minuit, elle ne se pose pas sur le nouveau jour.
   const early = !day?.videoSent && countOf(day) < number
   const half = (video: 'videoSent' | 'videoReceived', who: string, done: string, todo: string, disabled = false) => (
-    <label className={`duel-video ${video}`}>
+    <label className={`duel-video ${video}${day?.[video] ? ' done' : ''}`}>
       <input
         type="checkbox" aria-label={`${who}${NBSP}: vidéo ${done.toLowerCase()}`} aria-describedby={video}
         checked={!!day?.[video]} disabled={disabled} onChange={(e) => setVideo(date, video, e.target.checked)}
@@ -136,11 +138,12 @@ function Rival({ rival }: { rival: string | undefined }) {
 }
 
 /** Un mois en grand, celui d'aujourd'hui ou le dernier du défi ; les flèches remontent jusqu'au départ. */
-function Month({ months, rival, today }: { months: DuelMonth[]; rival: string | undefined; today: string }) {
-  const [back, setBack] = useState(0)
-  const last = months.filter((m) => m.cells[0].date <= today).length - 1
-  const shown = Math.max(0, last - back)
-  const { offset, cells } = months[shown]
+function Month({ months, chosen, rival, today }: { months: DuelMonth[]; chosen: string | null; rival: string | undefined; today: string }) {
+  const begun = months.filter((m) => m.cells[0].date <= today)
+  const at = begun.findIndex((m) => m.cells[0].date.slice(0, 7) === chosen)
+  const shown = at < 0 ? begun.length - 1 : at
+  const { offset, cells } = begun[shown]
+  const go = (to: number) => replaceWith(monthHref(begun[to].cells[0].date, today))
   const words: Record<Exclude<CellState, 'next'>, string> = {
     both: 'les deux vidéos sont là', sent: `la mienne est envoyée, j’attends ${rivalName(rival)}`, missing: 'il manque mes pompes ou ma vidéo', paused: 'pause',
   }
@@ -150,8 +153,8 @@ function Month({ months, rival, today }: { months: DuelMonth[]; rival: string | 
       <div className="duel-month-head">
         <h2 id="duel-month">{monthName(cells[0].date)}</h2>
         <div className="day-buttons">
-          <button type="button" aria-label="Mois précédent" disabled={shown === 0} onClick={() => setBack(back + 1)}><Chevron dir="left" /></button>
-          <button type="button" aria-label="Mois suivant" disabled={shown === last} onClick={() => setBack(back - 1)}><Chevron dir="right" /></button>
+          <button type="button" aria-label="Mois précédent" disabled={shown === 0} onClick={() => go(shown - 1)}><Chevron dir="left" /></button>
+          <button type="button" aria-label="Mois suivant" disabled={shown === begun.length - 1} onClick={() => go(shown + 1)}><Chevron dir="right" /></button>
         </div>
       </div>
       <div className="month-days" aria-hidden="true">{[...'LMMJVSD'].map((day, i) => <span key={i}>{day}</span>)}</div>
@@ -228,7 +231,7 @@ function StateCard({ data, now, today, held }: { data: DuelData; now: Exclude<Re
   )
 }
 
-function Duel({ data, today }: { data: DuelData; today: string }) {
+function Duel({ data, today, month }: { data: DuelData; today: string; month: string | null }) {
   const { rival } = data
   const now = duelNow(data, today)
   const pauseLine =
@@ -254,7 +257,7 @@ function Duel({ data, today }: { data: DuelData; today: string }) {
             <div><small>{capital(rivalName(rival))}</small> <b>{plural(theirs, 'jour')}</b></div>
           </div>
           {last && <DuelLink href={dayHref(last, today)} title={`${plural(toCheck.length, 'jour')} à vérifier`} text={missingText(data, last, today)} />}
-          <Month months={months} rival={rival} today={today} />
+          <Month months={months} chosen={month} rival={rival} today={today} />
           <Year months={months} today={today} held={mine} total={total} />
         </>
       )}
@@ -281,7 +284,7 @@ function pastNumber(date: string | null, data: DuelData, today: string): number 
   return typeof number === 'number' ? number : undefined
 }
 
-/** Défi 365 pompes : le jour, les vidéos, toi et l'autre, l'année et les règles ; ou un jour passé (`?d=`). */
+/** Défi 365 pompes : le jour, les vidéos, toi et l'autre, le mois (`?m=`), l'année et les règles ; ou un jour passé (`?d=`). */
 export function DuelPage({ params }: { params: URLSearchParams }) {
   const data = useLiveQuery(readDuel, [])
   const today = toLocalDateKey(useNow())
@@ -289,9 +292,9 @@ export function DuelPage({ params }: { params: URLSearchParams }) {
   const past = data && pastNumber(date, data, today)
   return (
     <main className="page duel-theme" aria-busy={data ? undefined : true}>
-      <BackLink to={past ? ROUTES.duel : lastHomeScreen()} />
+      <BackLink to={past ? monthHref(date!, today) : lastHomeScreen()} />
       <PageHeader title={past ? `Jour ${past}` : `365${NBSP}pompes`} from={past ? dayHref(date!, today) : ROUTES.duel} />
-      {data && (past ? <PastDay data={data} date={date!} number={past} today={today} /> : <Duel data={data} today={today} />)}
+      {data && (past ? <PastDay data={data} date={date!} number={past} today={today} /> : <Duel data={data} today={today} month={params.get('m')} />)}
     </main>
   )
 }
